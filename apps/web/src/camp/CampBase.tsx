@@ -23,6 +23,7 @@ import { odiLook } from '../look';
 import { useStore } from '../store';
 import { GorevChips, GorevHost } from './gorev/Kanca';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
+import { UstaChip } from './Usta';
 import { SusPanel, type SusSel } from './SusPanel';
 
 /** Görevler › Git'in gösterdiği binanın halkası bu kadar görünür (oyuncu dokununca da kalkar) */
@@ -263,6 +264,7 @@ export function CampBase(p: CampBaseProps) {
           {!visit && <button className={`hud-chip builder${active ? ' on' : ''}`} onClick={() => { if (active) { setSel(active.id); } }} aria-label={active ? `İnşaat: ${defOf(active.id).name}, kalan ${fmtLeft((active.endsAt ?? 0) - sNow)}` : 'İnşaatçı boşta'}>
             <Art e="🔨" size="1.15em" className="art-inline" /> {active ? <>{shortOf(active.id)} <b>{fmtLeft(Math.max(0, (active.endsAt ?? 0) - sNow))}</b></> : 'Boşta'}
           </button>}
+          {!visit && !p.demo && p.camp.usta && <UstaChip usta={p.camp.usta} />}
           {!visit && p.camp.queued && <button className="hud-chip queued" data-testid="sirada-cip" onClick={() => { audio.play('tap'); setSel(p.camp.queued!.id); }} aria-label={`Sırada: ${defOf(p.camp.queued.id).name} Sv ${p.camp.queued.toLevel}; süren inşaat bitince başlar`}>
             <Art name="hourglass" size={15} className="art-inline" /> Sırada: <b>{shortOf(p.camp.queued.id)}</b>
           </button>}

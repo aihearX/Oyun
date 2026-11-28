@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHOP } from '@odi/shared';
+import { SHOP, PASS_TOTAL_KRISTAL } from '@odi/shared';
 import { BEST_VALUE_LABEL, STORE_PRICE_NOTE, bestValue, crystalsPerTry, fmtPerTry, fmtTry, kalanSatiri, kalanTry, limitBlock, listPriceNote, loadStorePrices, payLine, priceLabel, sifirlanmaGunu, storePriceMap } from './shopPrice';
 
 const IDS = SHOP.map((p) => p.id);
@@ -106,17 +106,17 @@ describe('aylık sınır: kalan tutar ve sayacın sıfırlanma günü (YN-197, O
 });
 
 describe('"En iyi değer" rozeti gerçek oranlardan (OT-ekonomi-denetci-34)', () => {
-  it('kristal paketleri arasında lira başına en çok kristal: Hazine Kristal, 5,2 kristal/TL (1.3.0)', () => {
+  it('kristal paketleri arasında lira başına en çok kristal: Hazine Kristal, 20,0 kristal/TL (1.3.0, içerikler 3 katı)', () => {
     const b = bestValue(SHOP);
     expect(b?.id).toBe('odi.kristal.4');
-    expect(fmtPerTry(b!.perTry)).toBe('5,2');
+    expect(fmtPerTry(b!.perTry)).toBe('20,0');
     expect(BEST_VALUE_LABEL).toBe('Kristal paketlerinde en iyi değer');
     // veri etiketiyle aynı ürün (magaza.test.ts)
     expect(SHOP.find((p) => p.tag === 'en-iyi-deger')?.id).toBe(b?.id);
   });
   it('Sezon Kartı ve Başlangıç karşılaştırmaya girmez (rozet bağlamı bu yüzden "Kristal paketlerinde")', () => {
-    // Sezon Kartı 840 kristal / 99,99 TL = 8,4 kristal/TL ama 28 güne yayılı; içerik "pass", kristal değil
-    expect(840 / byId('odi.pass').priceTry).toBeGreaterThan(bestValue(SHOP)!.perTry);
+    // Sezon Kartı 2800 kristal / 99,99 TL = 28 kristal/TL ama 28 güne yayılı; içerik "pass", kristal değil
+    expect(PASS_TOTAL_KRISTAL / byId('odi.pass').priceTry).toBeGreaterThan(bestValue(SHOP)!.perTry);
     expect(crystalsPerTry(byId('odi.pass'))).toBe(0);
     expect(bestValue(SHOP.filter((p) => p.id !== 'odi.kristal.4'))?.id).toBe('odi.kristal.3');
   });

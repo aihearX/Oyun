@@ -55,11 +55,11 @@ describe('Kulak Kampı', () => {
     const st = await a.call('camp.state', {});
     expect(b(st.camp, 'merkez').endsAt).toBe(end0 - 120_000);
     expect(b(st.camp, 'merkez').helpsReceived).toBe(2);
-    // test mağazası: 10 × m5 + 300 kristal
+    // test mağazası: 20 × m5 + 1000 kristal
     await a.call('shop.limit', { limitTry: 100 });
     await a.call('shop.purchase', { productId: 'odi.baslangic', store: 'test' });
     const sp = await a.call('camp.speedup', { id: 'merkez', item: 'm5', count: 1 });
-    expect(sp.wallet.hizlandirici.m5).toBe(9);
+    expect(sp.wallet.hizlandirici.m5).toBe(19);
     // 386 − 2×60 = 266 sn kalmıştı: bir 5 dk hızlandırıcı bitirir
     expect(cost.seconds - 120).toBeLessThan(300);
     expect(b(sp.camp, 'merkez').level).toBe(2);
@@ -69,7 +69,7 @@ describe('Kulak Kampı', () => {
     env.clock.advance(15_000);
     const remaining = Math.ceil((b(lab.camp, 'laboratuvar').endsAt! - env.clock.t) / 1000);
     const kr = await a.call('camp.speedup', { id: 'laboratuvar', item: 'kristal' });
-    expect(kr.wallet.kristal).toBe(300 - crystalsToFinish(remaining));
+    expect(kr.wallet.kristal).toBe(1000 - crystalsToFinish(remaining));
     expect(b(kr.camp, 'laboratuvar').level).toBe(1);
   });
 

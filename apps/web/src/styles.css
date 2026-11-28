@@ -1435,3 +1435,47 @@ html.buyuk-yazi .online-row.compact .or-avs { display:none; }
 .legal-row { display:flex; flex-direction:column; gap:4px; padding:8px 12px; border-radius:14px; background:var(--panel); border:1px solid var(--panel-edge); }
 .legal-k { display:block; font-size:0.6875rem; font-weight:800; letter-spacing:.02em; text-transform:uppercase; color:var(--gold); }
 
+
+/* ---------- Mağaza 1.3.0 görünümü (sahip isteği 29.11.2026): kümeler, kristal/hızlandırıcı ızgarası, paket kartları, günlük hediye */
+.magaza-yakinda { position:relative; border:1px solid rgba(255,201,60,.55); background:linear-gradient(135deg,#3b2a8e 0%,#6c4cf1 55%,#b7569b 100%); color:#fff; padding-left:66px; min-height:64px; box-shadow:0 6px 18px rgba(20,8,60,.45); }
+.magaza-yakinda .muted { color:rgba(255,255,255,.85); }
+.magaza-yakinda .my-art { position:absolute; left:14px; top:50%; transform:translateY(-50%); filter:drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.magaza-bolum { display:flex; flex-direction:column; gap:10px; }
+.magaza-kume { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; margin:14px 2px 0; font-size:1.0625rem; }
+.magaza-kume small { flex-basis:100%; font-size:0.75rem; font-weight:700; color:var(--text-2); letter-spacing:0; }
+.paket-kart { background:linear-gradient(160deg,rgba(108,76,241,.32),rgba(20,12,53,.2) 60%); }
+.paket-kart.pk-kamp { background:linear-gradient(160deg,rgba(60,207,126,.22),rgba(20,12,53,.2) 60%); }
+.paket-kart.pk-pass { background:linear-gradient(160deg,rgba(255,201,60,.24),rgba(20,12,53,.2) 60%); border-color:rgba(255,201,60,.5); }
+.pk-ust { display:flex; align-items:center; gap:12px; }
+.pk-art { flex:none; display:grid; place-items:center; width:64px; height:64px; border-radius:18px; background:rgba(255,255,255,.08); border:1px solid var(--panel-edge); box-shadow:inset 0 1px 0 rgba(255,255,255,.15); }
+.pk-ad { font-size:1.0625rem; }
+.pass-detay summary { cursor:pointer; font-weight:800; font-size:0.8125rem; color:var(--gold,#ffc93c); }
+.magaza-izgara { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.kutu-sar { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.magaza-kutu { appearance:none; font:inherit; color:inherit; position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; padding:14px 8px 10px; cursor:pointer; overflow:hidden; height:100%;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(139,107,255,.35),rgba(20,12,53,.15) 70%); }
+.magaza-kutu:disabled { opacity:.6; cursor:default; }
+.magaza-kutu.sinirli { opacity:.75; }
+.magaza-kutu.en-iyi { border-color:rgba(142,240,176,.75); background:radial-gradient(120% 80% at 50% 0%,rgba(63,207,122,.35),rgba(20,12,53,.15) 70%); box-shadow:0 0 0 1px rgba(142,240,176,.35), 0 6px 18px rgba(20,90,60,.35); }
+.kutu-serit { position:absolute; top:0; left:0; right:0; padding:3px 4px; font-size:0.625rem; font-weight:900; text-transform:uppercase; letter-spacing:.4px; background:#3fcf7a; color:#05332f; }
+.magaza-kutu.en-iyi .kutu-art { margin-top:16px; }
+.kutu-bonus { position:absolute; top:8px; right:8px; font-size:0.75rem; font-weight:900; padding:2px 7px; border-radius:999px; background:var(--coral,#ff5c8a); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); }
+.magaza-kutu.en-iyi .kutu-bonus { top:30px; right:12px; }
+.kutu-art { display:grid; place-items:center; min-height:56px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+.kristal-yigin { display:inline-flex; align-items:flex-end; justify-content:center; }
+.kristal-yigin > * + * { margin-left:-12px; }
+.kristal-yigin > * { position:relative; }
+.kutu-sar.genis { grid-column:1 / -1; }
+.kutu-miktar { font-size:1.375rem; font-weight:900; color:#fff; line-height:1.1; font-variant-numeric:tabular-nums; }
+.kutu-miktar small { font-size:0.75rem; font-weight:800; color:var(--text-2); }
+.kutu-icerik .chips { justify-content:center; }
+.kutu-ad { font-size:0.8125rem; font-weight:800; color:var(--text-2); }
+.kutu-hediye { font-size:0.6875rem; font-weight:800; color:var(--gold,#ffc93c); }
+.kutu-fiyat { margin-top:auto; width:100%; pointer-events:none; }
+.gunluk-hediye { display:flex; align-items:center; gap:12px; border:1px solid rgba(255,201,60,.6); background:linear-gradient(135deg,rgba(255,201,60,.28),rgba(255,92,138,.18)); }
+.gunluk-hediye.alindi { border-color:rgba(142,240,176,.55); background:linear-gradient(135deg,rgba(60,207,126,.22),rgba(20,12,53,.2)); }
+.gh-art { flex:none; filter:drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.gh-govde { display:flex; flex-direction:column; gap:4px; }
+.gh-govde .bar { flex:none; }
+.gh-miktar { flex:none; font-size:1.125rem; font-weight:900; color:#fff; }
+@media (max-width:360px) { .kutu-miktar { font-size:1.125rem; } .kristal-yigin > * + * { margin-left:-16px; } }

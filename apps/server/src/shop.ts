@@ -1,10 +1,14 @@
-import { PURCHASE_GIFT_REF, SHOP, isRestorable, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type PurchaseRecord, type ShopProduct, type SpendState } from '@odi/shared';
+import { MAGAZA_HEDIYE, PURCHASE_GIFT_REF, SHOP, isRestorable, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type PurchaseRecord, type ShopProduct, type SpendState } from '@odi/shared';
 import { fail, rid, type App, type Grant, type Handlers } from './app';
 import { systemMessage, teamRoom } from './chat';
 import { PURCHASE_RETAIN_YEARS } from './account-veri';
 import { passDaily } from './players';
 import { createGift } from './teamextra';
-import { DAY_MS, dayNumber, dayNumberStart, monthStart, nextMonthStart } from './time';
+import { DAY_MS, dayKey, dayNumber, dayNumberStart, monthStart, nextMonthStart } from './time';
+
+/** günlük mağaza hediyesi: oyuncunun mağaza listesini son istediği an (bellekte; sunucu yeniden başlarsa oyuncu mağazayı yeniden açar) */
+const magazaZiyaret = new Map<string, number>();
+export const MAGAZA_HEDIYE_GUNLUK = 'magaza_hediye';
 
 /**
  * Aylık harcama sınırı (karar 28): varsayılan sınır yok; oyuncu ilk satın almadan önce kendisi seçer (`spend_chosen`, göç 7).
@@ -164,12 +168,26 @@ export const RESTORE_MIN_INTERVAL_MS = 10_000;
 const lastRestore = new Map<string, number>();
 
 export const shopHandlers: Handlers = {
-  'shop.list': (app, s) => ({
-    products: SHOP.map((p) => ({ ...p, contents: p.contents.map((c) => ({ ...c })), ...(p.teamGift ? { teamGiftContents: teamGiftFor(p.priceTry) } : {}), bought: boughtCount(app, s.pid, p.id) })),
-    spend: spendState(app, s.pid),
-    testStore: app.cfg.testStore,
-    realStore: !!app.cfg.revenueCatKey,
-  }),
+  'shop.list': (app, s) => {
+    magazaZiyaret.set(s.pid, app.now());
+    return {
+      products: SHOP.map((p) => ({ ...p, contents: p.contents.map((c) => ({ ...c })), ...(p.teamGift ? { teamGiftContents: teamGiftFor(p.priceTry) } : {}), bought: boughtCount(app, s.pid, p.id) })),
+      spend: spendState(app, s.pid),
+      testStore: app.cfg.testStore,
+      realStore: !!app.cfg.revenueCatKey,
+      gunluk: { kristal: MAGAZA_HEDIYE.kristal, alindi: app.dailyCount(s.pid, dayKey(app.now()), MAGAZA_HEDIYE_GUNLUK) > 0 },
+    };
+  },
+  // günlük mağaza hediyesi (1.3.0): mağazaya girdikten bekleSn sonra, günde bir kez (1 sn ağ payı)
+  'shop.gunluk': (app, s) => {
+    const at = magazaZiyaret.get(s.pid);
+    if (!at || app.now() - at < (MAGAZA_HEDIYE.bekleSn - 1) * 1000) fail('ERKEN', 'Hediye mağazaya girdikten birkaç saniye sonra gelir.');
+    const day = dayKey(app.now());
+    if (app.dailyCount(s.pid, day, MAGAZA_HEDIYE_GUNLUK) > 0) fail('ALINDI', 'Bugünkü mağaza hediyeni aldın. Yarın yine gel!');
+    app.dailyInc(s.pid, day, MAGAZA_HEDIYE_GUNLUK);
+    app.addCurrency(s.pid, 'kristal', MAGAZA_HEDIYE.kristal);
+    return { kristal: MAGAZA_HEDIYE.kristal, wallet: app.walletChanged(s.pid) };
+  },
   // ödeme başlamadan önce: ürün sınırı ve aylık sınır (ödeme alındıktan sonra sınır yüzünden reddetmek parayı ürünsüz bırakırdı)
   'shop.check': (app, s, { productId }) => {
     const prod = SHOP.find((p) => p.id === productId);

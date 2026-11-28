@@ -385,3 +385,18 @@ tablo; göç gerekmez). Önizleme: `?demo=kamp&insaat=<bina>&sira=<bina>`.
 **Doğrulama.** `apps/server/test/camp-queue.test.ts` (sıraya alma, peşin bedel, tek yer, süren binayla aynı olamaz, Merkez ve
 Kamp Seviyesi kuralı, zamanlayıcıyla kendiliğinden başlama ve başlama anı, sunucu kapalıyken iki inşaatın bitmesi, sıradan çıkarınca
 tam iade, hızlandırıcı/yardım yalnız süren inşaata, görev sayacı, eski istemci, seviye değişince iade); `node tools/ekonomi/simule.mjs`.
+
+## Usta Sandığı: puanların kampa katkısı (1.3.0)
+
+Sahip kararı (28.11.2026): oynayarak kazanılan puanlar kampı kolaylaştırır. Kurallar `@odi/shared` `USTA`, uygulama sunucuda.
+
+- **Haftalık lig puanı eşikleri:** 100 puan 2 adet 5 dk, 250 puan 1 adet 60 dk, 500 puan 1 adet 60 dk, 800 puan 2 adet 60 dk hızlandırıcı. Eşik geçilince kendiliğinden çantaya girer, her eşik haftada bir kez (`camp_unlocks` `usta:<hafta>:<sıra>`, göç yok). Haftada en çok 4 sa 10 dk.
+- **Lig kademesi inşaat indirimi:** Bronz 0, Gümüş %5, Altın %10, Koklea %15. İnşaat başlarken o anki kademe uygulanır, takımın Hızlı İnşaat teknolojisine eklenir (`camp.ts` `insaatSuresi`).
+- **Bölüm rekoru:** kendi en iyi puanını geçen bitiriş +5 Kamp XP (Akustik Kabin eklenir), günde en çok 10 (`daily` `rekor`). İlk bitiriş, Rahat deneme ve yönetici koşusu sayılmaz.
+- **Tek yön (karar 29 korunur):** kamp lige, sıralamaya ve takım puanlarına hiçbir şey eklemez. Satın alınamaz.
+- Arayüz: üs görünümünde "Usta" çipi, liste görünümünde Usta Sandığı kartı, ikisi de panel açar (`camp/Usta.tsx`); sonuç ekranında ödül ve rekor satırı; Profil > Ödüller nasıl çalışır? kartı. Sunucu testi `apps/server/test/usta.test.ts`.
+
+## Mağaza 1.3.0 son hali (29.11.2026)
+
+- Sahip kararı: fiyatlar aynı, içerikler yaklaşık 3 katı (kristal 200 / 400 / 2.400 / 5.200 / 10.000; Sezon Kartı günde 100). Ayrıntı marketing/magaza/iap-urunler.md.
+- Günlük mağaza hediyesi: mağazaya girdikten 5 sn sonra günde bir kez 25 kristal (`MAGAZA_HEDIYE`, sunucu `shop.gunluk`; `shop.list` ziyareti bellekte tutar, erken istek ERKEN, ikinci istek ALINDI). Satın alma gerekmez.

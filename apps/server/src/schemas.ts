@@ -99,6 +99,7 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   'team.gift.claim': z.object({ giftId: id }),
   'team.goal.claim': z.object({ goalId: z.string().max(40), tier: z.number().int().min(0).max(10) }),
   'shop.list': empty,
+  'shop.gunluk': empty,
   'shop.purchase': z.object({ productId: z.string().max(60), store: z.enum(['test', 'app-store', 'play']), receipt: z.string().max(4096).optional() }),
   'shop.check': z.object({ productId: z.string().max(60) }),
   'shop.restore': empty,

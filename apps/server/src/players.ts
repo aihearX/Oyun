@@ -78,7 +78,7 @@ export function announcePresence(app: App, pid: string, online: boolean): void {
 }
 
 /**
- * Sezon Kartı (karar 30, göç 8): satın alınan takvim günü (Türkiye saati) 1. gün; `pass_days` gün boyunca her güne 30 kristal.
+ * Sezon Kartı (karar 30, göç 8): satın alınan takvim günü (Türkiye saati) 1. gün; `pass_days` gün boyunca her güne PASS_DAILY_KRISTAL kristal.
  * Girilmeyen günün kristali birikir: girişte o güne kadar ödenmemiş günlerin hepsi tek ödül kutusu satırıyla gelir.
  * `pass_paid` ödenen gün sayısıdır; en çok `pass_days` olur, yani toplam tam pass_days × 30 ve son günden sonra hiçbir şey gelmez.
  */

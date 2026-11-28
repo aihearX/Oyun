@@ -8,13 +8,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Başlangıç Paketi",
-        "aciklama": "300 kristal, 10 hızlandırıcı, Kâşif Şapkası",
-        "uzun": "300 kristal, 10 adet 5 dakikalık hızlandırıcı ve Kâşif Şapkası. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "1.000 kristal, 30 hızlandırıcı, Kâşif Şapkası",
+        "uzun": "1.000 kristal, 10 adet 60 dakikalık ve 20 adet 5 dakikalık hızlandırıcı ve Kâşif Şapkası. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Starter Pack",
-        "aciklama": "300 crystals, 10 boosters, Explorer hat",
-        "uzun": "300 crystals, 10 five-minute boosters and the Explorer hat. Can be bought once per account. Everyone in your team receives a small gift."
+        "aciklama": "1,000 crystals, 30 boosters, Explorer hat",
+        "uzun": "1,000 crystals, 10 sixty-minute and 20 five-minute boosters and the Explorer hat. Can be bought once per account. Everyone in your team receives a small gift."
       }
     },
     {
@@ -24,13 +24,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Kamp Kurucu Paketi",
-        "aciklama": "700 kristal ve 15 hızlandırıcı",
-        "uzun": "700 kristal, 5 adet 60 dakikalık ve 10 adet 5 dakikalık hızlandırıcı. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "2.500 kristal ve 52 hızlandırıcı",
+        "uzun": "2.500 kristal, 2 adet 8 saatlik, 20 adet 60 dakikalık ve 30 adet 5 dakikalık hızlandırıcı. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Camp Builder Pack",
-        "aciklama": "700 crystals and 15 boosters",
-        "uzun": "700 crystals, 5 sixty-minute and 10 five-minute boosters. Can be bought once per account. Everyone in your team receives a small gift."
+        "aciklama": "2,500 crystals and 52 boosters",
+        "uzun": "2,500 crystals, 2 eight-hour, 20 sixty-minute and 30 five-minute boosters. Can be bought once per account. Everyone in your team receives a small gift."
       }
     },
     {
@@ -40,13 +40,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Odi Sezon Kartı",
-        "aciklama": "28 gün her gün 30 kristal + kostüm",
-        "uzun": "28 gün boyunca her güne 30 kristal, toplam 840: girmediğin günlerinki birikir, girince ödül kutuna gelir. Altın Koklea kostümü hemen. Yenilenmez, hesap başına bir kez. Takımına küçük hediye gider."
+        "aciklama": "28 gün her gün 100 kristal + kostüm",
+        "uzun": "28 gün boyunca her güne 100 kristal, toplam 2.800: girmediğin günlerinki birikir, girince ödül kutuna gelir. Altın Koklea kostümü hemen. Yenilenmez, hesap başına bir kez. Takımına küçük hediye gider."
       },
       "en": {
         "ad": "Odi Season Card",
-        "aciklama": "30 crystals a day for 28 days + costume",
-        "uzun": "30 crystals for each of 28 days, 840 in total: days you miss add up and arrive in your inbox on your next visit. Golden Cochlea costume right away. Does not renew; once per account. Team gets a gift."
+        "aciklama": "100 crystals a day for 28 days + costume",
+        "uzun": "100 crystals for each of 28 days, 2,800 in total: days you miss add up and arrive in your inbox on your next visit. Golden Cochlea costume now. No renewal; once per account. Team gets a gift."
       }
     },
     {
@@ -56,13 +56,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Tutam Kristal",
-        "aciklama": "60 kristal",
-        "uzun": "60 kristal. Kristalle kamp inşaatları hemen biter (kalan her dakika 1 kristal)."
+        "aciklama": "200 kristal",
+        "uzun": "200 kristal. Kristalle kamp inşaatları hemen biter (kalan her dakika 1 kristal)."
       },
       "en": {
         "ad": "Pinch of Crystals",
-        "aciklama": "60 crystals",
-        "uzun": "60 crystals. Crystals finish camp construction instantly (1 crystal per remaining minute)."
+        "aciklama": "200 crystals",
+        "uzun": "200 crystals. Crystals finish camp construction instantly (1 crystal per remaining minute)."
       }
     },
     {
@@ -72,13 +72,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Avuç Kristal",
-        "aciklama": "120 kristal",
-        "uzun": "120 kristal. Kristalle kamp inşaatları hemen biter (kalan her dakika 1 kristal)."
+        "aciklama": "400 kristal",
+        "uzun": "400 kristal. Kristalle kamp inşaatları hemen biter (kalan her dakika 1 kristal)."
       },
       "en": {
         "ad": "Handful of Crystals",
-        "aciklama": "120 crystals",
-        "uzun": "120 crystals. Crystals finish camp construction instantly (1 crystal per remaining minute)."
+        "aciklama": "400 crystals",
+        "uzun": "400 crystals. Crystals finish camp construction instantly (1 crystal per remaining minute)."
       }
     },
     {
@@ -88,13 +88,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Kese Kristal",
-        "aciklama": "650 kristal",
-        "uzun": "650 kristal (Avuç Kristal'e göre %8 fazla). Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "2.400 kristal (+%20)",
+        "uzun": "2.400 kristal (Tutam ve Avuç Kristal'e göre %20 fazla). Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Pouch of Crystals",
-        "aciklama": "650 crystals",
-        "uzun": "650 crystals (8% more than the Handful). Everyone in your team receives a small gift."
+        "aciklama": "2,400 crystals (+20%)",
+        "uzun": "2,400 crystals (20% more than the Pinch and Handful). Everyone in your team receives a small gift."
       }
     },
     {
@@ -104,13 +104,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Sandık Kristal",
-        "aciklama": "1400 kristal",
-        "uzun": "1400 kristal (Avuç Kristal'e göre %17 fazla). Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "5.200 kristal (+%30)",
+        "uzun": "5.200 kristal (Tutam ve Avuç Kristal'e göre %30 fazla). Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Chest of Crystals",
-        "aciklama": "1400 crystals",
-        "uzun": "1400 crystals (17% more than the Handful). Everyone in your team receives a small gift."
+        "aciklama": "5,200 crystals (+30%)",
+        "uzun": "5,200 crystals (30% more than the Pinch and Handful). Everyone in your team receives a small gift."
       }
     },
     {
@@ -120,13 +120,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Hazine Kristal",
-        "aciklama": "2600 kristal (+%30)",
-        "uzun": "2600 kristal, en avantajlı kristal paketi. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "10.000 kristal (+%50)",
+        "uzun": "10.000 kristal (%50 fazla), en avantajlı kristal paketi. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Treasure of Crystals",
-        "aciklama": "2600 crystals (+30%)",
-        "uzun": "2600 crystals, the best value crystal pack. Everyone in your team receives a small gift."
+        "aciklama": "10,000 crystals (+50%)",
+        "uzun": "10,000 crystals (50% more), the best value crystal pack. Everyone in your team receives a small gift."
       }
     },
     {
@@ -136,13 +136,13 @@
       "sinir": 0,
       "tr": {
         "ad": "İnşaatçı Paketi",
-        "aciklama": "10 × 60 dk ve 20 × 5 dk hızlandırıcı",
-        "uzun": "Kamp inşaatları için 10 adet 60 dakikalık ve 20 adet 5 dakikalık hızlandırıcı. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "30 × 60 dk ve 50 × 5 dk hızlandırıcı",
+        "uzun": "Kamp inşaatları için 30 adet 60 dakikalık ve 50 adet 5 dakikalık hızlandırıcı. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Builder Pack",
-        "aciklama": "10 × 60 min and 20 × 5 min boosters",
-        "uzun": "Ten 60-minute and twenty 5-minute boosters for camp construction. Everyone in your team receives a small gift."
+        "aciklama": "30 × 60 min and 50 × 5 min boosters",
+        "uzun": "Thirty 60-minute and fifty 5-minute boosters for camp construction. Everyone in your team receives a small gift."
       }
     },
     {
@@ -152,13 +152,13 @@
       "sinir": 0,
       "tr": {
         "ad": "Usta İnşaatçı",
-        "aciklama": "5 × 8 saat ve 20 × 60 dk hızlandırıcı",
-        "uzun": "Kamp inşaatları için 5 adet 8 saatlik ve 20 adet 60 dakikalık hızlandırıcı. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "15 × 8 saat ve 60 × 60 dk hızlandırıcı",
+        "uzun": "Kamp inşaatları için 15 adet 8 saatlik ve 60 adet 60 dakikalık hızlandırıcı. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Master Builder",
-        "aciklama": "5 × 8 h and 20 × 60 min boosters",
-        "uzun": "Five 8-hour and twenty 60-minute boosters for camp construction. Everyone in your team receives a small gift."
+        "aciklama": "15 × 8 h and 60 × 60 min boosters",
+        "uzun": "Fifteen 8-hour and sixty 60-minute boosters for camp construction. Everyone in your team receives a small gift."
       }
     }
   ],

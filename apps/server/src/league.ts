@@ -1,5 +1,6 @@
-import { LEAGUE_GROUP_SIZE, leagueCuts, leagueRunPoints, type LeagueState, type LeagueTier } from '@odi/shared';
+import { LEAGUE_GROUP_SIZE, USTA, leagueCuts, leagueRunPoints, type LeagueState, type LeagueTier, type UstaEsik, type UstaState } from '@odi/shared';
 import type { App, Handlers } from './app';
+import { dayKey } from './time';
 
 /**
  * Lig puanı tekrar sınırı (karar 26, göç 6): bu lig haftasında bölüm başına yazılmış tam puanlı bitiriş sayısı.
@@ -49,9 +50,37 @@ export function leaguePointsForRun(app: App, pid: string, level: number, complet
   return r;
 }
 
-export function addLeaguePoints(app: App, pid: string, pts: number): void {
+/** lig puanı yazar; geçilen Usta Sandığı eşiklerinin hızlandırıcılarını verir (dönüş: bu yazışla verilen eşikler) */
+export function addLeaguePoints(app: App, pid: string, pts: number): UstaEsik[] {
   const r = ensureLeague(app, pid);
   app.db.run('UPDATE league SET points = points + ? WHERE week = ? AND player_id = ?', pts, r.week, pid);
+  return ustaVer(app, pid, r.week, r.points + pts);
+}
+
+// ------------------------------------------------------------------ Usta Sandığı (1.3.0; kurallar @odi/shared USTA)
+/** eşik kaydı: camp_unlocks `usta:<hafta>:<sıra>` (her eşik haftada bir kez; göç gerekmez, hesap silinince satırlar gider) */
+const ustaRef = (week: string, i: number) => `usta:${week}:${i}`;
+function ustaVer(app: App, pid: string, week: string, points: number): UstaEsik[] {
+  const out: UstaEsik[] = [];
+  USTA.esikler.forEach((e, i) => {
+    if (points < e.need) return;
+    if (app.db.run('INSERT OR IGNORE INTO camp_unlocks(player_id, ref, at) VALUES(?, ?, ?)', pid, ustaRef(week, i), app.now()) === 0) return;
+    if (e.m5) app.addCurrency(pid, 'm5', e.m5);
+    if (e.m60) app.addCurrency(pid, 'm60', e.m60);
+    out.push(e);
+  });
+  return out;
+}
+/** lig kademesinin inşaat süresi indirimi (yüzde; inşaat başlarken uygulanır) */
+export const ustaIndirim = (app: App, pid: string): number => USTA.ligIndirim[app.player(pid).league_tier] ?? 0;
+/** bugün Kamp XP vermiş rekor sayısı (daily `rekor`) */
+export const REKOR_GUNLUK = 'rekor';
+export function ustaState(app: App, pid: string): UstaState {
+  const w = app.week();
+  const points = app.db.get<{ points: number }>('SELECT points FROM league WHERE week = ? AND player_id = ?', w.key, pid)?.points ?? 0;
+  const verilen = app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM camp_unlocks WHERE player_id = ? AND ref LIKE ?", pid, `usta:${w.key}:%`)?.n ?? 0;
+  const tier = app.player(pid).league_tier;
+  return { week: w.key, endsAt: w.endsAt, points, verilen, tier, indirimPct: USTA.ligIndirim[tier] ?? 0, rekorBugun: app.dailyCount(pid, dayKey(app.now()), REKOR_GUNLUK) };
 }
 
 const groupRows = (app: App, groupId: string) =>

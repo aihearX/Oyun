@@ -3,6 +3,7 @@ import { BINA_KUR, BUILDINGS, buildCost, crystalsToFinish, type BuildingDef, typ
 import { depotStored } from '@odi/game-core/lite';
 import { depotCapHours } from '@odi/content';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
+import { UstaKart } from './Usta';
 import { Bar, prefersReducedMotion } from '../ui/bits';
 import { FloatBurst, Sheet, fmtDur, fmtLeft, fmtNum } from '../ui/social';
 import { BEKLEYEN_INSAAT, BONUS_KURAL, DEPOT_RATE, ITEMS, KRISTAL_KURAL, askedHelp, bonusArtisi, buildKey, canQueue, effect, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, useBekleyenInsaat, type CampActions, type CampBonuses } from './model';
@@ -23,7 +24,8 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
 }) {
   const [confirm, setConfirm] = useState<BuildingDef | null>(null);
   const [burst, setBurst] = useState<string | null>(null);
-  const dur = (sec: number) => Math.max(1, Math.round(sec * (1 - fast / 100)));
+  const lig = camp.usta?.indirimPct ?? 0;
+  const dur = (sec: number) => Math.max(1, Math.round(sec * (1 - (fast + lig) / 100)));
   const active = camp.buildings.find((b) => b.upgradingTo && b.endsAt);
   const lv = (id: string) => camp.buildings.find((b) => b.id === id)?.level ?? 0;
   const merkez = lv('merkez'); const depot = lv('depo');
@@ -54,6 +56,7 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
       <GorevHost />
       {camp.xp && <div className="card ks-card"><CampLevelChip xp={camp.xp} onOpen={() => setLevelPanel(true)} /></div>}
       {levelPanel && <CampLevelPanel camp={camp} onClose={() => setLevelPanel(false)} />}
+      {camp.usta && <UstaKart usta={camp.usta} />}
       {active && <Construction b={active} sNow={sNow} wallet={wallet} team={team} actions={actions} queued={camp.queued ?? null} />}
       {qOn && <SiraIpucu on={BUILDINGS.some((d) => canQueue(camp, wallet, d.id).ok)} className="dede-list" />}
       {!active && (() => { const can = BUILDINGS.some((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; return to <= d.maxLevel && (d.id === 'merkez' || to <= merkez) && buildCost(d.id, to).jeton <= wallet.jeton; }); return (
@@ -107,7 +110,7 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
         // ilk kurulum "… kur" / "Kur" der; Sv 2+ "Yükselt" (bina panelindeki düğmeyle aynı; OT-takim-kaptani-37)
         <Sheet title={kur ? `${BINA_KUR[confirm.id]} kur` : `${confirm.name} → Sv ${b.level + 1}`} onClose={() => setConfirm(null)}>
           <div className="muted">{effect(confirm.id, b.level + 1)}</div>
-          <div className="chips"><span className="chip"><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(c.jeton)}</span><span className="chip"><Art e="⏱" size="1.15em" className="art-inline" /> {sureTam(dur(c.seconds))}</span>{fast > 0 && <span className="chip"><Art e="🏗️" size="1.15em" className="art-inline" /> takım −%{fast}</span>}</div>
+          <div className="chips"><span className="chip"><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(c.jeton)}</span><span className="chip"><Art e="⏱" size="1.15em" className="art-inline" /> {sureTam(dur(c.seconds))}</span>{fast > 0 && <span className="chip"><Art e="🏗️" size="1.15em" className="art-inline" /> takım −%{fast}</span>}{lig > 0 && <span className="chip"><Art e="🏅" size="1.15em" className="art-inline" /> lig −%{lig}</span>}</div>
           {qOn && <div className="muted small-note">{shortOf(active!.id)} bitince kendiliğinden başlar. Bedel şimdi ödenir; sıradan çıkarırsan tamamı geri gelir.</div>}
           <button className="btn" data-testid="insaat-onay" onClick={() => void upgrade(confirm)}>{qOn ? 'Sıraya al' : kur ? 'Kur' : 'Yükselt'}</button>
           <button className="btn ghost" onClick={() => setConfirm(null)}>Vazgeç</button>

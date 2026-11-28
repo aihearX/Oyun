@@ -295,7 +295,11 @@ export interface ProgressAck { highest: number; stars: number; warPoints: number
    * bölüm jetonuna eklenen bonusun kaynakları (YN-240): bina (seviyesiyle), takım teknolojisi; her kaynağın yüzdesi ve payı. Payların
    * toplamı = `jeton` − sayılan notalar (yuvarlama farkı varsa ayrı 'yuvarlama' kaynağı). Bonus yoksa boş. Eski sunucu göndermez.
    */
-  jetonBonus?: JetonBonusPart[] }
+  jetonBonus?: JetonBonusPart[];
+  /** Usta Sandığı: bu koşuyla geçilen haftalık lig puanı eşikleri (hızlandırıcılar çantaya girdi). Eski sunucu göndermez. */
+  usta?: UstaEsik[];
+  /** bölüm rekoru Kamp XP'si (Akustik Kabin dahil). Eski sunucu göndermez. */
+  rekorXp?: number }
 /** bölüm jetonu bonusunun bir kaynağı: `seviye` binanın (ya da takım teknolojisinin) seviyesi, `pct` uygulanan yüzde, `jeton` payı */
 export interface JetonBonusPart { kaynak: 'laboratuvar' | 'kule' | 'takim' | 'yuvarlama'; seviye?: number; pct: number; jeton: number }
 
@@ -382,6 +386,7 @@ export interface CampState {
   /** süsleme envanteri ve yerleşim (campV ≥ 2) */ decor?: CampDecorState;
   /** Kütüphane okuma köşesi sayacının başladığı an (Kamp XP birikir) */ libAt?: number;
   /** bugüne dek alınan alkış sayısı (ziyaretçilerden) */ cheers?: number;
+  /** Usta Sandığı ve lig kademesi inşaat indirimi (1.3.0; eski sunucu göndermez) */ usta?: UstaState;
 }
 /** Kamp Seviyesi: total toplam XP; into bu seviyede biriken; need sonraki seviye için gereken (en yüksek seviyede 0) */
 export interface CampXpState { level: number; total: number; into: number; need: number }
@@ -452,21 +457,27 @@ export const isRestorable = (p: Pick<ShopProduct, 'storeType'>): boolean => p.st
  * Girilmeyen günün kristali yanmaz: birikir, bir sonraki girişte ödül kutusuna toplu düşer. Toplam tam PASS_DAYS × PASS_DAILY_KRISTAL;
  * PASS_DAYS. günden sonra hiçbir şey verilmez.
  */
+/**
+ * Günlük mağaza hediyesi (1.3.0, sahip kararı 29.11.2026): mağazayı açan oyuncu bekleSn saniye sonra günde bir kez (İstanbul günü)
+ * kristal alır. Sunucu, aynı gün ikinci hediyeyi ve mağaza listesi istenmeden ya da çok erken gelen isteği reddeder.
+ */
+export const MAGAZA_HEDIYE = { kristal: 25, bekleSn: 5 } as const;
 export const PASS_DAYS = 28;
-export const PASS_DAILY_KRISTAL = 30;
+export const PASS_DAILY_KRISTAL = 100;
 export const PASS_TOTAL_KRISTAL = PASS_DAYS * PASS_DAILY_KRISTAL;
 export const SHOP: ShopProduct[] = [
   // 1.3.0 katalog: paketler (üstte), kristal paketleri, hızlandırıcılar. Mağaza ekranı içerikten kümeler (ShopScreen magazaKumesi).
-  { id: 'odi.baslangic', name: 'Başlangıç Paketi', desc: '300 kristal, 10 adet 5 dk hızlandırıcı, Kâşif Şapkası', priceTry: 49.99, contents: [{ kind: 'kristal', amount: 300 }, { kind: 'm5', amount: 10 }, { kind: 'kozmetik', amount: 1, ref: 'sapka-kasif' }], teamGift: true, limit: 1, tag: 'baslangic', storeType: 'non-consumable' },
-  { id: 'odi.kamp', name: 'Kamp Kurucu Paketi', desc: '700 kristal, 5 adet 60 dk, 10 adet 5 dk hızlandırıcı', priceTry: 119.99, contents: [{ kind: 'kristal', amount: 700 }, { kind: 'm60', amount: 5 }, { kind: 'm5', amount: 10 }], teamGift: true, limit: 1, storeType: 'non-consumable' },
-  { id: 'odi.pass', name: 'Odi Sezon Kartı', desc: '28 gün boyunca her gün 30 kristal, toplam 840 (girmediğin günlerin kristali birikir, girince alırsın) + Altın Koklea kostümü', priceTry: 99.99, contents: [{ kind: 'pass', amount: PASS_DAYS }, { kind: 'kozmetik', amount: 1, ref: 'kostum-altin' }], teamGift: true, limit: 1, storeType: 'non-renewing' },
-  { id: 'odi.kristal.0', name: 'Tutam Kristal', desc: '60 kristal', priceTry: 14.99, contents: [{ kind: 'kristal', amount: 60 }], teamGift: false, limit: 0, storeType: 'consumable' },
-  { id: 'odi.kristal.1', name: 'Avuç Kristal', desc: '120 kristal', priceTry: 29.99, contents: [{ kind: 'kristal', amount: 120 }], teamGift: false, limit: 0, storeType: 'consumable' },
-  { id: 'odi.kristal.2', name: 'Kese Kristal', desc: '650 kristal (+%8)', priceTry: 149.99, contents: [{ kind: 'kristal', amount: 650 }], teamGift: true, limit: 0, storeType: 'consumable' },
-  { id: 'odi.kristal.3', name: 'Sandık Kristal', desc: '1400 kristal (+%17)', priceTry: 299.99, contents: [{ kind: 'kristal', amount: 1400 }], teamGift: true, limit: 0, storeType: 'consumable' },
-  { id: 'odi.kristal.4', name: 'Hazine Kristal', desc: '2600 kristal (+%30)', priceTry: 499.99, contents: [{ kind: 'kristal', amount: 2600 }], teamGift: true, limit: 0, tag: 'en-iyi-deger', storeType: 'consumable' },
-  { id: 'odi.hiz.1', name: 'İnşaatçı Paketi', desc: '10 × 60 dk, 20 × 5 dk hızlandırıcı', priceTry: 79.99, contents: [{ kind: 'm60', amount: 10 }, { kind: 'm5', amount: 20 }], teamGift: true, limit: 0, storeType: 'consumable' },
-  { id: 'odi.hiz.2', name: 'Usta İnşaatçı', desc: '5 × 8 saat, 20 × 60 dk hızlandırıcı', priceTry: 199.99, contents: [{ kind: 's8', amount: 5 }, { kind: 'm60', amount: 20 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  // 29.11.2026 sahip kararı: fiyatlar aynı, içerikler yaklaşık 3 katı (kristal tabanı 200 / 14,99; bonuslar +%20 / +%30 / +%50).
+  { id: 'odi.baslangic', name: 'Başlangıç Paketi', desc: '1.000 kristal, 10 adet 60 dk, 20 adet 5 dk hızlandırıcı, Kâşif Şapkası', priceTry: 49.99, contents: [{ kind: 'kristal', amount: 1000 }, { kind: 'm60', amount: 10 }, { kind: 'm5', amount: 20 }, { kind: 'kozmetik', amount: 1, ref: 'sapka-kasif' }], teamGift: true, limit: 1, tag: 'baslangic', storeType: 'non-consumable' },
+  { id: 'odi.kamp', name: 'Kamp Kurucu Paketi', desc: '2.500 kristal, 2 adet 8 saat, 20 adet 60 dk, 30 adet 5 dk hızlandırıcı', priceTry: 119.99, contents: [{ kind: 'kristal', amount: 2500 }, { kind: 's8', amount: 2 }, { kind: 'm60', amount: 20 }, { kind: 'm5', amount: 30 }], teamGift: true, limit: 1, storeType: 'non-consumable' },
+  { id: 'odi.pass', name: 'Odi Sezon Kartı', desc: `28 gün boyunca her gün ${PASS_DAILY_KRISTAL} kristal, toplam ${PASS_TOTAL_KRISTAL.toLocaleString('tr-TR')} (girmediğin günlerin kristali birikir, girince alırsın) + Altın Koklea kostümü`, priceTry: 99.99, contents: [{ kind: 'pass', amount: PASS_DAYS }, { kind: 'kozmetik', amount: 1, ref: 'kostum-altin' }], teamGift: true, limit: 1, storeType: 'non-renewing' },
+  { id: 'odi.kristal.0', name: 'Tutam Kristal', desc: '200 kristal', priceTry: 14.99, contents: [{ kind: 'kristal', amount: 200 }], teamGift: false, limit: 0, storeType: 'consumable' },
+  { id: 'odi.kristal.1', name: 'Avuç Kristal', desc: '400 kristal', priceTry: 29.99, contents: [{ kind: 'kristal', amount: 400 }], teamGift: false, limit: 0, storeType: 'consumable' },
+  { id: 'odi.kristal.2', name: 'Kese Kristal', desc: '2.400 kristal (+%20)', priceTry: 149.99, contents: [{ kind: 'kristal', amount: 2400 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  { id: 'odi.kristal.3', name: 'Sandık Kristal', desc: '5.200 kristal (+%30)', priceTry: 299.99, contents: [{ kind: 'kristal', amount: 5200 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  { id: 'odi.kristal.4', name: 'Hazine Kristal', desc: '10.000 kristal (+%50)', priceTry: 499.99, contents: [{ kind: 'kristal', amount: 10000 }], teamGift: true, limit: 0, tag: 'en-iyi-deger', storeType: 'consumable' },
+  { id: 'odi.hiz.1', name: 'İnşaatçı Paketi', desc: '30 × 60 dk, 50 × 5 dk hızlandırıcı', priceTry: 79.99, contents: [{ kind: 'm60', amount: 30 }, { kind: 'm5', amount: 50 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  { id: 'odi.hiz.2', name: 'Usta İnşaatçı', desc: '15 × 8 saat, 60 × 60 dk hızlandırıcı', priceTry: 199.99, contents: [{ kind: 's8', amount: 15 }, { kind: 'm60', amount: 60 }], teamGift: true, limit: 0, storeType: 'consumable' },
 ];
 /**
  * Mağazanın (App Store / Google Play, RevenueCat `getProducts`) döndürdüğü yerel fiyat: yalnız gösterim içindir.
@@ -579,7 +590,10 @@ export interface OpMap {
   'team.donate': { req: { tech: TechId; jeton: number }; res: { extra: TeamExtra; wallet: Wallet } };
   'team.gift.claim': { req: { giftId: string }; res: { extra: TeamExtra; wallet: Wallet } };
   'team.goal.claim': { req: { goalId: string; tier: number }; res: { extra: TeamExtra; wallet: Wallet } };
-  'shop.list': { req: Record<string, never>; res: { products: (ShopProduct & { bought: number })[]; spend: SpendState; testStore: boolean; /** sunucu gerçek mağaza makbuzunu doğrulayabilir mi (REVENUECAT_API_KEY tanımlı). false ise istemci mağaza ödemesi başlatmaz: para çekilip ürün verilemeyen durum olmasın. Eski sunucu göndermez (yalnız ekleme) */ realStore?: boolean } };
+  'shop.list': { req: Record<string, never>; res: { products: (ShopProduct & { bought: number })[]; spend: SpendState; testStore: boolean; /** sunucu gerçek mağaza makbuzunu doğrulayabilir mi (REVENUECAT_API_KEY tanımlı). false ise istemci mağaza ödemesi başlatmaz: para çekilip ürün verilemeyen durum olmasın. Eski sunucu göndermez (yalnız ekleme) */ realStore?: boolean;
+    /** günlük mağaza hediyesi (1.3.0; eski sunucu göndermez): miktar ve bugün alınıp alınmadığı */ gunluk?: { kristal: number; alindi: boolean } } };
+  /** günlük mağaza hediyesi: shop.list'ten en az MAGAZA_HEDIYE.bekleSn sonra, günde bir kez (ERKEN, ALINDI) */
+  'shop.gunluk': { req: Record<string, never>; res: { kristal: number; wallet: Wallet } };
   /**
    * Mağaza işlemi (receipt = mağaza işlem kimliği) idempotent işlenir: aynı işlem bu hesaba zaten işlendiyse yeniden verilmez,
    * `already: true` ile başarı döner (bekleyen ödeme kuyruğu bunu "işlendi" sayar). Başka hesaba işlenmişse BASKA_HESAP.
@@ -679,6 +693,41 @@ export function leagueRunPoints(full: number, completed: boolean, fullRunsBefore
   if (!completed || fullRunsBefore < LEAGUE_FULL_RUNS_PER_LEVEL) return { points: full, replay: false };
   return { points: LEAGUE_REPLAY_POINTS, replay: true };
 }
+
+// ---------- Usta Sandığı (1.3.0): oynayarak kazanılan puanlar kampı kolaylaştırır
+/**
+ * Puanların kampa katkısı (sahip kararı, 28.11.2026). Üç parça, hepsi sunucuda uygulanır ve satın alınamaz:
+ *  1. Usta Sandığı: bu haftanın lig puanı eşikleri geçtikçe çantaya ücretsiz hızlandırıcı (her eşik haftada bir kez, kendiliğinden).
+ *  2. Lig kademesi: inşaat başlarken süre kademeye göre kısalır (takımın Hızlı İnşaat teknolojisine eklenir).
+ *  3. Bölüm rekoru: bir bölümde kendi en iyi puanını geçmek Kamp XP verir (günde en çok rekorGunluk kez).
+ * Tek yön (karar 29 korunur): kamp, lig, sıralama ya da takım puanlarına geri hiçbir şey eklemez. Rahat deneme ve yönetici koşusu
+ * lig puanı yazmadığı için bunlara katkı vermez.
+ */
+export interface UstaEsik { need: number; m5: number; m60: number }
+export const USTA = {
+  esikler: [
+    { need: 100, m5: 2, m60: 0 },
+    { need: 250, m5: 0, m60: 1 },
+    { need: 500, m5: 0, m60: 1 },
+    { need: 800, m5: 0, m60: 2 },
+  ] as readonly UstaEsik[],
+  ligIndirim: { bronz: 0, gumus: 5, altin: 10, koklea: 15 } as Readonly<Record<LeagueTier, number>>,
+  rekorXp: 5,
+  rekorGunluk: 10,
+} as const;
+/** kampta gösterilen durum (camp.state içinde; eski sunucu göndermez) */
+export interface UstaState {
+  week: string; endsAt: number; points: number;
+  /** bu hafta verilmiş eşik sayısı (USTA.esikler sırasıyla) */ verilen: number;
+  tier: LeagueTier; indirimPct: number;
+  /** bugün Kamp XP veren rekor sayısı */ rekorBugun: number;
+}
+/** eşiğin ödül metni: "2 adet 5 dk", "1 adet 60 dk" */
+export function ustaOdulMetni(e: Pick<UstaEsik, 'm5' | 'm60'>): string {
+  return [e.m5 ? `${e.m5} adet 5 dk` : '', e.m60 ? `${e.m60} adet 60 dk` : ''].filter(Boolean).join(' + ') + ' hızlandırıcı';
+}
+/** sıradaki eşik (hepsi alındıysa null) */
+export const ustaSiradaki = (points: number): UstaEsik | null => USTA.esikler.find((e) => e.need > points) ?? null;
 /** Lig puanı: yıldız + yarış derecesi (yarıştaysa). Tekrar sınırı için leagueRunPoints. */
 export function leaguePointsFor(p: Pick<ProgressSubmit, 'completed' | 'stars'>, racePlace?: number | null): number {
   if (!p.completed) return 1;

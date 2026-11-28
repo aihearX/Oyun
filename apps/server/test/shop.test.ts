@@ -23,7 +23,7 @@ describe('mağaza', () => {
     expect(list.products.find((p) => p.id === 'odi.baslangic')!.bought).toBe(0);
     await sinirSec(a);
     const r = await a.call('shop.purchase', { productId: 'odi.baslangic', store: 'test' });
-    expect(r.wallet).toMatchObject({ jeton: 100, kristal: 300, hizlandirici: { m5: 10, m60: 0, s8: 0 } });
+    expect(r.wallet).toMatchObject({ jeton: 100, kristal: 1000, hizlandirici: { m5: 20, m60: 10, s8: 0 } });
     expect(r.teamGiftSent).toBe(true);
     expect(r.spend.monthTry).toBeCloseTo(49.99);
     expect(r.spend.purchases[0]).toMatchObject({ productId: 'odi.baslangic', store: 'test', amountTry: 49.99 });
@@ -115,7 +115,7 @@ describe('mağaza', () => {
     env.clock.advance(24 * 3600_000);
     expect((await a.call('shop.list', {})).spend.limitTry).toBe(1000);
     await a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'test' });
-    expect((await a.call('wallet.get', {})).wallet.kristal).toBe(650 + 120 + 650);
+    expect((await a.call('wallet.get', {})).wallet.kristal).toBe(2400 + 400 + 2400);
   });
 
   it('harcama sayacı takvim ayı (İstanbul): resetAt sonraki ayın 1’i 00:00; o an sayaç sıfırlanır (YN-197)', async () => {
@@ -164,7 +164,7 @@ describe('mağaza', () => {
   };
   const yenidenGir = async (c: TC) => { c.close(); return env.connect(undefined, c.token); };
 
-  it('sezon kartı (karar 30): satın alınan gün 1. gün, her gün 30 kristal; aynı gün ikinci kez yok', async () => {
+  it('sezon kartı (karar 30): satın alınan gün 1. gün, her gün 100 kristal; aynı gün ikinci kez yok', async () => {
     env = await setup();
     const a = await env.connect('Ayşe');
     await sinirSec(a);
@@ -173,31 +173,31 @@ describe('mağaza', () => {
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ kind: 'kristal', amount: PASS_DAILY_KRISTAL, ref: 'odi.pass' });
     expect((await a.call('inbox.list', {})).items).toHaveLength(1); // aynı gün ikinci kez yok
-    expect((await a.call('inbox.claim', { id: items[0]!.id })).wallet.kristal).toBe(30);
+    expect((await a.call('inbox.claim', { id: items[0]!.id })).wallet.kristal).toBe(PASS_DAILY_KRISTAL);
     env.clock.advance(DAY);
     const again = await yenidenGir(a);
-    expect(await passAl(again)).toBe(30);
+    expect(await passAl(again)).toBe(PASS_DAILY_KRISTAL);
     expect(await passAl(again)).toBe(0);
   });
 
-  it('sezon kartı: girilmeyen günlerin kristali birikir (1. ve 10. gün girişi → 10. günde 300)', async () => {
+  it('sezon kartı: girilmeyen günlerin kristali birikir (1. ve 10. gün girişi → 10. günde 1000)', async () => {
     env = await setup();
     let a = await env.connect('Ayşe');
     await sinirSec(a);
     await a.call('shop.purchase', { productId: 'odi.pass', store: 'test' }); // 1. gün
-    expect(await passAl(a)).toBe(30);
+    expect(await passAl(a)).toBe(PASS_DAILY_KRISTAL);
     env.clock.advance(9 * DAY); // 10. gün
     a = await yenidenGir(a);
     const items = (await a.call('inbox.list', {})).items.filter((x) => x.ref === 'odi.pass');
     expect(items).toHaveLength(1); // birikmiş günler tek satırda
-    expect(items[0]!.amount).toBe(9 * 30);
+    expect(items[0]!.amount).toBe(9 * PASS_DAILY_KRISTAL);
     expect(items[0]!.reason).toContain('9 gün');
-    expect(30 + (await passAl(a))).toBe(300);
+    expect(PASS_DAILY_KRISTAL + (await passAl(a))).toBe(1000);
   });
 
-  it('sezon kartı: toplam hiçbir zaman 840ı aşmaz; 28. günden sonra (29. gün sabahı dahil) hiçbir şey gelmez', async () => {
+  it('sezon kartı: toplam hiçbir zaman 2800ü aşmaz; 28. günden sonra (29. gün sabahı dahil) hiçbir şey gelmez', async () => {
     env = await setup();
-    // her gün giren oyuncu: tam 840, 29. günün sabahı ek ödeme yok
+    // her gün giren oyuncu: tam 2800, 29. günün sabahı ek ödeme yok
     let a = await env.connect('Ayşe');
     await sinirSec(a);
     env.clock.advance(11 * HOUR); // satın alma akşamı (T0 12:00 → 23:00 İstanbul): satın alınan gün kısa da olsa 1. gün sayılır
@@ -210,9 +210,9 @@ describe('mağaza', () => {
       expect(toplam).toBeLessThanOrEqual(PASS_TOTAL_KRISTAL);
       if (gun === PASS_DAYS) expect(toplam).toBe(PASS_TOTAL_KRISTAL);
     }
-    expect(PASS_TOTAL_KRISTAL).toBe(840);
-    expect(toplam).toBe(840);
-    // aradaki girişleri seyrek: yine tam 840, sonrasında 0
+    expect(PASS_TOTAL_KRISTAL).toBe(2800);
+    expect(toplam).toBe(2800);
+    // aradaki girişleri seyrek: yine tam 2800, sonrasında 0
     let b = await env.connect('Bora');
     await sinirSec(b);
     await b.call('shop.purchase', { productId: 'odi.pass', store: 'test' });
@@ -221,9 +221,9 @@ describe('mağaza', () => {
       env.clock.advance(ileri * DAY);
       b = await yenidenGir(b);
       tb += await passAl(b);
-      expect(tb).toBeLessThanOrEqual(840);
+      expect(tb).toBeLessThanOrEqual(2800);
     }
-    expect(tb).toBe(840);
+    expect(tb).toBe(2800);
     // hiç girmeyen (yalnız 40 gün sonra): 28 günün hepsi bir kez, fazlası yok
     let c = await env.connect('Cem');
     await sinirSec(c);
@@ -232,7 +232,7 @@ describe('mağaza', () => {
     env.clock.advance(40 * DAY);
     c = await yenidenGir(c);
     tc += await passAl(c);
-    expect(tc).toBe(840);
+    expect(tc).toBe(2800);
     env.clock.advance(DAY);
     c = await yenidenGir(c);
     expect(await passAl(c)).toBe(0);
@@ -286,12 +286,12 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
     odedi(a.me!.id, 'odi.kristal.1', { store_transaction_id: 2000000001 });
     const r1 = await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'app-store', receipt: '2000000001' });
     expect(r1.already).toBeUndefined();
-    expect(r1.wallet.kristal).toBe(120);
+    expect(r1.wallet.kristal).toBe(400);
     expect(r1.spend.purchases[0]).toMatchObject({ productId: 'odi.kristal.1', store: 'app-store', amountTry: 29.99, at: T0 });
     const once = rcCalls;
     const r2 = await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'app-store', receipt: '2000000001' });
     expect(r2).toMatchObject({ already: true, teamGiftSent: false });
-    expect(r2.wallet.kristal).toBe(120);
+    expect(r2.wallet.kristal).toBe(400);
     expect(rcCalls).toBe(once); // işlenmiş makbuz RevenueCat'e sorulmadan yanıtlanır
     expect((await a.call('shop.list', {})).spend.purchases).toHaveLength(1);
     // RevenueCat işlemi başka appUserID'ye taşısa (Transfer) da sahiplik sunucudaki kayıttır
@@ -300,10 +300,10 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
     expect(await kristal(b)).toBe(0);
     // başka ürünün makbuzu bu ürün diye gönderilemez; başka mağazanın işlemi eşleşmez
     expect((await err(a.call('shop.purchase', { productId: 'odi.kristal.3', store: 'app-store', receipt: '2000000001' }))).code).toBe('MAKBUZ');
-    expect(await kristal(a)).toBe(120);
+    expect(await kristal(a)).toBe(400);
     odedi(a.me!.id, 'odi.kristal.2', { store_transaction_id: 'GPA.1', store: 'play_store' });
     expect((await err(a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'app-store', receipt: 'GPA.1' }))).code).toBe('MAKBUZ');
-    expect((await a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'play', receipt: 'GPA.1' })).wallet.kristal).toBe(120 + 650);
+    expect((await a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'play', receipt: 'GPA.1' })).wallet.kristal).toBe(400 + 2400);
   });
 
   it('yeniden deneme: RevenueCat düşükken MAKBUZ (kayıt yazılmaz), sonra aynı makbuz bir kez işlenir; ödenmiş ürün sınır yüzünden reddedilmez', async () => {
@@ -339,7 +339,7 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
     const pid = a.me!.id;
     odedi(pid, 'odi.baslangic', { store_transaction_id: '4000000001' });
     await a.call('shop.purchase', { productId: 'odi.baslangic', store: 'app-store', receipt: '4000000001' });
-    expect(await kristal(a)).toBe(300);
+    expect(await kristal(a)).toBe(1000);
     // ödemesi alınmış, hiç işlenmemiş iki işlem (istemci kuyruğu kayboldu): Sezon Kartı ve bir kristal paketi
     odedi(pid, 'odi.pass', { store_transaction_id: '4000000002', purchase_date: iso(T0 - 3_600_000) });
     odedi(pid, 'odi.kristal.2', { store_transaction_id: '4000000003' });
@@ -351,7 +351,7 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
     expect(r1.restored.every((x) => x.store === 'app-store')).toBe(true);
     expect(r1.alreadyHere).toEqual(['odi.baslangic']);
     expect(r1.elsewhere).toEqual([]);
-    expect(r1.wallet.kristal).toBe(300 + 650);
+    expect(r1.wallet.kristal).toBe(1000 + 2400);
     expect((await a.call('inbox.list', {})).items.filter((x) => x.ref === 'odi.pass')).toHaveLength(1);
     // satın alma zamanı mağazadaki an (geçmiş ve aylık sayaç)
     expect(r1.spend.purchases.find((x) => x.productId === 'odi.pass')!.at).toBe(T0 - 3_600_000);
@@ -364,7 +364,7 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
     expect(r2.restored).toEqual([]);
     // yalnız geri yüklenebilir türler "zaten bu hesapta" listesinde; kristal paketi değil
     expect(r2.alreadyHere.sort()).toEqual(['odi.baslangic', 'odi.pass']);
-    expect(r2.wallet.kristal).toBe(300 + 650);
+    expect(r2.wallet.kristal).toBe(1000 + 2400);
     expect((await a.call('shop.list', {})).spend.purchases).toHaveLength(3);
   });
 

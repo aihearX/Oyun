@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { LEAGUE_FULL_RUNS_PER_LEVEL } from '@odi/shared';
+import { LEAGUE_FULL_RUNS_PER_LEVEL, ustaOdulMetni } from '@odi/shared';
 import { useNet } from '@odi/net/store';
 import { regionForBiome, useSocial } from '../net';
 import { useNav } from '../nav';
@@ -44,6 +44,9 @@ export function TeamContribution({ runId, reduced }: { runId: string; reduced: b
   if (team && ack.warPoints > 0) lines.push(<><span className="tc-i"><Art name="swords" /></span><span>Takımına katkın: <b>+{war$} savaş puanı</b>{region ? <> → <b>{region.name}</b></> : war && war.targets.length > 0 ? <span className="muted"> (bu biyom hedef bölgelerinizde değil; bölgeye yazılmadı)</span> : <span className="muted" data-testid="hedef-yok-notu"> (hedef bölge seçilmemiş: lider ya da yardımcı seçebilir)</span>}</span></>);
   if (team && ack.raidDamage > 0) lines.push(<><span className="tc-i"><Art name="monster" /></span><span className="grow"><span>Gürültü Canavarı’na <b>−{raid$} hasar</b></span>{raid && raid.maxHp > 0 && <Bar value={raid.hp / raid.maxHp} tone="coral" label="Canavarın canı" />}</span></>);
   if (ligOpen && ack.leaguePoints > 0) lines.push(<><span className="tc-i"><Art name="trophy" /></span><span><b>+{lig$} lig puanı</b> bu haftaki grubunda{ack.leagueReplay && <span className="muted" data-testid="lig-tekrar"> · bu bölüm bu hafta {LEAGUE_FULL_RUNS_PER_LEVEL} kez tam puan yazdı, tekrarı 1 puan</span>}</span></>);
+  // Usta Sandığı (1.3.0): geçilen lig puanı eşiğinin hızlandırıcıları ve bölüm rekorunun Kamp XP'si
+  if (ack.usta?.length) lines.push(<><span className="tc-i"><Art e="🏅" /></span><span data-testid="usta-odul">Usta Sandığı: <b>{ack.usta.map(ustaOdulMetni).join(', ')}</b> çantana girdi</span></>);
+  if (ack.rekorXp) lines.push(<><span className="tc-i"><Art e="🏕️" /></span><span data-testid="rekor-xp">Yeni rekor: <b>+{ack.rekorXp} Kamp XP</b></span></>);
   if (!team && feat.open('team') && ack.warPoints > 0) lines.push(<><span className="tc-i"><Art name="users" /></span><span className="grow">Bir takımda olsaydın bu koşu <b>+{ack.warPoints} savaş puanı</b> yazardı. <button className="linkish" onClick={(e) => { e.stopPropagation(); nav.tab('team'); }}>Takım bul →</button></span></>);
   if (!lines.length) return null;
   return (

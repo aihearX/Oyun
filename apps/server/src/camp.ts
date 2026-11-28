@@ -5,6 +5,7 @@ import { fail, type App, type Handlers } from './app';
 import { feedBuilding } from './comm/feed';
 import { addContrib, techBonus } from './teamextra';
 import { requireTeam } from './teams';
+import { ustaIndirim, ustaState } from './league';
 import { dayKey, HOUR_MS } from './time';
 
 export const SPEEDUP_SEC = { m5: 300, m60: 3600, s8: 28_800 } as const;
@@ -40,6 +41,7 @@ export function campState(app: App, pid: string): CampState {
     xp: campXpOf(app, pid), decor: decorState(app, pid), libAt: libAtOf(app, pid), cheers: cheersOf(app, pid) };
   // inşaat sırası yalnız onu anlayan istemciye (campV ≥ 3); eski istemci alanı hiç görmez
   if (v >= CAMP_V_SIRA) out.queued = queuedOf(app, pid);
+  out.usta = ustaState(app, pid);
   return out;
 }
 onCampChanged((app, pid) => app.emit(pid, 'camp.updated', { camp: campState(app, pid) }));
@@ -109,10 +111,16 @@ export function queuedOf(app: App, pid: string): QueuedBuild | null {
 let queuedStarted: (app: App, pid: string, id: BuildingId) => void = () => undefined;
 export function onQueuedStart(fn: (app: App, pid: string, id: BuildingId) => void): void { queuedStarted = fn; }
 
-/** inşaatı başlat (bedel ödendi): "Hızlı İnşaat" teknolojisi başlama anındaki takıma göre; yardım sayaçları sıfırdan */
+/**
+ * inşaatı başlat (bedel ödendi): "Hızlı İnşaat" teknolojisi başlama anındaki takıma, lig kademesi indirimi (Usta, 1.3.0) başlama
+ * anındaki kademeye göre; ikisi toplanır. Yardım sayaçları sıfırdan.
+ */
+export function insaatSuresi(app: App, pid: string, id: BuildingId, to: number): number {
+  const pct = techBonus(app, app.player(pid).team_id, 'insaat') + ustaIndirim(app, pid);
+  return Math.max(1, Math.round(buildCost(id, to).seconds * (1 - pct / 100)));
+}
 function startBuild(app: App, pid: string, id: BuildingId, to: number, at: number): void {
-  const cost = buildCost(id, to);
-  const seconds = Math.max(1, Math.round(cost.seconds * (1 - techBonus(app, app.player(pid).team_id, 'insaat') / 100)));
+  const seconds = insaatSuresi(app, pid, id, to);
   app.db.run('UPDATE buildings SET upgrading_to = ?, started_at = ?, ends_at = ?, helps = 0, help_req = 0 WHERE player_id = ? AND id = ?', to, at, at + seconds * 1000, pid, id);
 }
 

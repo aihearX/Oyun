@@ -7,7 +7,7 @@ describe('1.3.0 mağaza vitrini', () => {
   it('kümeler: paketler üstte, kristal paketleri, hızlandırıcılar; her küme ardışık (başlık bir kez)', () => {
     const k = SHOP.map(magazaKumesi);
     expect(k).toEqual(['paket', 'paket', 'paket', 'kristal', 'kristal', 'kristal', 'kristal', 'kristal', 'hiz', 'hiz']);
-    expect(SHOP.filter((p) => magazaKumesi(p) === 'kristal').map((p) => p.contents[0]!.amount)).toEqual([60, 120, 650, 1400, 2600]);
+    expect(SHOP.filter((p) => magazaKumesi(p) === 'kristal').map((p) => p.contents[0]!.amount)).toEqual([200, 400, 2400, 5200, 10000]);
   });
   it('kristal paketlerinde lira başına kristal büyük pakette artar', () => {
     const oran = SHOP.filter((p) => magazaKumesi(p) === 'kristal').map((p) => p.contents[0]!.amount / p.priceTry);

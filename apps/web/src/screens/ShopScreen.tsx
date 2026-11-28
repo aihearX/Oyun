@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNet } from '@odi/net/store';
-import { PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, SPEND_LIMIT_FIRST_CHOICES, SPEND_LIMIT_OPTIONS, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type OpMap, type ShopProduct, type SpendState } from '@odi/shared';
+import { MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, SPEND_LIMIT_FIRST_CHOICES, SPEND_LIMIT_OPTIONS, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type OpMap, type ShopProduct, type SpendState } from '@odi/shared';
 import { errText, getNet, odemeIslendi, odemeKuyrugu, odemeRetMetni, toast } from '../net';
 import type { BekleyenOdeme } from '../odeme-kuyrugu';
 import { platform } from '../platform';
@@ -8,8 +8,8 @@ import { audio } from '@odi/audio';
 import { celebrate } from '../celebrate';
 import { useHudCount } from '../celebrate/hud';
 import { ScreenHead, Bar } from '../ui/bits';
-import { ItemChips, Online, Sheet, Skeleton, fmtDate, fmtHud, fmtTry } from '../ui/social';
-import { Art, TeamEmblem } from '../ui/art';
+import { ItemChips, Online, Sheet, Skeleton, fmtDate, fmtHud, fmtNum, fmtTry } from '../ui/social';
+import { Art, TeamEmblem, type ArtName } from '../ui/art';
 import { BEST_VALUE_LABEL, bestValue, fmtPerTry, kalanSatiri, limitBlock, listPriceNote, loadStorePrices, payLine, priceLabel, type ShopMode, type StorePriceMap } from '../shopPrice';
 
 type Product = ShopProduct & { bought: number };
@@ -21,6 +21,16 @@ export function magazaKumesi(p: Pick<ShopProduct, 'contents'>): MagazaKumesi {
   return 'paket';
 }
 const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', kristal: 'Kristal', hiz: 'Hızlandırıcılar' };
+const KUMELER: MagazaKumesi[] = ['paket', 'kristal', 'hiz'];
+const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', kristal: 'crystal', hiz: 'booster' };
+const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Tek seferlik, en avantajlı', kristal: 'Kamp inşaatını hemen bitir', hiz: 'İnşaat süresini kısalt' };
+const PAKET_ART: Record<string, ArtName> = { 'odi.baslangic': 'gift', 'odi.kamp': 'chest', 'odi.pass': 'crown' };
+/** kristal yığını: paket büyüdükçe kristal sayısı artar (1-5) */
+function KristalYigin({ n }: { n: number }) {
+  const k = Math.max(1, Math.min(5, n));
+  const orta = Math.floor(k / 2); // büyük kristal ortada, küçükler iki yanda
+  return <span className={`kristal-yigin ky-${k}`}>{Array.from({ length: k }, (_, i) => <Art key={i} name="crystal" size={i === orta ? 42 : 28} />)}</span>;
+}
 type List = OpMap['shop.list']['res'];
 const SHOP_IDS = SHOP.map((p) => p.id);
 /** bu oturumda mağazadan gelen son fiyatlar (oyuncu başına): mağaza yeniden açılınca beklemeden gösterilir */
@@ -65,6 +75,60 @@ function Shop() {
   const sp = data.spend;
   // "En iyi değer" gerçek kristal/TL oranından (sabit etiket değil); bağlamı söyler: yalnız kristal paketleri arasında
   const best = bestValue(data.products);
+
+  // ürün kartlarının ortak parçaları: sınır durumu ve dokunuş (aylık sınırı aşan paket gri ama dokunulabilir; pencere aynı kuralı kullanır)
+  const durum = (p: Product) => {
+    const soldOut = p.limit > 0 && p.bought >= p.limit; const block = soldOut || mode === 'closed' ? null : limitBlock(sp, p.priceTry);
+    return { soldOut, block, tap: () => (block ? setSinirNotu(p.id) : setSel(p)) };
+  };
+  const sinirSatirlari = (p: Product, block: string | null) => <>
+    {block && <div className="muted small-note sinir-asiyor" data-testid="sinir-asiyor">{block}</div>}
+    {block && sinirNotu === p.id && <div className="small-note sinir-notu" role="status" data-testid="sinir-notu">{sp.limitTry > 0 ? `${kalanSatiri(sp)}.` : 'Aylık sınırın “Kapalı”: satın alma yok.'} Sınırı yukarıdaki “Sınırı ayarla”dan değiştirebilirsin.</div>}
+  </>;
+  /** Paketler: büyük kart (resim, içerik, takım hediyesi, Sezon Kartı yolu) */
+  const paketKarti = (p: Product) => {
+    const { soldOut, block, tap } = durum(p);
+    return (
+      <div key={p.id} className={`card product paket-kart pk-${p.id.replace('odi.', '')}${p.tag === 'baslangic' ? ' tag-baslangic' : ''}`} data-urun={p.id}>
+        {p.tag === 'baslangic' && <span className="ribbon">Başlangıç</span>}
+        {mode === 'test' && <span className="test-chip">TEST</span>}
+        <div className="pk-ust">
+          <span className="pk-art" aria-hidden><Art name={PAKET_ART[p.id] ?? 'gift'} size={46} /></span>
+          <div className="grow min0"><b className="pk-ad">{p.name}</b><div className="muted">{p.desc}</div></div>
+        </div>
+        <ItemChips items={p.contents} small />
+        {p.teamGift && p.teamGiftContents && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> Takımındaki herkese: <GiftParts items={p.teamGiftContents} />{!team && <span className="muted"> (bir takımdaysan)</span>}</div>}
+        {p.id === 'odi.pass' && <><PassPath /><details className="pass-detay"><summary>Sezon Kartı nasıl işler?</summary><PassTerms /></details></>}
+        <div className="row between prod-foot">
+          <span className="muted small-note">{p.limit > 0 ? `Kişi başı ${p.limit} · alındı ${p.bought}/${p.limit}` : p.bought ? `${p.bought} kez alındı` : ''}</span>
+          <button className="btn small" disabled={soldOut} aria-disabled={block ? true : undefined} onClick={tap}>{soldOut ? 'Alındı' : priceLabel(p, prices).text}</button>
+        </div>
+        {sinirSatirlari(p, block)}
+      </div>
+    );
+  };
+  /** Kristal ve hızlandırıcı: iki sütunlu kutu; kristal yığını pakete göre büyür, bonus köşede */
+  const kutu = (p: Product, i: number) => {
+    const { soldOut, block, tap } = durum(p);
+    const isBest = best?.id === p.id; const kume = magazaKumesi(p);
+    const bonus = /\+%(\d+)/.exec(p.desc)?.[1]; const toplam = p.contents.reduce((a, c) => a + c.amount, 0);
+    return (
+      <div key={p.id} className={`kutu-sar${isBest ? ' genis' : ''}`}>
+        <button type="button" className={`card magaza-kutu${isBest ? ' en-iyi' : ''}${block ? ' sinirli' : ''}`} data-urun={p.id} disabled={soldOut} onClick={tap}
+          aria-label={`${p.name}: ${p.desc}${p.teamGift ? ', takımına hediye' : ''}. ${priceLabel(p, prices).text}`}>
+          {isBest && <span className="kutu-serit" data-testid="en-iyi-deger" title={BEST_VALUE_LABEL}>En iyi değer</span>}
+          {bonus && <span className="kutu-bonus">+%{bonus}</span>}
+          {mode === 'test' && <span className="test-chip">TEST</span>}
+          <span className="kutu-art" aria-hidden>{kume === 'kristal' ? <KristalYigin n={i + 1} /> : <Art name="booster" size={i ? 50 : 42} />}</span>
+          {kume === 'kristal' ? <b className="kutu-miktar">{fmtNum(toplam)}<small> kristal</small></b> : <span className="kutu-icerik"><ItemChips items={p.contents} small /></span>}
+          <span className="kutu-ad">{p.name}</span>
+          {p.teamGift && <span className="kutu-hediye"><Art name="gift" size="1.05em" className="art-inline" /> Takıma hediye</span>}
+          <span className="btn small kutu-fiyat">{soldOut ? 'Alındı' : priceLabel(p, prices).text}</span>
+        </button>
+        {sinirSatirlari(p, block)}
+      </div>
+    );
+  };
 
   const buy = async (p: Product) => {
     const c = getNet(); if (!c) return;
@@ -116,7 +180,8 @@ function Shop() {
     <div className="stack magaza">
       {mode === 'test' && <div className="test-banner" role="note"><Art name="flask" size="1.2em" className="art-inline" /> TEST MAĞAZASI — gerçek para çekilmez. Satın almalar yalnızca denemedir.</div>}
       {/* 1.3.0 vitrin: ödeme altyapısı açılana kadar paketler ve içerikleri görünür, satın alma düğmesi "Yakında" */}
-      {mode === 'closed' && <div className="card magaza-yakinda" data-testid="magaza-yakinda"><b>Satın alma çok yakında açılıyor</b><div className="muted">Paketlere ve içeriklerine şimdiden göz atabilirsin. Oyunun tamamı oynayarak ilerler; mağaza yalnızca zaman ve stil kazandırır.</div></div>}
+      {mode === 'closed' && <div className="card magaza-yakinda" data-testid="magaza-yakinda"><span className="my-art" aria-hidden><Art name="crystal" size={38} /></span><b>Satın alma çok yakında açılıyor</b><div className="muted">Paketlere ve içeriklerine şimdiden göz atabilirsin. Oyunun tamamı oynayarak ilerler; mağaza yalnızca zaman ve stil kazandırır.</div></div>}
+      {data.gunluk && <GunlukHediye gunluk={data.gunluk} />}
       {/* yeni oyuncu üstte tek kısa cümle okur; oyun kelimeleriyle ayrıntı açılır bölümde, içerik aynı (OT-ilk-kez-oyun-28) */}
       <div className="magaza-ilke" data-testid="magaza-ilke">
         <b>Burada bölüm geçirten ya da sıralamada öne geçiren bir şey satılmaz.</b>
@@ -130,27 +195,16 @@ function Shop() {
 
       {mode !== 'closed' && <SpendCard sp={sp} storePrices={!!prices} onEdit={() => setLimitOpen(true)} />}
 
-      {data.products.map((p, i) => {
-        // aylık sınırı aşan paket listede de gri ve sebebi yazılı; pencere aynı kuralı kullanır (limitBlock)
-        const soldOut = p.limit > 0 && p.bought >= p.limit; const block = soldOut || mode === 'closed' ? null : limitBlock(sp, p.priceTry);
-        const isBest = best?.id === p.id; const kume = magazaKumesi(p); const baslik = i === 0 || magazaKumesi(data.products[i - 1]!) !== kume; return (
-        <Fragment key={p.id}>{baslik && <h3 className="magaza-kume" data-testid={`kume-${kume}`}>{KUME_ADI[kume]}</h3>}
-        <div className={`card product${isBest ? ' tag-en-iyi-deger' : p.tag === 'baslangic' ? ' tag-baslangic' : ''}`}>
-          {isBest ? <span className="ribbon" data-testid="en-iyi-deger">{BEST_VALUE_LABEL}</span> : p.tag === 'baslangic' && <span className="ribbon">Başlangıç</span>}
-          {mode === 'test' && <span className="test-chip">TEST</span>}
-          <div className="row"><div className="grow min0"><b>{p.name}</b><div className="muted">{p.desc}</div></div></div>
-          <ItemChips items={p.contents} small />
-          {p.teamGift && p.teamGiftContents && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> Takımındaki herkese: <GiftParts items={p.teamGiftContents} />{!team && <span className="muted"> (bir takımdaysan)</span>}</div>}
-          {isBest && <div className="muted small-note" data-testid="en-iyi-deger-hesap">TL liste fiyatıyla lira başına {fmtPerTry(best.perTry)} kristal: kristal paketleri arasında en çok. Sezon Kartı kristalini 28 güne yayar, bu karşılaştırmada yok.</div>}
-          {p.id === 'odi.pass' && <><PassPath /><PassTerms /></>}
-          <div className="row between prod-foot">
-            <span className="muted small-note">{p.limit > 0 ? `Kişi başı ${p.limit} · alındı ${p.bought}/${p.limit}` : p.bought ? `${p.bought} kez alındı` : ''}</span>
-            {/* sınırı aşan paketin düğmesi gri ama dokunulabilir: dokununca kalan tutar ve sıfırlanma günü yazılır */}
-            <button className="btn small" disabled={soldOut} aria-disabled={block ? true : undefined} onClick={() => (block ? setSinirNotu(p.id) : setSel(p))}>{soldOut ? 'Alındı' : priceLabel(p, prices).text}</button>
-          </div>
-          {block && <div className="muted small-note sinir-asiyor" data-testid="sinir-asiyor">{block}</div>}
-          {block && sinirNotu === p.id && <div className="small-note sinir-notu" role="status" data-testid="sinir-notu">{sp.limitTry > 0 ? `${kalanSatiri(sp)}.` : 'Aylık sınırın “Kapalı”: satın alma yok.'} Sınırı yukarıdaki “Sınırı ayarla”dan değiştirebilirsin.</div>}
-        </div></Fragment>); })}
+      {KUMELER.map((kume) => {
+        const list = data.products.filter((p) => magazaKumesi(p) === kume); if (!list.length) return null;
+        return (
+          <section key={kume} className={`magaza-bolum mb-${kume}`}>
+            <h3 className="magaza-kume" data-testid={`kume-${kume}`}><Art name={KUME_ART[kume]} size="1.25em" className="art-inline" /> {KUME_ADI[kume]}<small>{KUME_ALT[kume]}</small></h3>
+            {kume === 'paket' ? list.map(paketKarti) : <div className="magaza-izgara">{list.map((p, i) => kutu(p, i))}</div>}
+            {kume === 'kristal' && best && <div className="muted small-note" data-testid="en-iyi-deger-hesap">TL liste fiyatıyla lira başına {fmtPerTry(best.perTry)} kristal: kristal paketleri arasında en çok. Sezon Kartı kristalini 28 güne yayar, bu karşılaştırmada yok.</div>}
+          </section>
+        );
+      })}
 
       {mode === 'real' && platform().restorePurchases && <GeriYukle playerId={me.id} onDone={(r) => setData({ ...data, spend: r.spend })} />}
 
@@ -189,6 +243,40 @@ function Shop() {
           <button className="btn ghost" onClick={() => setSel(null)}>Vazgeç</button>
         </Sheet>); })()}
       {limitOpen && <LimitSheet sp={sp} onClose={() => setLimitOpen(false)} onSaved={(s) => { setData({ ...data, spend: s }); setLimitOpen(false); }} />}
+    </div>
+  );
+}
+
+/**
+ * Günlük mağaza hediyesi (1.3.0, sahip kararı): mağazaya giren oyuncu MAGAZA_HEDIYE.bekleSn saniye sonra günde bir kez kristal alır.
+ * Sayaç ekranda görünür; mağazadan erken çıkılırsa hediye verilmez (sonraki girişte yeniden sayar). Kural sunucuda (shop.gunluk).
+ */
+function GunlukHediye({ gunluk }: { gunluk: { kristal: number; alindi: boolean } }) {
+  const [kalan, setKalan] = useState<number>(gunluk.alindi ? 0 : MAGAZA_HEDIYE.bekleSn);
+  const [durum, setDurum] = useState<'bekle' | 'alindi' | 'hata'>(gunluk.alindi ? 'alindi' : 'bekle');
+  useEffect(() => {
+    if (durum !== 'bekle') return;
+    if (kalan > 0) { const h = setTimeout(() => setKalan((k) => k - 1), 1000); return () => clearTimeout(h); }
+    let live = true;
+    const c = getNet(); if (!c) { setDurum('hata'); return; }
+    c.call('shop.gunluk', {}).then((r) => {
+      useNet.setState({ wallet: r.wallet });
+      if (!live) return;
+      setDurum('alindi'); platform().haptic('success'); audio.play('fanfare');
+      void celebrate.coins({ amount: r.kristal, kind: 'kristal' });
+    }, (e: unknown) => { if (live) setDurum((e as { code?: string })?.code === 'ALINDI' ? 'alindi' : 'hata'); });
+    return () => { live = false; };
+  }, [kalan, durum]);
+  const n = gunluk.kristal;
+  return (
+    <div className={`card gunluk-hediye${durum === 'alindi' ? ' alindi' : ''}`} data-testid="gunluk-hediye" data-durum={durum} role="status">
+      <span className="gh-art" aria-hidden><Art name={durum === 'alindi' ? 'check' : 'gift'} size={40} /></span>
+      <div className="grow min0 gh-govde">
+        <b>{durum === 'alindi' ? 'Bugünkü hediyen hesabında' : 'Günlük mağaza hediyesi'}</b>
+        <span className="muted small-note">{durum === 'alindi' ? `${n} kristal aldın. Yarın yine uğra, yeni hediyen hazır olur.` : durum === 'hata' ? 'Hediye şu an verilemedi. Mağazaya yeniden girince tekrar denenir.' : `${kalan} saniye sonra ${n} kristal hesabında`}</span>
+        {durum === 'bekle' && <Bar value={(MAGAZA_HEDIYE.bekleSn - kalan) / MAGAZA_HEDIYE.bekleSn} tone="amber" label="Hediyeye kalan süre" />}
+      </div>
+      <span className="gh-miktar"><Art name="crystal" size={22} className="art-inline" /> {n}</span>
     </div>
   );
 }
@@ -360,7 +448,7 @@ function LimitSheet({ sp, onClose, onSaved }: { sp: SpendState; onClose: () => v
 
 /**
  * Sezon Kartı'nın işleyişi (karar 30; sunucu: players.ts passDaily, shop.ts deliver): satın alınan takvim günü (Türkiye saati) 1. gün;
- * 28 günün her birine 30 kristal. Girilmeyen günlerin kristali birikir ve sonraki girişte ödül kutusuna toplu gelir; toplam tam 840,
+ * 28 günün her birine PASS_DAILY_KRISTAL (100) kristal. Girilmeyen günlerin kristali birikir ve sonraki girişte ödül kutusuna toplu gelir; toplam tam PASS_TOTAL_KRISTAL,
  * 28. günden sonra hiçbir şey gelmez. Kendiliğinden yenilenmez (App Store türü: yenilenmeyen abonelik).
  */
 function PassTerms() {
@@ -368,14 +456,14 @@ function PassTerms() {
     <ul className="pass-terms" data-testid="sezon-kosullari">
       <li>Satın aldığın andan başlayarak {PASS_DAYS} gün sürer; satın aldığın gün 1. gün sayılır.</li>
       <li>Her güne {PASS_DAILY_KRISTAL} kristal düşer; o günkü ilk girişinde ödül kutuna gelir.</li>
-      <li>Oyuna girmediğin günlerin kristali kaybolmaz: birikir, bir sonraki girişinde ödül kutuna toplu gelir. Toplam {PASS_TOTAL_KRISTAL} kristal; {PASS_DAYS}. günden sonra kristal gelmez.</li>
+      <li>Oyuna girmediğin günlerin kristali kaybolmaz: birikir, bir sonraki girişinde ödül kutuna toplu gelir. Toplam {fmtNum(PASS_TOTAL_KRISTAL)} kristal; {PASS_DAYS}. günden sonra kristal gelmez.</li>
       <li>Altın Koklea kostümü satın alır almaz dolabında.</li>
       <li>Kendiliğinden yenilenmez, yeniden ücret alınmaz (App Store bunu “yenilenmeyen abonelik” diye gösterir). Hesap başına bir kez; kart bu oyun hesabına bağlıdır.</li>
     </ul>
   );
 }
 
-/** Sezon Kartı ödül yolu: 28 gün, her güne 30 kristal (girilmeyen günlerinki birikir) + Altın Koklea kostümü (hemen) */
+/** Sezon Kartı ödül yolu: 28 gün, her güne PASS_DAILY_KRISTAL kristal (girilmeyen günlerinki birikir) + Altın Koklea kostümü (hemen) */
 function PassPath() {
   return (
     <div className="pass-path" aria-label="Sezon Kartı ödül yolu">

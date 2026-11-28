@@ -1,5 +1,5 @@
 import { CALENDAR, DAILY_CHEST_BASE, LUCKY_NOTE, MAX_STREAK_SHIELDS, DUPLICATE_VALUE, TREASURES, TIER_REWARD } from '@odi/content';
-import { LEAGUE_FULL_RUNS_PER_LEVEL, LEAGUE_REPLAY_POINTS, LOCAL_JETON_CARRY_MAX, LOCAL_JETON_DAILY_MAX, RAHAT } from '@odi/shared';
+import { LEAGUE_FULL_RUNS_PER_LEVEL, LEAGUE_REPLAY_POINTS, LOCAL_JETON_CARRY_MAX, LOCAL_JETON_DAILY_MAX, MAGAZA_HEDIYE, RAHAT, USTA, ustaOdulMetni } from '@odi/shared';
 import { RewardChips, ScreenHead } from '../ui/bits';
 import { Glyph } from '../ui/art';
 
@@ -31,6 +31,10 @@ export function InfoScreen({ onBack }: { onBack: () => void }) {
         <RewardChips items={DAILY_CHEST_BASE} small />
         <p className="muted">+ ulaştığın biyomlardan sıradaki "sandık kartı" (kalmadıysa 30 jeton). Görevler her gün tarihe göre seçilir; aynı gün herkes aynı görevleri görür.</p>
       </div>
+      <div className="card info" data-testid="bilgi-magaza-hediye">
+        <h2><Glyph e="💎" size="1.1em" /> Günlük mağaza hediyesi</h2>
+        <p>Mağazaya girince {MAGAZA_HEDIYE.bekleSn} saniye sonra <b>{MAGAZA_HEDIYE.kristal} kristal</b> hesabına geçer. Günde bir kez verilir (Türkiye saatiyle gece yarısı yenilenir); bir şey satın alman gerekmez.</p>
+      </div>
       <div className="card info">
         <h2><Glyph e="📅" size="1.1em" /> Giriş takvimi ve seri</h2>
         <p>Her gün uğradığında serin bir artar ve takvimde bir gün ilerlersin. 7. günden sonra takvim baştan başlar.</p>
@@ -47,6 +51,14 @@ export function InfoScreen({ onBack }: { onBack: () => void }) {
         <p><b>Tekrar sınırı:</b> aynı bölüm bir lig haftasında en çok <b>{LEAGUE_FULL_RUNS_PER_LEVEL} kez</b> tam puan yazar; o bölümü sonra yeniden bitirirsen (yarışta da) her seferinde <b>{LEAGUE_REPLAY_POINTS} puan</b> alırsın. Yeni haftada sayaç sıfırlanır. Böylece lig, en kolay bölümü üst üste oynayanı değil, farklı bölümlerde iyi oynayanı öne çıkarır.</p>
         <p data-testid="bilgi-rahat"><b>Rahat deneme:</b> bir canavar bölümünde üst üste {RAHAT.afterFails} kez kaybedersen kayıp ekranı Rahat denemeyi önerir (canavar %{Math.round((1 - RAHAT.slow) * 100)} yavaş, {RAHAT.extraLives} can fazla). Her seferinde sen seçersin, ücretsizdir ve satılmaz. Rahat deneme en çok {RAHAT.maxStars} yıldız verir; lig, düello ve takım puanı yazmaz. Yıldızını sonra normal denemeyle yükseltebilirsin.</p>
         <p className="muted">Lig puanı satın alınamaz; puanı sunucu hesaplar.</p>
+      </div>
+      <div className="card info" data-testid="bilgi-usta">
+        <h2><Glyph e="🏅" size="1.1em" /> Usta Sandığı: puanların kampa katkısı</h2>
+        <p><b>Haftalık ödüller:</b> bu haftanın lig puanı eşikleri geçtikçe çantana kendiliğinden hızlandırıcı girer (her eşik haftada bir kez):</p>
+        <div className="info-cal">{USTA.esikler.map((e) => <div key={e.need} className="row"><b className="w3">{tr(e.need)} puan</b><span>{ustaOdulMetni(e)}</span></div>)}</div>
+        <p><b>Lig kademesi:</b> inşaatlar Gümüş Ligi'nde %{USTA.ligIndirim.gumus}, Altın'da %{USTA.ligIndirim.altin}, Koklea'da %{USTA.ligIndirim.koklea} kısa sürer (Bronz'da indirim yok). İndirim inşaat başlarken o anki ligine göre uygulanır, takımının Hızlı İnşaat teknolojisine eklenir.</p>
+        <p><b>Bölüm rekoru:</b> bir bölümde kendi en iyi puanını geçersen +{USTA.rekorXp} Kamp XP (günde en çok {USTA.rekorGunluk} rekor).</p>
+        <p className="muted">Tek yön: puanlar kampa yardım eder, kamp binaları lige, sıralamaya ve takım puanlarına hiçbir şey eklemez. Rahat deneme lig puanı yazmadığı için bu ödülleri vermez.</p>
       </div>
       <div className="card info">
         <h2><Glyph e="🏆" size="1.1em" /> Başarımlar</h2>

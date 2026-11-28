@@ -169,7 +169,7 @@ Türkçesi (sahip için):
 > sunucu inceleme boyunca açık kalır.
 >
 > **Uygulama içi satın alma** (7 ürün): beş tüketilebilir (kristal paketleri, iki hızlandırıcı paketi), **Başlangıç Paketi
-> (tüketilmeyen, oyun hesabı başına bir kez)** ve **Odi Sezon Kartı (otomatik yenilenmeyen abonelik**: 28 günün her birine 30 kristal
+> (tüketilmeyen, oyun hesabı başına bir kez)** ve **Odi Sezon Kartı (otomatik yenilenmeyen abonelik**: 28 günün her birine 100 kristal
 > + kostüm; kendiliğinden yenilenmez). İçerik sabit ve satın almadan önce yazılı; ganimet kutusu yok. Satın almalar oyun hesabına
 > bağlı ve sunucumuzda tutulur; mağazanın altındaki **"Satın alımları geri yükle"** bunları geri yükler, sunucumuza ulaşamamış ödenmiş
 > satın almayı da işler. Kristal ve hızlandırıcı paketleri harcanır, geri yüklenmez.

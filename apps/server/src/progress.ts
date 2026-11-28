@@ -1,9 +1,11 @@
-import { CAMP_POWER_LEVEL, RAHAT, leaguePointsFor, raidDamageFor, warPointsFor, xpForRun, type JetonBonusPart, type ProgressSubmit, type RunResult } from '@odi/shared';
+import { CAMP_POWER_LEVEL, RAHAT, USTA, leaguePointsFor, raidDamageFor, warPointsFor, xpForRun, type JetonBonusPart, type ProgressSubmit, type RunResult } from '@odi/shared';
 import { fail, parseJson, type App, type Handlers } from './app';
 import { isAdmin, isAdminOn } from './codes';
 import { levelCap } from './kilit';
-import { completeDue, useRemedies } from './camp';
-import { addLeaguePoints, leaguePointsForRun } from './league';
+import { campState, completeDue, useRemedies } from './camp';
+import { REKOR_GUNLUK, addLeaguePoints, leaguePointsForRun } from './league';
+import { grantCampXp } from './camp-xp';
+import { dayKey } from './time';
 import { racePlaceFor } from './race';
 import { raidHit } from './raid';
 import { addContrib, addGoalProgress, addTeamXp, broadcastExtra, techBonus, techLevel } from './teamextra';
@@ -103,6 +105,16 @@ export const progressHandlers: Handlers = {
     const best = app.db.get<{ stars: number; score: number }>('SELECT stars, score FROM level_best WHERE player_id = ? AND level = ?', s.pid, d.level);
     const score = Math.round(d.score);
     let starGain = 0;
+    // Usta (1.3.0): kendi en iyi puanını geçen bitiriş Kamp XP verir (ilk bitiriş rekor sayılmaz; Rahat ve yönetici koşusu sayılmaz;
+    // günde en çok USTA.rekorGunluk kez). Skor istemciden gelir (en çok MAX_SCORE); kazanç küçük ve günlük sınırlı tutuldu.
+    let rekorXp = 0;
+    if (d.completed && !rahat && !admin && best && best.score > 0 && score > best.score) {
+      const day = dayKey(app.now());
+      if (app.dailyCount(s.pid, day, REKOR_GUNLUK) < USTA.rekorGunluk) {
+        app.dailyInc(s.pid, day, REKOR_GUNLUK);
+        rekorXp = grantCampXp(app, s.pid, USTA.rekorXp, `Bölüm ${d.level} rekoru`).gained;
+      }
+    }
     if (d.completed) {
       starGain = Math.max(0, d.stars - (best?.stars ?? 0));
       // Rahat denemenin skoru en iyi skora girmez (meydan okuma kartı en iyi skoru kullanır)
@@ -129,7 +141,9 @@ export const progressHandlers: Handlers = {
     // tekrar sınırı (karar 26): bir bölüm haftada en çok 2 kez tam puan, sonraki her bitirişi 1 puan
     const lig = noCompete ? { points: 0, replay: false } : leaguePointsForRun(app, s.pid, d.level, d.completed, leaguePointsFor(d, place));
     const leaguePoints = lig.points;
-    addLeaguePoints(app, s.pid, leaguePoints);
+    const usta = leaguePoints > 0 ? addLeaguePoints(app, s.pid, leaguePoints) : [];
+    // kamptaki Usta çubuğu güncel kalsın (rekor Kamp XP'si zaten camp.updated iter)
+    if (leaguePoints > 0 && !rekorXp) app.after(() => app.emit(s.pid, 'camp.updated', { camp: campState(app, s.pid) }));
 
     // takım katkısı ve hedefler
     if (teamId && !noCompete) {
@@ -149,6 +163,7 @@ export const progressHandlers: Handlers = {
     const ack = {
       highest: after.highest, stars: after.stars, warPoints, raidDamage, leaguePoints, ...(lig.replay ? { leagueReplay: true } : {}), ...(rahat ? { rahat: true } : {}),
       newInbox: app.unclaimedInbox(s.pid), jeton, jetonBonus, wallet: app.walletChanged(s.pid),
+      ...(usta.length ? { usta } : {}), ...(rekorXp > 0 ? { rekorXp } : {}),
     };
     app.db.run('INSERT INTO progress_runs(player_id, run_id, ack, at) VALUES(?, ?, ?, ?)', s.pid, d.runId, JSON.stringify(ack), app.now());
     return ack;
