@@ -124,7 +124,9 @@ function checkLimits(app: App, pid: string, prod: ShopProduct): void {
 function deliver(app: App, pid: string, prod: ShopProduct): void {
   for (const c of prod.contents) {
     switch (c.kind) {
-      case 'kristal': case 'jeton': case 'm5': case 'm60': case 's8': app.addCurrency(pid, c.kind, c.amount); break;
+      // satın alınan jeton takım teknolojisine bağışlanamaz (gift_jeton; karar 29): kampta ve yeteneklerde harcanır
+      case 'jeton': app.addJeton(pid, c.amount, c.amount); break;
+      case 'kristal': case 'm5': case 'm60': case 's8': app.addCurrency(pid, c.kind, c.amount); break;
       case 'kozmetik': app.grant(pid, { kind: 'kozmetik', amount: 1, ref: c.ref ?? '' }); break;
       case 'pass': {
         // Sezon Kartı (karar 30): satın alınan gün 1. gün; süren kart varsa günler ona eklenir. pass_until yalnız gösterim/uyumluluk:

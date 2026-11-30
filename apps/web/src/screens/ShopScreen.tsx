@@ -15,22 +15,23 @@ import { BEST_VALUE_LABEL, bestValue, fmtPerTry, listPriceNote, loadStorePrices,
 
 type Product = ShopProduct & { bought: number };
 /** mağaza kümeleri (1.3.0): yalnız kristal → Kristal; yalnız hızlandırıcı → Hızlandırıcılar; öteki her şey (paket, sezon kartı) → Paketler */
-export type MagazaKumesi = 'paket' | 'kristal' | 'hiz';
+export type MagazaKumesi = 'paket' | 'kristal' | 'jeton' | 'hiz';
 export function magazaKumesi(p: Pick<ShopProduct, 'contents'>): MagazaKumesi {
   if (p.contents.length && p.contents.every((c) => c.kind === 'kristal')) return 'kristal';
+  if (p.contents.length && p.contents.every((c) => c.kind === 'jeton')) return 'jeton';
   if (p.contents.length && p.contents.every((c) => c.kind === 'm5' || c.kind === 'm60' || c.kind === 's8')) return 'hiz';
   return 'paket';
 }
-const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', kristal: 'Kristal', hiz: 'Hızlandırıcılar' };
-const KUMELER: MagazaKumesi[] = ['paket', 'kristal', 'hiz'];
-const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', kristal: 'crystal', hiz: 'booster' };
-const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Tek seferlik, en avantajlı', kristal: 'Kamp inşaatını hemen bitir', hiz: 'İnşaat süresini kısalt' };
+const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', kristal: 'Kristal', jeton: 'Jeton', hiz: 'Hızlandırıcılar' };
+const KUMELER: MagazaKumesi[] = ['paket', 'jeton', 'kristal', 'hiz'];
+const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', kristal: 'crystal', jeton: 'coin', hiz: 'booster' };
+const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Tek seferlik, en avantajlı', kristal: 'Kamp inşaatını hemen bitir', jeton: 'Kamp binalarını ve yetenekleri yükselt', hiz: 'İnşaat süresini kısalt' };
 const PAKET_ART: Record<string, ArtName> = { 'odi.baslangic': 'gift', 'odi.kamp': 'chest', 'odi.pass': 'crown' };
-/** kristal yığını: paket büyüdükçe kristal sayısı artar (1-5) */
-function KristalYigin({ n }: { n: number }) {
+/** kristal (ya da jeton) yığını: paket büyüdükçe sayı artar (1-5) */
+function KristalYigin({ n, art = 'crystal' }: { n: number; art?: ArtName }) {
   const k = Math.max(1, Math.min(5, n));
   const orta = Math.floor(k / 2); // büyük kristal ortada, küçükler iki yanda
-  return <span className={`kristal-yigin ky-${k}`}>{Array.from({ length: k }, (_, i) => <Art key={i} name="crystal" size={i === orta ? 42 : 28} />)}</span>;
+  return <span className={`kristal-yigin ky-${k}`}>{Array.from({ length: k }, (_, i) => <Art key={i} name={art} size={i === orta ? 42 : 28} />)}</span>;
 }
 type List = OpMap['shop.list']['res'];
 const SHOP_IDS = SHOP.map((p) => p.id);
@@ -111,8 +112,8 @@ function Shop() {
           {isBest && <span className="kutu-serit" data-testid="en-iyi-deger" title={BEST_VALUE_LABEL}>En iyi değer</span>}
           {bonus && <span className="kutu-bonus">+%{bonus}</span>}
           {mode === 'test' && <span className="test-chip">TEST</span>}
-          <span className="kutu-art" aria-hidden>{kume === 'kristal' ? <KristalYigin n={i + 1} /> : <Art name="booster" size={i ? 50 : 42} />}</span>
-          {kume === 'kristal' ? <b className="kutu-miktar">{fmtNum(toplam)}<small> kristal</small></b> : <span className="kutu-icerik"><ItemChips items={p.contents} small /></span>}
+          <span className="kutu-art" aria-hidden>{kume === 'kristal' || kume === 'jeton' ? <KristalYigin n={kume === 'jeton' ? i + 2 : i + 1} art={kume === 'jeton' ? 'coin' : 'crystal'} /> : <Art name="booster" size={i ? 50 : 42} />}</span>
+          {kume === 'kristal' || kume === 'jeton' ? <b className="kutu-miktar">{fmtNum(toplam)}<small> {kume}</small></b> : <span className="kutu-icerik"><ItemChips items={p.contents} small /></span>}
           <span className="kutu-ad">{p.name}</span>
           {p.teamGift && <span className="kutu-hediye"><Art name="gift" size="1.05em" className="art-inline" /> Takıma hediye</span>}
           <span className="btn small kutu-fiyat">{soldOut ? 'Alındı' : priceLabel(p, prices).text}</span>
@@ -125,11 +126,12 @@ function Shop() {
     const c = getNet(); if (!c) return;
     setBusy(true);
     const basarili = async (res: OpMap['shop.purchase']['res']) => {
-      const before = useNet.getState().wallet?.kristal ?? 0;
+      const before = useNet.getState().wallet?.kristal ?? 0; const jetonOnce = useNet.getState().wallet?.jeton ?? 0;
       odemeIslendi([p.id], res.wallet);
       platform().haptic('success'); audio.play('fanfare');
       celebrate.banner({ icon: '🎉', title: `${p.name} hesabında`, body: res.teamGiftSent ? 'Takımındaki herkese adsız hediye gitti.' : undefined, tone: 'gold' });
       if (res.wallet.kristal > before) void celebrate.coins({ amount: res.wallet.kristal - before, kind: 'kristal' });
+      if (res.wallet.jeton > jetonOnce) void celebrate.coins({ amount: res.wallet.jeton - jetonOnce, kind: 'jeton' });
       setSel(null); await load();
     };
     // mağaza penceresi açıldıktan sonraki beklenmeyen hata: ödeme alınmış olabilir, "ödeme alınmadı" denmez
@@ -178,7 +180,7 @@ function Shop() {
         <b>Burada bölüm geçirten ya da sıralamada öne geçiren bir şey satılmaz.</b>
         <details className="ilke-detay">
           <summary>Neler satılmaz?</summary>
-          <div className="muted small-note">Mağazada savaş, baskın, yarış ya da lig puanı satılmaz. Hızlandırıcılar yalnız kamp inşaatını kısaltır; kamp binaları takım puanlarına ve lige hiç eklenmez. Atölye kalkanı ve Klinik seni bölümde korur ama korunan vuruş da hasar sayılır: “Hiç hasar alma” ve hasara bağlı yıldızlar bu yolla gelmez. Takım hediyesindeki jeton takım teknolojisine bağışlanamaz. İçerikler önceden yazılı, şans yok.</div>
+          <div className="muted small-note">Mağazada savaş, baskın, yarış ya da lig puanı satılmaz. Hızlandırıcılar yalnız kamp inşaatını kısaltır; jeton kamp binalarında ve yeteneklerde harcanır. Kamp binaları takım puanlarına ve lige hiç eklenmez. Atölye kalkanı ve Klinik seni bölümde korur ama korunan vuruş da hasar sayılır: “Hiç hasar alma” ve hasara bağlı yıldızlar bu yolla gelmez. Satın aldığın jeton ve takım hediyesindeki jeton takım teknolojisine bağışlanamaz. İçerikler önceden yazılı, şans yok.</div>
         </details>
       </div>
       {mode !== 'closed' && !prices && <div className="muted small-note" data-testid="fiyat-notu">{listPriceNote(mode)}</div>}

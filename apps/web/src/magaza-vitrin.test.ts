@@ -4,9 +4,12 @@ import { magazaKumesi } from './screens/ShopScreen';
 import { magazaDurumunuYukle, magazaGizli, sunucuMagazaGizliAyarla, yanittanGizli } from './magaza-gorunum';
 
 describe('1.3.0 mağaza vitrini', () => {
-  it('kümeler: paketler üstte, kristal paketleri, hızlandırıcılar; her küme ardışık (başlık bir kez)', () => {
+  it('kümeler: paketler üstte, kristal paketleri, jeton paketleri (30.11.2026), hızlandırıcılar; her küme ardışık (başlık bir kez)', () => {
     const k = SHOP.map(magazaKumesi);
-    expect(k).toEqual(['paket', 'paket', 'paket', 'kristal', 'kristal', 'kristal', 'kristal', 'kristal', 'hiz', 'hiz']);
+    expect(k).toEqual(['paket', 'paket', 'paket', 'kristal', 'kristal', 'kristal', 'kristal', 'kristal', 'jeton', 'jeton', 'jeton', 'jeton', 'hiz', 'hiz']);
+    expect(SHOP.filter((p) => magazaKumesi(p) === 'jeton').map((p) => p.contents[0]!.amount)).toEqual([15000, 55000, 180000, 650000]);
+    // üç pakette de jeton var (sahip kararı 30.11.2026)
+    expect(SHOP.filter((p) => magazaKumesi(p) === 'paket').map((p) => p.contents.find((c) => c.kind === 'jeton')?.amount)).toEqual([25000, 75000, 50000]);
     expect(SHOP.filter((p) => magazaKumesi(p) === 'kristal').map((p) => p.contents[0]!.amount)).toEqual([200, 400, 2400, 5200, 10000]);
   });
   it('kristal paketlerinde lira başına kristal büyük pakette artar', () => {

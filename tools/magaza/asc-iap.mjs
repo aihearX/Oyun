@@ -43,8 +43,8 @@ async function api(method, path, body) {
 async function all(path) { const out = []; let next = path; while (next) { const j = await api('GET', next); out.push(...(j.data || [])); next = j.links?.next ? j.links.next.replace('https://api.appstoreconnect.apple.com', '') : null; } return out; }
 
 const TUR = { consumable: 'CONSUMABLE', 'non-consumable': 'NON_CONSUMABLE', 'non-renewing': 'NON_RENEWING_SUBSCRIPTION' };
-const kume = (u) => (u.id.startsWith('odi.kristal') ? 'kristal' : u.id.startsWith('odi.hiz') ? 'hiz' : 'paket');
-const NOT = 'Satın alma oyunda Profil > Mağaza ekranından yapılır. Ürün içerikleri (kristal, hızlandırıcı, kostüm) ödeme sonrası sunucu tarafından RevenueCat makbuz doğrulamasıyla oyuncunun hesabına verilir. Mağazada bölüm geçirten ya da sıralamada öne geçiren bir şey satılmaz.';
+const kume = (u) => (u.id.startsWith('odi.kristal') ? 'kristal' : u.id.startsWith('odi.jeton') ? 'jeton' : u.id.startsWith('odi.hiz') ? 'hiz' : 'paket');
+const NOT = 'Satın alma oyunda Profil > Mağaza ekranından yapılır. Ürün içerikleri (jeton, kristal, hızlandırıcı, kostüm) ödeme sonrası sunucu tarafından RevenueCat makbuz doğrulamasıyla oyuncunun hesabına verilir. Jeton ve kristal kamp binalarını kurmak ve hızlandırmak içindir; bölüm geçirten bir şey satılmaz.';
 
 const katalog = JSON.parse(readFileSync(resolve(root, 'marketing/magaza/iap-urunler.json'), 'utf8')).urunler;
 

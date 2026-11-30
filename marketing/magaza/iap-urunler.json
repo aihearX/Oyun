@@ -8,13 +8,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Başlangıç Paketi",
-        "aciklama": "1.000 kristal, 30 hızlandırıcı, Kâşif Şapkası",
-        "uzun": "1.000 kristal, 10 adet 60 dakikalık ve 20 adet 5 dakikalık hızlandırıcı ve Kâşif Şapkası. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "25.000 jeton, 1.000 kristal, 30 hızlandırıcı",
+        "uzun": "25.000 jeton, 1.000 kristal, 10 adet 60 dakikalık ve 20 adet 5 dakikalık hızlandırıcı ve Kâşif Şapkası. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Starter Pack",
-        "aciklama": "1,000 crystals, 30 boosters, Explorer hat",
-        "uzun": "1,000 crystals, 10 sixty-minute and 20 five-minute boosters and the Explorer hat. Can be bought once per account. Everyone in your team receives a small gift."
+        "aciklama": "25,000 coins, 1,000 crystals, boosters, hat",
+        "uzun": "25,000 coins, 1,000 crystals, 10 sixty-minute and 20 five-minute boosters and the Explorer hat. Can be bought once per account. Everyone in your team receives a small gift."
       }
     },
     {
@@ -24,13 +24,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Kamp Kurucu Paketi",
-        "aciklama": "2.500 kristal ve 52 hızlandırıcı",
-        "uzun": "2.500 kristal, 2 adet 8 saatlik, 20 adet 60 dakikalık ve 30 adet 5 dakikalık hızlandırıcı. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
+        "aciklama": "75.000 jeton, 2.500 kristal, 52 hızlandırıcı",
+        "uzun": "75.000 jeton, 2.500 kristal, 2 adet 8 saatlik, 20 adet 60 dakikalık ve 30 adet 5 dakikalık hızlandırıcı. Hesap başına bir kez alınabilir. Takımındaki herkese küçük bir hediye gider."
       },
       "en": {
         "ad": "Camp Builder Pack",
-        "aciklama": "2,500 crystals and 52 boosters",
-        "uzun": "2,500 crystals, 2 eight-hour, 20 sixty-minute and 30 five-minute boosters. Can be bought once per account. Everyone in your team receives a small gift."
+        "aciklama": "75,000 coins, 2,500 crystals, 52 boosters",
+        "uzun": "75,000 coins, 2,500 crystals, 2 eight-hour, 20 sixty-minute and 30 five-minute boosters. Can be bought once per account. Everyone in your team receives a small gift."
       }
     },
     {
@@ -40,13 +40,13 @@
       "sinir": 1,
       "tr": {
         "ad": "Odi Sezon Kartı",
-        "aciklama": "28 gün her gün 100 kristal + kostüm",
-        "uzun": "28 gün boyunca her güne 100 kristal, toplam 2.800: girmediğin günlerinki birikir, girince ödül kutuna gelir. Altın Koklea kostümü hemen. Yenilenmez, hesap başına bir kez. Takımına küçük hediye gider."
+        "aciklama": "28 gün 100 kristal, 50.000 jeton, kostüm",
+        "uzun": "28 gün her güne 100 kristal, toplam 2.800: girmediğin günlerinki birikir, girince ödül kutuna gelir. 50.000 jeton ve Altın Koklea kostümü hemen. Yenilenmez, bir kez alınır. Takıma hediye gider."
       },
       "en": {
         "ad": "Odi Season Card",
-        "aciklama": "100 crystals a day for 28 days + costume",
-        "uzun": "100 crystals for each of 28 days, 2,800 in total: days you miss add up and arrive in your inbox on your next visit. Golden Cochlea costume now. No renewal; once per account. Team gets a gift."
+        "aciklama": "100 crystals/day for 28 days, 50,000 coins",
+        "uzun": "100 crystals a day for 28 days, 2,800 in total: missed days add up and arrive on your next visit. 50,000 coins and Golden Cochlea costume now. No renewal; once per account. Team gets a gift."
       }
     },
     {
@@ -127,6 +127,70 @@
         "ad": "Treasure of Crystals",
         "aciklama": "10,000 crystals (+50%)",
         "uzun": "10,000 crystals (50% more), the best value crystal pack. Everyone in your team receives a small gift."
+      }
+    },
+    {
+      "id": "odi.jeton.0",
+      "tur": "consumable",
+      "fiyatTry": 14.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Tutam Jeton",
+        "aciklama": "15.000 jeton",
+        "uzun": "15.000 jeton. Kamp binalarını ve yetenekleri yükseltmek için. Satın alınan jeton takım teknolojisine bağışlanamaz."
+      },
+      "en": {
+        "ad": "Pinch of Coins",
+        "aciklama": "15,000 coins",
+        "uzun": "15,000 coins. For upgrading camp buildings and skills. Purchased coins cannot be donated to team technology."
+      }
+    },
+    {
+      "id": "odi.jeton.1",
+      "tur": "consumable",
+      "fiyatTry": 49.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Kese Jeton",
+        "aciklama": "55.000 jeton (+%10)",
+        "uzun": "55.000 jeton (%10 fazla). Kamp binalarını ve yetenekleri yükseltmek için. Satın alınan jeton takım teknolojisine bağışlanamaz."
+      },
+      "en": {
+        "ad": "Pouch of Coins",
+        "aciklama": "55,000 coins (+10%)",
+        "uzun": "55,000 coins (10% more). For upgrading camp buildings and skills. Purchased coins cannot be donated to team technology."
+      }
+    },
+    {
+      "id": "odi.jeton.2",
+      "tur": "consumable",
+      "fiyatTry": 149.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Sandık Jeton",
+        "aciklama": "180.000 jeton (+%20)",
+        "uzun": "180.000 jeton (%20 fazla). Kamp binalarını ve yetenekleri yükseltmek için. Satın alınan jeton takım teknolojisine bağışlanamaz. Takımındaki herkese küçük bir hediye gider."
+      },
+      "en": {
+        "ad": "Chest of Coins",
+        "aciklama": "180,000 coins (+20%)",
+        "uzun": "180,000 coins (20% more). For upgrading camp buildings and skills. Purchased coins cannot be donated to team technology. Everyone in your team receives a small gift."
+      }
+    },
+    {
+      "id": "odi.jeton.3",
+      "tur": "consumable",
+      "fiyatTry": 499.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Hazine Jeton",
+        "aciklama": "650.000 jeton (+%30)",
+        "uzun": "650.000 jeton (%30 fazla). Kamp binalarını ve yetenekleri yükseltmek için. Satın alınan jeton takım teknolojisine bağışlanamaz. Takımındaki herkese küçük bir hediye gider."
+      },
+      "en": {
+        "ad": "Treasure of Coins",
+        "aciklama": "650,000 coins (+30%)",
+        "uzun": "650,000 coins (30% more). For upgrading camp buildings and skills. Purchased coins cannot be donated to team technology. Everyone in your team receives a small gift."
       }
     },
     {

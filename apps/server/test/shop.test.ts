@@ -23,7 +23,8 @@ describe('mağaza', () => {
     expect(list.products.find((p) => p.id === 'odi.baslangic')!.bought).toBe(0);
     await sinirSec(a);
     const r = await a.call('shop.purchase', { productId: 'odi.baslangic', store: 'test' });
-    expect(r.wallet).toMatchObject({ jeton: 100, kristal: 1000, hizlandirici: { m5: 20, m60: 10, s8: 0 } });
+    // satın alınan jeton (30.11.2026) takım teknolojisine bağışlanamaz: cüzdanda bagislanamaz olarak ayrı sayılır
+    expect(r.wallet).toMatchObject({ jeton: 100 + 25000, kristal: 1000, hizlandirici: { m5: 20, m60: 10, s8: 0 }, bagislanamaz: 25000 });
     expect(r.teamGiftSent).toBe(true);
     expect(r.spend.monthTry).toBeCloseTo(49.99);
     expect(r.spend.purchases[0]).toMatchObject({ productId: 'odi.baslangic', store: 'test', amountTry: 49.99 });
@@ -228,9 +229,9 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
   const gercek = () => setup({ testStore: false, revenueCatKey: 'sk_test_ornek' });
   const kristal = async (c: TC) => (await c.call('wallet.get', {})).wallet.kristal;
 
-  it('ürün türleri: Başlangıç ve Kamp Kurucu tüketilmeyen, Sezon Kartı yenilenmeyen abonelik, öteki yedisi tüketilebilir (1.3.0)', () => {
+  it('ürün türleri: Başlangıç ve Kamp Kurucu tüketilmeyen, Sezon Kartı yenilenmeyen abonelik, öteki on biri tüketilebilir (1.3.0)', () => {
     const tur = Object.fromEntries(SHOP.map((p) => [p.id, p.storeType]));
-    expect(tur).toEqual({ 'odi.baslangic': 'non-consumable', 'odi.kamp': 'non-consumable', 'odi.kristal.0': 'consumable', 'odi.kristal.1': 'consumable', 'odi.kristal.2': 'consumable', 'odi.kristal.3': 'consumable', 'odi.kristal.4': 'consumable', 'odi.hiz.1': 'consumable', 'odi.hiz.2': 'consumable', 'odi.pass': 'non-renewing' });
+    expect(tur).toEqual({ 'odi.baslangic': 'non-consumable', 'odi.kamp': 'non-consumable', 'odi.kristal.0': 'consumable', 'odi.kristal.1': 'consumable', 'odi.kristal.2': 'consumable', 'odi.kristal.3': 'consumable', 'odi.kristal.4': 'consumable', 'odi.jeton.0': 'consumable', 'odi.jeton.1': 'consumable', 'odi.jeton.2': 'consumable', 'odi.jeton.3': 'consumable', 'odi.hiz.1': 'consumable', 'odi.hiz.2': 'consumable', 'odi.pass': 'non-renewing' });
     expect(SHOP.filter(isRestorable).map((p) => p.id)).toEqual(['odi.baslangic', 'odi.kamp', 'odi.pass']);
     // kalıcı ürünler hesap başına bir kez (ikinci alımda "Alındı")
     for (const p of SHOP.filter(isRestorable)) expect(p.limit).toBe(1);

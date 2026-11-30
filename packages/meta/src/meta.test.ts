@@ -45,6 +45,14 @@ describe('ödül kapısı', () => {
     const out = resolveReward(m, [{ kind: 'kart', amount: 1, ref: 'zar:ilk' }, { kind: 'koruyucu', amount: 1 }, { kind: 'kozmetik', amount: 1, ref: 'renk-mor' }]);
     expect(out).toEqual([{ kind: 'jeton', amount: 15 + 30 + 50 }]);
   });
+  it('Seri Bekçisi: çanta doluyken jetona dönen koruyucu da kazanılmış sayılır (hiç gün kaçırmayan oyuncu Altına ulaşır)', () => {
+    let c = core();
+    for (let i = 0; i < 10; i++) c = applyGrant(c, [{ kind: 'koruyucu', amount: 1 }], 'takvim').core;
+    expect(c.meta.shields).toBe(MAX_STREAK_SHIELDS);
+    expect(c.meta.stats.shieldsEarned).toBe(10);
+    expect(computeMetrics(c).shieldsEarned).toBe(10);
+    expect(evaluateAchievements(c).filter((x) => x.id === 'seri-bekcisi').map((x) => x.tier)).toEqual([1, 2, 3]);
+  });
 });
 
 describe('günlük görevler', () => {

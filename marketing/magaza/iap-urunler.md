@@ -55,16 +55,20 @@ adların (Apple ≤ 30, Google ≤ 55) ve açıklamaların (Apple ≤ 45, Google
 
 | Ürün kimliği | TR ad | EN ad | İçerik | Sınır | Takım hediyesi | Önerilen fiyat (TRY) |
 |---|---|---|---|---|---|---|
-| `odi.baslangic` | Başlangıç Paketi | Starter Pack | 1.000 kristal, 10 × 60 dk, 20 × 5 dk hızlandırıcı, Kâşif Şapkası | Hesap başına 1 | Var | 49,99 |
-| `odi.kamp` | Kamp Kurucu Paketi | Camp Builder Pack | 2.500 kristal, 2 × 8 sa, 20 × 60 dk, 30 × 5 dk hızlandırıcı (1.3.0) | Hesap başına 1 | Var | 119,99 |
+| `odi.baslangic` | Başlangıç Paketi | Starter Pack | 25.000 jeton (30.11.2026), 1.000 kristal, 10 × 60 dk, 20 × 5 dk hızlandırıcı, Kâşif Şapkası | Hesap başına 1 | Var | 49,99 |
+| `odi.kamp` | Kamp Kurucu Paketi | Camp Builder Pack | 75.000 jeton (30.11.2026), 2.500 kristal, 2 × 8 sa, 20 × 60 dk, 30 × 5 dk hızlandırıcı (1.3.0) | Hesap başına 1 | Var | 119,99 |
 | `odi.kristal.0` | Tutam Kristal | Pinch of Crystals | 200 kristal (1.3.0) | — | Yok | 14,99 |
 | `odi.kristal.1` | Avuç Kristal | Handful of Crystals | 400 kristal | — | Yok | 29,99 |
 | `odi.kristal.2` | Kese Kristal | Pouch of Crystals | 2.400 kristal (+%20) | — | Var | 149,99 |
 | `odi.kristal.3` | Sandık Kristal | Chest of Crystals | 5.200 kristal (+%30) | — | Var | 299,99 |
 | `odi.kristal.4` | Hazine Kristal | Treasure of Crystals | 10.000 kristal (+%50) (1.3.0, en iyi değer) | — | Var | 499,99 |
+| `odi.jeton.0` | Tutam Jeton | Pinch of Coins | 15.000 jeton (30.11.2026) | — | Yok | 14,99 |
+| `odi.jeton.1` | Kese Jeton | Pouch of Coins | 55.000 jeton (+%10) | — | Yok | 49,99 |
+| `odi.jeton.2` | Sandık Jeton | Chest of Coins | 180.000 jeton (+%20) | — | Var | 149,99 |
+| `odi.jeton.3` | Hazine Jeton | Treasure of Coins | 650.000 jeton (+%30) | — | Var | 499,99 |
 | `odi.hiz.1` | İnşaatçı Paketi | Builder Pack | 30 × 60 dk, 50 × 5 dk hızlandırıcı | — | Var | 79,99 |
 | `odi.hiz.2` | Usta İnşaatçı | Master Builder | 15 × 8 saat, 60 × 60 dk hızlandırıcı | — | Var | 199,99 |
-| `odi.pass` | Odi Sezon Kartı | Odi Season Card | 28 gün her güne 100 kristal (ödül kutusuna; girilmeyen günlerinki birikir, toplam tam 2.800) + Altın Koklea kostümü (hemen) | Hesap başına 1 | Var | 99,99 |
+| `odi.pass` | Odi Sezon Kartı | Odi Season Card | 28 gün her güne 100 kristal (ödül kutusuna; girilmeyen günlerinki birikir, toplam tam 2.800) + 50.000 jeton (hemen, 30.11.2026) + Altın Koklea kostümü (hemen) | Hesap başına 1 | Var | 99,99 |
 
 ### Ürün türleri (mağaza panellerinde seçilecek)
 
@@ -77,6 +81,10 @@ adların (Apple ≤ 30, Google ≤ 55) ve açıklamaların (Apple ≤ 45, Google
 | `odi.kristal.2` | Consumable | Tek seferlik ürün | Consumable | Yok |
 | `odi.kristal.3` | Consumable | Tek seferlik ürün | Consumable | Yok |
 | `odi.kristal.4` | Consumable | Tek seferlik ürün | Consumable | Yok |
+| `odi.jeton.0` | Consumable | Tek seferlik ürün | Consumable | Yok |
+| `odi.jeton.1` | Consumable | Tek seferlik ürün | Consumable | Yok |
+| `odi.jeton.2` | Consumable | Tek seferlik ürün | Consumable | Yok |
+| `odi.jeton.3` | Consumable | Tek seferlik ürün | Consumable | Yok |
 | `odi.hiz.1` | Consumable | Tek seferlik ürün | Consumable | Yok |
 | `odi.hiz.2` | Consumable | Tek seferlik ürün | Consumable | Yok |
 | `odi.pass` | **Non-Renewing Subscription** (Otomatik Yenilenmeyen Abonelik) | Tek seferlik ürün (abonelik **değil**) | Consumable | Var |

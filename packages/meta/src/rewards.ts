@@ -45,8 +45,11 @@ export function swapsOf(reward: Reward, applied: RewardItem[]): RewardSwap[] {
 
 /** TEK ödül kapısı: tüm yerel ödüller buradan geçer ve deftere yazılır. Saf: yeni çekirdek döner. */
 export function applyGrant<T extends PlayerCore>(core: T, reward: Reward, reason: string, now = Date.now()): { core: T; applied: RewardItem[] } {
-  const applied = resolveReward(core.meta, reward);
+  const { items: applied, swaps } = explainReward(core.meta, reward);
   if (!applied.length) return { core, applied };
+  // Seri Bekçisi (30.11.2026): çanta doluyken gelip jetona dönen koruyucu da "kazanılmış" sayılır; yoksa hiç gün kaçırmayan oyuncu
+  // (çanta hep dolu) başarımda Bronz'da kalıyordu
+  const tasan = swaps.filter((w) => w.from.kind === 'koruyucu').reduce((a, w) => a + w.from.amount, 0);
   let { coins, xp } = core; const m = core.meta;
   const meta: MetaState = { ...m, stats: { ...m.stats }, cards: [...m.cards], cosmetics: { ...m.cosmetics, owned: [...m.cosmetics.owned] } };
   for (const it of applied) {
@@ -58,6 +61,7 @@ export function applyGrant<T extends PlayerCore>(core: T, reward: Reward, reason
       case 'kart': meta.cards.push(it.ref!); break;
     }
   }
+  meta.stats.shieldsEarned += tasan;
   meta.ledger = [...m.ledger, { at: now, reason, items: applied }].slice(-60);
   return { core: { ...core, coins, xp, meta }, applied };
 }
