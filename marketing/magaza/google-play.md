@@ -5,7 +5,7 @@ Sınırlar `node tools/magaza/denetle.mjs` ile denetlenir (başlık ≤ 30, kıs
 yüklemede doldurulur. Ürünler: [`iap-urunler.md`](iap-urunler.md). Adımlar: [`YAYIN-LISTESI.md`](YAYIN-LISTESI.md).
 
 **Yeniden denetim (2026-11-06, sürüm 1.0.0):** ekim sonundan beri eklenen sunucu göçleri ve tablolar (rozetler, bilgi yarışması
-katılan düzeyi, bekleyen ödül jetonu, harcama sınırı seçimi, Sezon Kartı birikimi, Günün Sorusu, İkili Görev, Usta–Çırak, Klinik, kamp
+katılan düzeyi, bekleyen ödül jetonu, Sezon Kartı birikimi, Günün Sorusu, İkili Görev, Usta–Çırak, Klinik, kamp
 oyunları) yeni bir Veri güvenliği **kategorisi** getirmiyor; mevcut satırlara eklendi. Düzeltilen tek cevap: "verinin bir kısmının
 silinmesi" (Hayır → Evet, aşağıda). Bütün cevaplar kodun bugün yaptığına göre verildi; dayanaklar [`docs/yonetim/gizlilik.md`](../../docs/yonetim/gizlilik.md) "Kod karşılığı".
 **Sürüm 1.2.0 (hesap kurtarma):** yeni tür **Kişisel bilgiler › E-posta adresi** (isteğe bağlı kurtarma e-postası; amaç Hesap
@@ -49,8 +49,8 @@ Not alanı (inceleme ekibine, EN):
 > No login. The game creates an anonymous account on first launch (random ID; optional nickname). Tap "Yola çık", skip the story
 > ("Atla"), choose a nickname or "Sonra". Features unlock by cleared levels (about one minute each): Camp 3, Friends and private
 > messages 4, Team 5, Shop 6 (Profil › Mağaza), Events 7, live races and free-text chat 8 (before that only preset phrases and
-> reactions). Levels work offline; team, chat, races, events and purchases use our game server. Before the first purchase the player
-> chooses a monthly spending limit. Account deletion: Profil › Ayarlar › Hesabı sil › Her şeyi sil.
+> reactions). Levels work offline; team, chat, races, events and purchases use our game server.
+> Account deletion: Profil › Ayarlar › Hesabı sil › Her şeyi sil.
 
 ### İçerik derecelendirmesi (IARC anketi)
 Kategori: **Oyun**. E-posta: `{ILETISIM_EPOSTA}`.

@@ -155,3 +155,4 @@ göstermeli.
 - Paid Apps Agreement, banka (Ziraat, TL) ve vergi formları (W-8BEN) 30.11.2026'da Active.
 - RevenueCat: proje "ODI Sesin Yolu" (6e09bc10), App Store uygulaması In-App Purchase anahtarı 62XA43U8W6 ile bağlı. Gizli V1 anahtar sunucuda `/etc/odi/odi.env` REVENUECAT_API_KEY; iOS genel anahtar EAS production `EXPO_PUBLIC_REVENUECAT_IOS`.
 - İlk satın alma ürünleri Apple incelemesine uygulama sürümüyle birlikte gönderilir (sürüm sayfasında "In-App Purchases" bölümünden seçilir).
+- 30.11.2026: aylık harcama sınırı kaldırıldı (sahip kararı). Yukarıdaki sınır anlatımları geçmiş kayıttır; sunucu yalnız ürün başı sınırı uygular.

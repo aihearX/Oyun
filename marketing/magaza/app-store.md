@@ -48,7 +48,7 @@ Hiçbiri **izleme için kullanılmaz**. Apple, bizim adımıza veri işleyen SDK
 
 Notlar:
 - **Yeniden denetim (2026-11-06, sürüm 1.0.0):** ekim sonundan beri sunucuya eklenen göçler (`apps/server/src/migrations.ts`:
-  rozetler, lig bölüm tekrarı, harcama sınırı seçimi, Sezon Kartı birikimi, satın alma hediye jetonu, savaş bölge/takım payı, adsız
+  rozetler, lig bölüm tekrarı, Sezon Kartı birikimi, satın alma hediye jetonu, savaş bölge/takım payı, adsız
   takım hediyesi, lider devri kartı, bilgi yarışması katılan düzeyi `ev_quiz_player.level`, bekleyen ödül jetonu `players.carry_jeton`)
   ve yeni tablolar (Günün Sorusu cevapları, İkili Görev, Usta–Çırak, Klinik, kamp oyunları) yeni bir Apple veri **türü** getirmiyor:
   hepsi Oyun İçeriği ya da Diğer Kullanıcı İçeriği altında, kullanıcıya bağlı, izleme yok. Yeni bir izin, SDK, bildirim (push) ya da
@@ -101,7 +101,7 @@ Apple'ın 2025 sonrası ankette (4+, 9+, 13+, 16+, 18+) cevaplar:
 | Kullanıcı tarafından oluşturulan içerik | **Evet** | Takma ad, takım adı, sohbet |
 | Mesajlaşma ve sohbet | **Evet** | Takım/genel sohbet, arkadaşlar arası özel mesaj |
 | Reklam | Hayır | — |
-| Uygulama içi kontroller (ebeveyn denetimi / yaş doğrulama) | Hayır | Aylık harcama sınırı var ama ebeveyn denetimi değil |
+| Uygulama içi kontroller (ebeveyn denetimi / yaş doğrulama) | Hayır | Yok; ebeveynler satın almayı cihazın Ekran Süresi ayarından kısıtlayabilir |
 
 Hesaplanan sınıf 13+'tan düşük çıkarsa **"Yaş derecelendirmesini geçersiz kıl" ile 13+** seçin: gizlilik metni ve hedef kitle 13+.
 Kids kategorisi seçilmez.
@@ -135,10 +135,9 @@ Yapıştırılacak metin (EN, ~3.400 karakter; App Store Connect notes alanı 4.
 > shop restores them, and also delivers any paid purchase that could not reach our server. Crystal and booster packs are consumed
 > and are not restored.
 > Crystals only speed up camp construction; levels, team points and
-> league points cannot be bought. Purchases go through StoreKit via RevenueCat and are verified on our server. **Before the first
-> purchase the player must choose a monthly spending limit** (100 TRY suggested, 50/250/500 TRY, or "purchases off"). To test: clear
-> 6 levels → Profil › Mağaza → tap a price → choose a limit → "Sınırı kaydet" → tap "Mağazada satın al" → the App Store sheet opens
-> (sandbox). Lowering the limit applies at once; raising needs a second confirmation and applies after 24 hours ("Sınırı ayarla").
+> league points cannot be bought. Purchases go through StoreKit via RevenueCat and are verified on our server. To test: clear
+> 6 levels → Profil › Mağaza → tap a price → tap the pay button → the App Store sheet opens (sandbox). Visiting the shop also gives
+> a small free daily crystal gift after 5 seconds.
 >
 > **User-generated content (Guideline 1.2):** until the player has cleared 8 levels, chat and private messages allow only preset
 > phrases and reactions. After that, free text, nicknames and team names pass a profanity filter. Players can report a message
@@ -174,9 +173,9 @@ Türkçesi (sahip için):
 > bağlı ve sunucumuzda tutulur; mağazanın altındaki **"Satın alımları geri yükle"** bunları geri yükler, sunucumuza ulaşamamış ödenmiş
 > satın almayı da işler. Kristal ve hızlandırıcı paketleri harcanır, geri yüklenmez.
 > Kristal yalnız kamp inşaatını hızlandırır; bölüm, takım ya da lig puanı satılmaz. Satın alma
-> RevenueCat üzerinden StoreKit ile yapılır, sunucumuzda doğrulanır. **İlk satın almadan önce oyuncu aylık harcama sınırı seçer**
-> (önerilen 100 TL; 50/250/500 TL ya da "satın alma kapalı"). Deneme: 6 bölüm geç → Profil › Mağaza → bir fiyata dokun → sınırı seç →
-> "Sınırı kaydet" → "Mağazada satın al" → App Store penceresi (sandbox). Düşürmek hemen; yükseltmek ikinci onayla ve 24 saat sonra.
+> RevenueCat üzerinden StoreKit ile yapılır, sunucumuzda doğrulanır. Deneme: 6 bölüm geç → Profil › Mağaza →
+> bir fiyata dokun → ödeme düğmesi → App Store penceresi (sandbox). Mağazaya girince 5 saniye sonra küçük bir ücretsiz günlük kristal
+> hediyesi de verilir.
 >
 > **Kullanıcı içeriği (1.2):** 8 bölüm geçilene kadar sohbette ve özel mesajda yalnız hazır sözler ve tepkiler. Sonra serbest yazı,
 > takma ad ve takım adı küfür süzgecinden geçer. İleti uzun basılıp "Şikâyet et"; oyuncu kartından "Şikâyet et" / "Engelle". Üç
