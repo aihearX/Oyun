@@ -594,6 +594,8 @@ export interface OpMap {
     /** günlük mağaza hediyesi (1.3.0; eski sunucu göndermez): miktar ve bugün alınıp alınmadığı */ gunluk?: { kristal: number; alindi: boolean } } };
   /** günlük mağaza hediyesi: shop.list'ten en az MAGAZA_HEDIYE.bekleSn sonra, günde bir kez (ERKEN, ALINDI) */
   'shop.gunluk': { req: Record<string, never>; res: { kristal: number; wallet: Wallet } };
+  /** günlük mağaza hediyesi bugün alındı mı (salt okuma; mağaza girişlerindeki bildirim noktası için, ziyaret saymaz) */
+  'shop.gunlukDurum': { req: Record<string, never>; res: { kristal: number; alindi: boolean } };
   /**
    * Mağaza işlemi (receipt = mağaza işlem kimliği) idempotent işlenir: aynı işlem bu hesaba zaten işlendiyse yeniden verilmez,
    * `already: true` ile başarı döner (bekleyen ödeme kuyruğu bunu "işlendi" sayar). Başka hesaba işlenmişse BASKA_HESAP.

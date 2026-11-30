@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
+import { magazaHediyesiIzle, useMagazaHediyeNoktasi } from './magaza-hediye';
 import type { LevelSpec, PlayerSkills, RaceRoom, RunResult } from '@odi/shared';
 import { DEFAULT_SKILLS, FIRSTS, HUMAN_JOURNEY } from '@odi/content';
 import {
@@ -253,7 +254,7 @@ export function App() {
   // çökme raporundaki (YN-011) ve geri bildirimdeki ekran adı (yalnız rota adı)
   useEffect(() => { setCrashScreen(route.name); noteFeedbackScreen(route.name); }, [route.name]);
   // 1.3.0: sunucu mağazayı gizli tutuyor mu (GET /surum "magaza":"gizli"); açılışta bir kez
-  useEffect(() => { void magazaDurumunuYukle(platform().serverUrl()); }, []);
+  useEffect(() => { void magazaDurumunuYukle(platform().serverUrl()); magazaHediyesiIzle(); }, []);
   useEffect(() => {
     if (bot || !wantsDemoResult()) return;
     void loadLevelGen().then((lg) => { const d = demoResult(lg); if (d) { setDemo(d); setRoute(d); } }, chunkFailed);
@@ -297,7 +298,7 @@ export function App() {
       ack: { highest: demo.spec.number + 1, stars: 0, warPoints: r.completed ? 10 * r.stars + Math.ceil(demo.spec.number / 4) : 0, raidDamage: r.completed ? 5 + 5 * r.stars : 0, leaguePoints: r.completed ? 5 + 5 * r.stars : 1, newInbox: 0, jeton: Math.round(r.coins * 1.06), wallet: { jeton: 0, kristal: 0, hizlandirici: { m5: 0, m60: 0, s8: 0 } } } } });
   }, [demo]);
   const socialBadges = useSocialBadges(store.coins);
-  const dmBadge = useSocialUnread();
+  const dmBadge = useSocialUnread(); const hediyeNokta = useMagazaHediyeNoktasi();
   // ekran değişince en üstten başla (harita kendi kaydırmasını yapar)
   useEffect(() => { if (route.name !== 'level' && route.name !== 'map') scrollAppTop(); }, [route.name, 'room' in route ? route.room : '']);
   // sıradaki ekranın parçaları (ve Phaser) boşta önden yüklenir; başlıkta ilk çizim ve dokunma önce gelsin diye biraz beklenir
@@ -376,7 +377,7 @@ export function App() {
   const isSub = (r: Route) => 'back' in r && r.name !== 'raceResult';
   const nav: Nav = { open: (r) => { if (isSub(route)) stack.current.push(route); else stack.current = []; setRoute({ ...r, back: curTab, key: Date.now() } as Route); }, play, tab };
   const banner = <><RaceInviteBanner onAccept={(id) => setRoute({ name: 'race', inviteRoomId: id, back: curTab, key: Date.now() })} /><FriendBanner /><CommBanner /><ProfileCardHost /><TeamProfileHost /><BildirimHost /><TeamRaceMatchWatcher busy={false} onPlay={(room) => { void raceSpec(room).then((spec) => setRoute({ name: 'level', spec, extras: raceExtras(), race: room }), chunkFailed); }} />{isOpen('events', cleared, store.ftue) && <EventNoticeStrip onOpen={(v) => (route.name === 'events' ? setRoute({ name: 'events', view: v, back: route.back, fromHub: true, key: Date.now() }) : nav.open({ name: 'events', view: v }))} />}</>;
-  const tabBar = (active: Tab) => <TabBar active={active} onTab={tab} locked={{ today: tabLocked('today') ? lockText('today') : undefined, camp: tabLocked('camp') ? lockText('camp') : undefined, team: tabLocked('team') ? lockText('team') : undefined, profile: tabLocked('profile') ? lockText('profile') : undefined }} badges={{ today: todayBadge, camp: socialBadges.camp, team: socialBadges.team, profile: dmBadge }} />;
+  const tabBar = (active: Tab) => <TabBar active={active} onTab={tab} locked={{ today: tabLocked('today') ? lockText('today') : undefined, camp: tabLocked('camp') ? lockText('camp') : undefined, team: tabLocked('team') ? lockText('team') : undefined, profile: tabLocked('profile') ? lockText('profile') : undefined }} badges={{ today: todayBadge, camp: socialBadges.camp, team: socialBadges.team, profile: dmBadge + (hediyeNokta ? 1 : 0) }} />;
   const withTabs = (active: Tab, el: ReactNode) => <NavContext.Provider value={nav}>{banner}<HataSiniri sifirla={route} {...errorCard(route)}><Suspense fallback={<ScreenLoading tabs top={active === 'map' ? undefined : <TopBar title={TAB_TITLE[active]} />} />}>{el}</Suspense></HataSiniri>{tabBar(active)}<Onboarding /></NavContext.Provider>;
   const sub = (el: ReactNode) => <NavContext.Provider value={nav}>{banner}<HataSiniri sifirla={route} {...errorCard(route)}><Suspense fallback={<ScreenLoading {...loadingHead(route)} />}>{el}</Suspense></HataSiniri></NavContext.Provider>;
   const openSub = (back: Tab) => (l: ProfileLink | Sub | SocialRoute['name']) => setRoute({ name: l, back } as Route);

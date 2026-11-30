@@ -4,6 +4,7 @@ import { MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP,
 import { errText, getNet, odemeIslendi, odemeKuyrugu, odemeRetMetni, toast } from '../net';
 import type { BekleyenOdeme } from '../odeme-kuyrugu';
 import { platform } from '../platform';
+import { magazaHediyesiAlindi, magazaHediyesiDurumu } from '../magaza-hediye';
 import { audio } from '@odi/audio';
 import { celebrate } from '../celebrate';
 import { useHudCount } from '../celebrate/hud';
@@ -59,7 +60,7 @@ function Shop() {
   // mağaza fiyatı yalnız gerçek satın almayla birlikte istenir; undefined = bekleniyor (en çok 6 sn), null = yok → TL liste fiyatı
   const cached = priceCache?.playerId === me.id ? priceCache.map : undefined;
   const [storeMap, setStoreMap] = useState<StorePriceMap | undefined>(real && storeFn ? cached : null);
-  const load = () => getNet()?.call('shop.list', {}).then(setData, (e) => setErr(errText(e)));
+  const load = () => getNet()?.call('shop.list', {}).then((d) => { magazaHediyesiDurumu(d.gunluk?.alindi); setData(d); }, (e) => setErr(errText(e)));
   useEffect(() => { void load(); }, []);
   useEffect(() => {
     if (!real || !storeFn) return;
@@ -260,11 +261,11 @@ function GunlukHediye({ gunluk }: { gunluk: { kristal: number; alindi: boolean }
     let live = true;
     const c = getNet(); if (!c) { setDurum('hata'); return; }
     c.call('shop.gunluk', {}).then((r) => {
-      useNet.setState({ wallet: r.wallet });
+      useNet.setState({ wallet: r.wallet }); magazaHediyesiAlindi();
       if (!live) return;
       setDurum('alindi'); platform().haptic('success'); audio.play('fanfare');
       void celebrate.coins({ amount: r.kristal, kind: 'kristal' });
-    }, (e: unknown) => { if (live) setDurum((e as { code?: string })?.code === 'ALINDI' ? 'alindi' : 'hata'); });
+    }, (e: unknown) => { const kod = (e as { code?: string })?.code; if (kod === 'ALINDI') magazaHediyesiAlindi(); if (live) setDurum(kod === 'ALINDI' ? 'alindi' : 'hata'); });
     return () => { live = false; };
   }, [kalan, durum]);
   const n = gunluk.kristal;

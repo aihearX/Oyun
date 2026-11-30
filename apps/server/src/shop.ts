@@ -178,6 +178,8 @@ export const shopHandlers: Handlers = {
       gunluk: { kristal: MAGAZA_HEDIYE.kristal, alindi: app.dailyCount(s.pid, dayKey(app.now()), MAGAZA_HEDIYE_GUNLUK) > 0 },
     };
   },
+  // mağaza girişlerindeki bildirim noktası: bugünkü hediye alındı mı (ziyaret saymaz, hediye vermez)
+  'shop.gunlukDurum': (app, s) => ({ kristal: MAGAZA_HEDIYE.kristal, alindi: app.dailyCount(s.pid, dayKey(app.now()), MAGAZA_HEDIYE_GUNLUK) > 0 }),
   // günlük mağaza hediyesi (1.3.0): mağazaya girdikten bekleSn sonra, günde bir kez (1 sn ağ payı)
   'shop.gunluk': (app, s) => {
     const at = magazaZiyaret.get(s.pid);
