@@ -46,8 +46,8 @@ describe('anlık bildirimler (web)', () => {
       push: { status: async () => izin, request, token: async () => null, openSettings: () => undefined },
     });
     expect(pushDestekli()).toBe(true);
-    // özel mesaj bildirimi kapalıysa sorulmaz
-    useBildirim.setState({ settings: { dm: false, takim: false, arkadas: true, basvuru: true } });
+    // özel mesaj ve duyuru bildirimi kapalıysa sorulmaz
+    useBildirim.setState({ settings: { dm: false, takim: false, arkadas: true, basvuru: true, duyuru: false } });
     await bildirimOner();
     expect(useBildirim.getState().onIzin).toBe(false);
     useBildirim.setState({ settings: null });

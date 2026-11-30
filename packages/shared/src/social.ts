@@ -2110,15 +2110,17 @@ export interface OpMap {
  * - arkadas: arkadaşlık isteği, kabul edilen istek, ödül kutusuna gelen hediye ve kilit hediyesi (arkadaş hediyeleri günde tek özet)
  * - basvuru: takımına katılmak isteyen oyuncu (yalnız lider ve yardımcılar)
  */
-export const PUSH_KATEGORILER = ['dm', 'takim', 'arkadas', 'basvuru'] as const;
+/** duyuru (30.11.2026): yöneticinin herkese ya da tek oyuncuya gönderdiği bildirim; oyuncu Ayarlar › Bildirimler'den kapatabilir */
+export const PUSH_KATEGORILER = ['dm', 'takim', 'arkadas', 'basvuru', 'duyuru'] as const;
 export type PushKategori = typeof PUSH_KATEGORILER[number];
 export type PushSettings = Record<PushKategori, boolean>;
-export const PUSH_VARSAYILAN: PushSettings = { dm: true, takim: false, arkadas: true, basvuru: true };
+export const PUSH_VARSAYILAN: PushSettings = { dm: true, takim: false, arkadas: true, basvuru: true, duyuru: true };
 export const PUSH_KATEGORI_AD: Record<PushKategori, { ad: string; aciklama: string }> = {
   dm: { ad: 'Özel mesajlar', aciklama: 'Biri sana yazınca hemen haber verir.' },
   takim: { ad: 'Takım sohbeti', aciklama: 'Takım arkadaşların yazınca haber verir. Art arda gelen mesajlar tek bildirimde toplanır.' },
   arkadas: { ad: 'Arkadaşlar ve hediyeler', aciklama: 'Arkadaşlık isteği, kabul edilen istek ve ödül kutuna gelen hediyeler.' },
   basvuru: { ad: 'Takım başvuruları', aciklama: 'Takımına katılmak isteyen biri olunca haber verir (lider ve yardımcılar).' },
+  duyuru: { ad: 'ODİ duyuruları', aciklama: 'Yeni bölüm, etkinlik ya da hediye olunca ara sıra haber verir.' },
 };
 /**
  * Denge kuralları: oyun açıkken bildirim gitmez (oyuncu zaten görür). Özel mesaj dışındakiler İstanbul saatiyle 23.00 ile 08.00
@@ -2127,7 +2129,7 @@ export const PUSH_KATEGORI_AD: Record<PushKategori, { ad: string; aciklama: stri
  */
 export const PUSH_KURALLARI = { gunlukSinir: 5, sessizBas: 23, sessizBit: 8, takimPencereMs: 60_000, metinMax: 140 } as const;
 /** bildirime dokununca açılacak yer: dm (id = gönderen), takim, basvuru, arkadas, odul (ödül kutusu) */
-export type PushHedef = 'dm' | 'takim' | 'basvuru' | 'arkadas' | 'odul';
+export type PushHedef = 'dm' | 'takim' | 'basvuru' | 'arkadas' | 'odul' | 'duyuru';
 export interface PushVeri { kind: PushHedef; id: string }
 export interface OpMap {
   /** bu cihazın Expo bildirim anahtarını oyuncuya bağla (anahtar başka oyuncudaysa bu oyuncuya geçer). Bütün türler kapalıysa saklanmaz. */
@@ -2138,4 +2140,13 @@ export interface OpMap {
   'push.settings': { req: Partial<PushSettings>; res: { settings: PushSettings } };
   /** uygulama arka plana geçti / öne geldi: arka plandayken bağlantı açık kalsa da bildirim gider */
   'push.away': { req: { away: boolean }; res: Record<string, never> };
+  /**
+   * yönetici duyurusu (30.11.2026): tek oyuncuya (arkadaş koduyla) ya da herkese telefon bildirimi. `onizle` true ise gönderilmez,
+   * yalnız ulaşılacak oyuncu sayısı döner. count: bildirimi telefonuna giden oyuncu; oyunda: o an oyunda olup ekranda gören oyuncu.
+   */
+  'admin.push': { req: { code?: string; all?: boolean; title: string; body: string; onizle?: boolean }; res: { count: number; oyunda: number } };
+}
+export interface EvtMap {
+  /** yönetici duyurusu oyundayken (telefon bildirimi yerine ekranda gösterilir) */
+  'duyuru': { title: string; body: string };
 }

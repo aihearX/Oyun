@@ -101,6 +101,9 @@ export function DmScreen({ id, onBack }: { id: string; onBack: () => void }) {
     }
   };
 
+  // 30.11.2026: konuşmayı açan (yalnız mesaj alan) oyuncuya da bir kez "haber verelim mi?" sorulur
+  useEffect(() => { void bildirimOner(); }, []);
+
   // mesaj hemen bekleyen balon olur ve kutudan çıkar; bağlıysa şimdi, değilse bağlanınca bir kez gider (state.ts queueDm)
   const send = (body: string, kind: DmMessage['kind'] = 'text') => {
     const clean = body.trim(); if (!clean) return;

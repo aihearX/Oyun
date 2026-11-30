@@ -33,6 +33,7 @@ import { ProfileCardHost } from './friends/ProfileCard';
 import { Onboarding } from './ui/Onboarding';
 import { EVENT_TITLE, NavContext, SCREEN_TITLE, errorBackTo, type Nav, type SocialRoute } from './nav';
 import { BildirimHost } from './bildirim/BildirimHost';
+import { BILDIRIM_SOR_BOLUM, bildirimOner, useBildirim } from './bildirim/bildirim';
 import { startNet, submitRun, useSocial } from './net';
 import type { ShieldGift } from './kalkan';
 import { runSkills, startLines } from './screens/bolum-basi';
@@ -351,6 +352,9 @@ export function App() {
     setRoute(needsBiomeIntro(s.meta, spec.biome) ? { name: 'intro', spec, extras, skills, ease, gift } : { name: 'level', spec, extras, skills, ease, gift });
   };
 
+  // bildirim izni ön sorusu (bir kez): oyunu tanıyan oyuncuya, sunucudaki bildirim ayarları okununca (30.11.2026; erken dönüşlerden önce)
+  const bildirimAyar = useBildirim((s) => s.settings); const bildirimBolum = clearedCount(store.progress);
+  useEffect(() => { if (bildirimAyar && bildirimBolum >= BILDIRIM_SOR_BOLUM) void bildirimOner(); }, [bildirimAyar, bildirimBolum]);
   if (gallery) return <><ArtDefs /><Suspense fallback={null}><ArtGallery /></Suspense></>;
   // bot: bölüm üreticisi yüklenene kadar koyu zeminde halka (başlık hiç çizilmez)
   if (bot && route.name !== 'level') return <><ArtDefs /><EngineLoading /></>;

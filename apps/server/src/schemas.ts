@@ -169,7 +169,10 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   // 1.3.0 anlık bildirimler (push.ts)
   'push.register': z.object({ token: z.string().max(240).regex(PUSH_TOKEN_RE), platform: z.enum(['ios', 'android']) }),
   'push.unregister': z.object({ token: z.string().max(240) }),
-  'push.settings': z.object({ dm: z.boolean().optional(), takim: z.boolean().optional(), arkadas: z.boolean().optional(), basvuru: z.boolean().optional() }),
+  'push.settings': z.object({ dm: z.boolean().optional(), takim: z.boolean().optional(), arkadas: z.boolean().optional(), basvuru: z.boolean().optional(), duyuru: z.boolean().optional() }),
+  'admin.push': z.object({
+    code: z.string().max(12).optional(), all: z.boolean().optional(), title: z.string().trim().min(1).max(60), body: z.string().trim().min(1).max(140), onizle: z.boolean().optional(),
+  }).refine((d) => d.all === true || !!d.code, { message: 'kod ya da herkes' }),
   'push.away': z.object({ away: z.boolean() }),
 };
 

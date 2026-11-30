@@ -33,3 +33,8 @@
 .yn-geri { display:flex; flex-direction:column; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); }
 .yn-kod-kutu { display:inline-flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px 10px; border-radius:12px; background:rgba(255,201,60,.12); border:1.5px solid rgba(255,201,60,.4); }
 .yn-kod-kutu b { font-size:1.05rem; letter-spacing:.08em; user-select:all; }
+/* Bildirim (duyuru) önizlemesi: telefon bildirimine benzer kutu */
+.yn-bildirim-onizleme { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); font-size:.9rem; overflow-wrap:anywhere; }
+.yn-bildirim-onizleme span { opacity:.85; }
+.yn-bildirim-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.yn-bildirim-btns .btn { flex:1 1 140px; }

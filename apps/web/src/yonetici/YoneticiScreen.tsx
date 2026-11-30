@@ -1,6 +1,7 @@
 /**
  * Profil › Admin (1.1.0): yalnız yönetici hesabında görünür (sunucu onayı: admin.state.isAdmin). Sunucu her işlemde ayrıca denetler
- * (apps/server/src/yonetici-ekran.ts). Bölümler: Oyuncular, Mesajlar, Fotoğraflar, Kodlar, Hediye (1.2.0: kilit hediyesi de), Kurucular
+ * (apps/server/src/yonetici-ekran.ts). Bölümler: Oyuncular, Mesajlar, Fotoğraflar, Kodlar, Hediye (1.2.0: kilit hediyesi de), Bildirim
+ * (30.11.2026: tek oyuncuya ya da herkese telefon bildirimi), Kurucular
  * (1.2.0: liste, sıra, görünen ad ve unvan; apps/server/src/kurucu-liste.ts). "Her şey açık" oynama modu
  * en üstteki anahtardadır (varsayılan kapalı). Listeler sayfalıdır (Daha fazla).
  */
@@ -16,10 +17,10 @@ import { AdminModeCard, CodePanel, useCodes } from '../codes/Codes';
 import '../comm/comm.css'; // .switch (her şey açık anahtarı, AdminModeCard)
 import './yonetici.css';
 
-type Tab = 'oyuncular' | 'mesajlar' | 'fotograflar' | 'kodlar' | 'hediye' | 'kurucular' | 'kurtarma';
+type Tab = 'oyuncular' | 'mesajlar' | 'fotograflar' | 'kodlar' | 'hediye' | 'bildirim' | 'kurucular' | 'kurtarma';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'oyuncular', label: 'Oyuncular' }, { id: 'mesajlar', label: 'Mesajlar' }, { id: 'fotograflar', label: 'Fotoğraflar' },
-  { id: 'kodlar', label: 'Kodlar' }, { id: 'hediye', label: 'Hediye' }, { id: 'kurucular', label: 'Kurucular' }, { id: 'kurtarma', label: 'Kurtarma' },
+  { id: 'kodlar', label: 'Kodlar' }, { id: 'hediye', label: 'Hediye' }, { id: 'bildirim', label: 'Bildirim' }, { id: 'kurucular', label: 'Kurucular' }, { id: 'kurtarma', label: 'Kurtarma' },
 ];
 
 const fmtTime = (t: number) => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -57,11 +58,13 @@ export function YoneticiScreen({ onBack }: { onBack: () => void }) {
           {tab === 'fotograflar' && <Photos onOpen={setDetail} />}
           {tab === 'kodlar' && <div className="card"><CodePanel /></div>}
           {tab === 'hediye' && <><Gift code={giftCode} setCode={setGiftCode} /><UnlockGift code={giftCode} setCode={setGiftCode} /></>}
+          {tab === 'bildirim' && <Duyuru code={giftCode} setCode={setGiftCode} />}
           {tab === 'kurucular' && <Founders onOpen={setDetail} />}
           {tab === 'kurtarma' && <Recovery onOpen={setDetail} onCount={setBekleyen} />}
           {detail && <PlayerSheet id={detail} onClose={() => setDetail(null)}
             onMessages={(p) => { setWho(p); setTab('mesajlar'); setDetail(null); }}
-            onGift={(code) => { setGiftCode(code); setTab('hediye'); setDetail(null); }} />}
+            onGift={(code) => { setGiftCode(code); setTab('hediye'); setDetail(null); }}
+            onPush={(code) => { setGiftCode(code); setTab('bildirim'); setDetail(null); }} />}
         </>
       )}
     </div>
@@ -105,7 +108,7 @@ function Players({ onOpen }: { onOpen: (id: string) => void }) {
   );
 }
 
-function PlayerSheet({ id, onClose, onMessages, onGift }: { id: string; onClose: () => void; onMessages: (p: { id: string; name: string }) => void; onGift: (code: string) => void }) {
+function PlayerSheet({ id, onClose, onMessages, onGift, onPush }: { id: string; onClose: () => void; onMessages: (p: { id: string; name: string }) => void; onGift: (code: string) => void; onPush: (code: string) => void }) {
   const [p, setP] = useState<AdminPlayerDetail | null>(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const load = () => { const c = getNet(); if (!c) return; c.call('admin.player', { id }).then((r) => setP(r.player), (e) => setErr(errText(e))); };
   useEffect(load, [id]);
@@ -138,6 +141,7 @@ function PlayerSheet({ id, onClose, onMessages, onGift }: { id: string; onClose:
         <div className="yn-actions">
           <button className="btn teal" onClick={() => onMessages({ id: p.id, name: p.name })}>Mesajlarını gör</button>
           <button className="btn ghost" onClick={() => onGift(p.friendCode)}>Hediye ya da kilit gönder</button>
+          <button className="btn ghost" onClick={() => onPush(p.friendCode)} data-testid="yn-bildirim-gonder">Bildirim gönder</button>
           {(p.acik || p.acikBekleyen) ? <button className="btn ghost" disabled={busy} data-testid="yn-kilit-kaldir" onClick={() => void run(async () => { if (await act('admin.unlock.clear', { id: p.id })) toast('🔒', 'Kilit hediyeleri kaldırıldı', 'Gerçek ilerlemesi olduğu gibi kaldı.'); })}>Kilit hediyelerini kaldır</button> : null}
           {p.photo !== undefined || p.photoHidden ? <button className="btn ghost" disabled={busy} onClick={() => void run(async () => { if (await act('admin.photo.delete', { id: p.id })) toast('🗑️', 'Fotoğraf silindi', p.name); })}>Fotoğrafı sil</button> : null}
         </div>
@@ -366,6 +370,54 @@ function Gift({ code, setCode }: { code: string; setCode: (c: string) => void })
       <button className={`btn${confirm ? ' coral' : ''}`} data-testid="hediye-gonder" disabled={busy || !any || (!all && code.trim().length < 4)} onClick={() => void send()}>
         {confirm ? 'Eminim, herkese gönder' : all ? 'Herkese gönder' : 'Gönder'}
       </button>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Bildirim (duyuru, 30.11.2026)
+/**
+ * tek oyuncuya (arkadaş koduyla) ya da herkese telefon bildirimi. Önce "Kaç kişiye gider?" sayar (gönderilmez); oyundaki oyuncu
+ * bildirimi ekranda görür. Herkese göndermek ikinci dokunuşla onaylanır. Sessiz saat yoktur: gece gönderilen bildirim de gider.
+ */
+function Duyuru({ code, setCode }: { code: string; setCode: (c: string) => void }) {
+  const [all, setAll] = useState(false);
+  const [title, setTitle] = useState(''); const [body, setBody] = useState('');
+  const [sayim, setSayim] = useState<{ count: number; oyunda: number } | null>(null);
+  const [confirm, setConfirm] = useState(false); const [busy, setBusy] = useState(false);
+  const hedef = () => (all ? { all: true } : { code: code.trim() });
+  const ok = title.trim().length > 0 && body.trim().length > 0 && (all || code.trim().length >= 4);
+  const degisti = () => { setConfirm(false); setSayim(null); };
+  const say = async () => { setBusy(true); const r = await act('admin.push', { ...hedef(), title: title.trim(), body: body.trim(), onizle: true }); setBusy(false); if (r) setSayim(r); };
+  const send = async () => {
+    if (all && !confirm) { setConfirm(true); return; }
+    setBusy(true);
+    const r = await act('admin.push', { ...hedef(), title: title.trim(), body: body.trim() });
+    setBusy(false); setConfirm(false);
+    if (r) {
+      const parca = [r.count ? `${fmtNum(r.count)} telefona gitti` : 'Telefona giden olmadı', r.oyunda ? `${fmtNum(r.oyunda)} oyuncu oyunda ekranda gördü` : ''].filter(Boolean).join(', ');
+      toast('📣', 'Bildirim gönderildi', `${parca}.`, r.count || r.oyunda ? 'green' : 'bronze');
+      setTitle(''); setBody(''); setSayim(null);
+    }
+  };
+  const h = new Date(Date.now() + 3 * 3_600_000).getUTCHours(); const gece = h >= 23 || h < 8;
+  return (
+    <div className="card yn-sec" data-testid="yn-bildirim">
+      <div className="seg" role="tablist" aria-label="Kime">
+        <button role="tab" aria-selected={!all} className={!all ? 'on' : ''} onClick={() => { setAll(false); degisti(); }}>Tek oyuncu</button>
+        <button role="tab" aria-selected={all} className={all ? 'on' : ''} onClick={() => { setAll(true); degisti(); }}>Herkese</button>
+      </div>
+      {!all && <label className="field"><span>Arkadaş kodu</span><input className="input mono" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase().slice(0, 12)); degisti(); }} placeholder="ör. K7M2QX" data-testid="bildirim-kod" /></label>}
+      <label className="field"><span>Başlık ({[...title].length}/60)</span><input className="input" value={title} maxLength={60} onChange={(e) => { setTitle(e.target.value); degisti(); }} placeholder="ör. Yeni etkinlik başladı" data-testid="bildirim-baslik" /></label>
+      <label className="field"><span>Metin ({[...body].length}/140)</span><textarea className="input" rows={3} value={body} maxLength={140} onChange={(e) => { setBody(e.target.value); degisti(); }} placeholder="ör. Ses Avı bu akşam 20.00'de. Takımınla katıl!" data-testid="bildirim-metin" /></label>
+      {ok && <div className="yn-bildirim-onizleme" aria-label="Önizleme"><b>{title.trim()}</b><span>{body.trim()}</span></div>}
+      <div className="muted small-note">Bildirim, telefonunda bildirim izni ve "ODİ duyuruları" açık olan oyunculara gider. O an oyunda olan oyuncu telefonda değil, oyunun içinde görür.{gece ? ' Şu an gece: bildirim yine de gider, oyuncuyu uyandırabilir.' : ''}</div>
+      {sayim && <div className="small-note" data-testid="bildirim-sayim">{sayim.count || sayim.oyunda ? `${fmtNum(sayim.count)} oyuncunun telefonuna gider${sayim.oyunda ? `, ${fmtNum(sayim.oyunda)} oyuncu şu an oyunda (ekranda görür)` : ''}.` : 'Şu an bu bildirimi alabilecek kimse yok (bildirim izni veren oyuncu yok).'}</div>}
+      <div className="yn-bildirim-btns">
+        <button className="btn ghost" disabled={busy || !ok} onClick={() => void say()} data-testid="bildirim-say">Kaç kişiye gider?</button>
+        <button className={`btn${confirm ? ' coral' : ''}`} data-testid="bildirim-gonder" disabled={busy || !ok} onClick={() => void send()}>
+          {confirm ? 'Eminim, herkese gönder' : all ? 'Herkese gönder' : 'Gönder'}
+        </button>
+      </div>
     </div>
   );
 }

@@ -5,6 +5,7 @@
  * - Mesajlar: bir oyuncunun özel mesajları (iki yön) ve sohbet / takım sohbeti iletileri ya da herkesin son iletileri; şikâyetler.
  * - Fotoğraflar: yeni ve şikâyet edilen profil fotoğrafları; sil, geri aç. Susturma (sohbet + özel mesaj, gün).
  * - Hediye: tek oyuncuya (arkadaş koduyla) ya da herkese ödül kutusuna jeton / kristal / kalkan.
+ * - Duyuru bildirimi (30.11.2026): tek oyuncuya (arkadaş koduyla) ya da herkese telefon bildirimi (push.ts pushDuyuru); önce önizleme sayar.
  * - 1.2.0 Kilit hediyesi: tek oyuncuya ilk N bölüm ve/veya yer açılımı; ödül kutusuna "kilit" kartı, oyuncu "Al"la açar (kilit.ts).
  *   Kurucular listesi ayrı dosyada (kurucu-liste.ts).
  * Yanıtlar sayfalıdır (ADMIN_PAGE); her yönetim eylemi promo_log'a (ip 'panel') yazılır.
@@ -17,7 +18,7 @@ import { badgeFields } from './rozet';
 import { unlocksOf } from './kilit';
 import { DAY_MS } from './time';
 import { geriKodUret, kurtarmaGonderildi, kurtarmaListesi } from './kurtarma';
-import { pushHediye, pushHediyeHerkese } from './push';
+import { pushDuyuru, pushHediye, pushHediyeHerkese } from './push';
 
 const NOT_DELETED = 'p.id NOT IN (SELECT player_id FROM deleted_players)';
 const likeEsc = (s: string) => s.replace(/[%_\\]/g, (c) => '\\' + c);
@@ -172,6 +173,22 @@ function gift(app: App, s: Session, d: { code?: string; all?: boolean; jeton?: n
   return count;
 }
 
+/** duyuru: tek oyuncu (arkadaş kodu) ya da herkes (silinmemiş); önizlemede gönderilmez, kayda da yazılmaz */
+function duyuru(app: App, s: Session, d: { code?: string; all?: boolean; title: string; body: string; onizle?: boolean }): { count: number; oyunda: number } {
+  const title = d.title.trim(); const body = d.body.trim();
+  let pids: string[];
+  if (d.all) pids = app.db.all<{ id: string }>(`SELECT p.id FROM players p WHERE ${NOT_DELETED}`).map((r) => r.id);
+  else {
+    const code = (d.code ?? '').trim().toUpperCase();
+    const p = app.db.get<{ id: string }>(`SELECT p.id FROM players p WHERE p.friend_code = ? AND ${NOT_DELETED}`, code);
+    if (!p) fail('YOK', 'Bu arkadaş koduyla oyuncu yok.');
+    pids = [p.id];
+  }
+  const r = pushDuyuru(app, pids, title, body, !!d.onizle);
+  if (!d.onizle) logAdmin(app, s, `duyuru:${d.all ? 'hepsi' : (d.code ?? '').trim().toUpperCase()}:${r.count}+${r.oyunda}:${title.slice(0, 40)}`);
+  return r;
+}
+
 export const adminScreenHandlers: Handlers = {
   'admin.players': (app, s, { query, offset = 0 }) => {
     requireAdmin(app, s);
@@ -237,6 +254,7 @@ export const adminScreenHandlers: Handlers = {
     return { mutedUntil: until };
   },
   'admin.gift': (app, s, d) => { requireAdmin(app, s); return { count: gift(app, s, d) }; },
+  'admin.push': (app, s, d) => { requireAdmin(app, s); return duyuru(app, s, d); },
   'admin.unlock.gift': (app, s, d) => { requireAdmin(app, s); return { item: unlockGift(app, s, d) }; },
   'admin.unlock.clear': (app, s, { id }) => {
     requireAdmin(app, s);

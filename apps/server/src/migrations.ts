@@ -74,6 +74,7 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  *    giriş kodu istekleri, deneme kaydı, geri alma kodları ve geçersizleşen oturum anahtarları (kurtarma-schema.ts). Var olan hesaplarda e-posta yok.
  * 22: 1.3.0 anlık bildirimler: cihazların Expo bildirim anahtarları (`push_tokens`) ve oyuncunun bildirim türleri (`push_settings`;
  *    push-schema.ts). Yeni tablolar boş başlar: satırı olmayan oyuncu varsayılanları kullanır, anahtar cihaz bağlanınca yazılır.
+ * 23: yönetici duyurusu bildirimi (30.11.2026): `push_settings.duyuru` (varsayılan açık).
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -136,6 +137,7 @@ export const MIGRATIONS: Migration[] = [
     db.exec(KURTARMA_SCHEMA);
   } },
   { name: 'anlik-bildirim', up: (db) => { db.exec(PUSH_SCHEMA); } },
+  { name: 'duyuru-bildirimi', up: (db) => { addColumn(db, 'push_settings', 'duyuru', 'INTEGER NOT NULL DEFAULT 1'); } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

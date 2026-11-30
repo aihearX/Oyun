@@ -5,8 +5,9 @@
  * - Bağlanınca ve uygulama öne gelince: izin varsa cihazın anahtarı sunucuya yazılır ('push.register'; hesap değişince anahtar yeni
  *   hesaba geçer), izin kapandıysa bu cihazın anahtarı silinir ('push.unregister'). Ayarlar sunucudan okunur.
  * - Uygulama arka plana geçince sunucuya 'push.away' gider: bağlantı bir süre açık kalsa da bildirimler gelir.
- * - İzin ilk açılışta sorulmaz. İlk özel mesajı gönderince bir kez oyun içi ön soru (BildirimHost) çıkar; "Evet" derse sistemin izin
- *   penceresi açılır. Ayarlar › Bildirimler'de bir tür açılınca da izin istenir.
+ * - İzin ilk açılışta sorulmaz. Oyun içi ön soru (BildirimHost) bir kez çıkar: oyuncu BILDIRIM_SOR_BOLUM bölüm geçince (30.11.2026:
+ *   yalnız mesaj gönderene sorulunca mesaj alan hiç sorulmuyordu), bir konuşma açınca ya da ilk özel mesajını gönderince (hangisi
+ *   önce). "Evet" derse sistemin izin penceresi açılır. Ayarlar › Bildirimler'de bir tür açılınca da izin istenir.
  * - Bildirime dokununca kabuk veriyi ({kind, id}) iletir; BildirimHost ilgili yere götürür (oyuncu bölümdeyse bölüm bitince).
  * Ağ istemcisi net.ts'ten bağlanır (bindPush); bu dosya net.ts'i içe aktarmaz.
  */
@@ -97,9 +98,11 @@ export async function turAyarla(k: PushKategori, on: boolean): Promise<PushSetti
   return r.settings;
 }
 
+/** ön soru bu kadar bölüm geçilince bir kez (ilk bölümlerde oyuncu oyunu tanırken sorulmaz) */
+export const BILDIRIM_SOR_BOLUM = 3;
 /**
- * Oyun içi ön soru (bir kez): oyuncu ilk özel mesajını gönderince. İzin daha önce sorulmadıysa ve özel mesaj bildirimi açıksa çıkar;
- * "Şimdi değil" denirse bir daha kendiliğinden sorulmaz (Ayarlar › Bildirimler'den açılabilir).
+ * Oyun içi ön soru (bir kez): BILDIRIM_SOR_BOLUM bölüm geçilince, bir konuşma açılınca ya da ilk özel mesaj gönderilince. İzin daha önce sorulmadıysa ve özel mesaj bildirimi açıksa çıkar;
+ * (özel mesaj ve duyuru bildirimi ikisi de kapalıysa sorulmaz) "Şimdi değil" denirse bir daha kendiliğinden sorulmaz (Ayarlar › Bildirimler'den açılabilir).
  */
 export async function bildirimOner(): Promise<void> {
   const p = platform().push; if (!p || useBildirim.getState().onIzin) return;
@@ -107,7 +110,8 @@ export async function bildirimOner(): Promise<void> {
     if (await platform().storage.getItem(K.soruldu)) return;
     const izin = await p.status();
     useBildirim.setState({ izin });
-    if (izin !== 'undetermined' || useBildirim.getState().settings?.dm === false) return;
+    const ayar = useBildirim.getState().settings;
+    if (izin !== 'undetermined' || (ayar && !ayar.dm && !ayar.duyuru)) return;
     useBildirim.setState({ onIzin: true });
   } catch { /* yok */ }
 }

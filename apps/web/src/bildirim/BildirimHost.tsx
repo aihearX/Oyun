@@ -26,9 +26,9 @@ export function BildirimHost() {
   useEffect(() => pushDokunusDinle((d) => bildirimHedefi(navRef.current, d)), []);
   if (!onIzin) return null;
   return (
-    <Sheet title="Cevap gelince haber verelim mi?" onClose={() => void onIzinYanit(false)}>
+    <Sheet title="Sana yazınca haber verelim mi?" onClose={() => void onIzinYanit(false)}>
       <div className="reset-sheet" data-testid="bildirim-on-izin">
-        <p>Arkadaşın sana yazınca telefonuna bildirim gelsin. Oyundayken bildirim gelmez.</p>
+        <p>Arkadaşın sana özel mesaj yazınca ya da ODİ'den bir duyuru olunca telefonuna bildirim gelsin. Oyundayken bildirim gelmez.</p>
         <p className="muted">İstediğin zaman Ayarlar › Bildirimler bölümünden değiştirebilirsin.</p>
         <div className="rs-actions">
           <button type="button" className="btn ghost" data-testid="bildirim-hayir" onClick={() => void onIzinYanit(false)}>Şimdi değil</button>

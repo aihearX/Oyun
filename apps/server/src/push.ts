@@ -11,6 +11,8 @@
  * - Takım sohbeti: yalnız oyuncunun yazdığı mesaj (otomatik kart ve sistem satırı değil), yazana gitmez. Bir bildirimden sonra
  *   60 saniye içinde gelenler beklenir, pencere bitince "Takım sohbetinde N yeni mesaj" özeti gider (zamanlayıcı pushSweep).
  * - Arkadaş hediyesi günde tek bildirim.
+ * - Duyuru (yönetici, 30.11.2026): sessiz saat ve günlük sınır yok (yönetici zamanını kendi seçer); oyundaki oyuncuya bildirim yerine
+ *   ekranda gösterilir ('duyuru' olayı). Oyuncu türü kapatabilir.
  * - iOS'ta konuşma başına gruplama (threadId); uygulama simgesine sayı yazılmaz.
  */
 import { DM_STICKERS, PUSH_KATEGORILER, PUSH_KURALLARI, PUSH_VARSAYILAN, type ChatMessage, type DmMessage, type PushKategori, type PushSettings, type PushVeri } from '@odi/shared';
@@ -129,11 +131,11 @@ async function makbuzlar(app: App): Promise<void> {
 }
 
 // ------------------------------------------------------------------ ayarlar ve anahtarlar
-interface AyarRow { dm: number; takim: number; arkadas: number; basvuru: number }
+interface AyarRow { dm: number; takim: number; arkadas: number; basvuru: number; duyuru: number }
 export function pushAyar(app: App, pid: string): PushSettings {
-  const r = app.db.get<AyarRow>('SELECT dm, takim, arkadas, basvuru FROM push_settings WHERE player_id = ?', pid);
+  const r = app.db.get<AyarRow>('SELECT dm, takim, arkadas, basvuru, duyuru FROM push_settings WHERE player_id = ?', pid);
   if (!r) return { ...PUSH_VARSAYILAN };
-  return { dm: !!r.dm, takim: !!r.takim, arkadas: !!r.arkadas, basvuru: !!r.basvuru };
+  return { dm: !!r.dm, takim: !!r.takim, arkadas: !!r.arkadas, basvuru: !!r.basvuru, duyuru: !!r.duyuru };
 }
 const hicbiri = (s: PushSettings) => PUSH_KATEGORILER.every((k) => !s[k]);
 const anahtarlar = (app: App, pid: string) => app.db.all<{ token: string }>('SELECT token FROM push_tokens WHERE player_id = ? ORDER BY at DESC', pid).map((r) => r.token);
@@ -162,7 +164,7 @@ export function bildir(app: App, pid: string, kat: PushKategori, b: Bildirim): b
   if (!transport(app)) return false;
   const tokens = anahtarlar(app, pid);
   if (!tokens.length || !pushAyar(app, pid)[kat] || oyunda(app, pid)) return false;
-  if (kat !== 'dm') {
+  if (kat !== 'dm' && kat !== 'duyuru') {
     if (sessizSaat(app.now())) return false;
     // takım sohbeti oyuncunun kendi açtığı tür: günlük sınıra girmez (60 sn toplama zaten sınırlar), arkadaş isteğini de yemez
     if (kat !== 'takim') {
@@ -247,6 +249,25 @@ export function pushHediyeHerkese(app: App, not?: string): void {
   if (!transport(app)) return;
   for (const r of app.db.all<{ player_id: string }>('SELECT DISTINCT player_id FROM push_tokens WHERE player_id NOT IN (SELECT player_id FROM deleted_players)')) pushHediye(app, r.player_id, false, not);
 }
+/**
+ * yönetici duyurusu: verilen oyunculara (silinmemiş). Oyundaki oyuncuya ekranda gösterilir, diğerlerine (bildirim anahtarı varsa ve
+ * duyuru türü açıksa) telefon bildirimi gider. onizle: hiçbir şey göndermeden sayar. Dönüş: telefona giden ve oyunda gören sayısı.
+ */
+export function pushDuyuru(app: App, pids: string[], title: string, body: string, onizle = false): { count: number; oyunda: number } {
+  let count = 0; let oyundaN = 0;
+  const b: Bildirim = { title, body, data: { kind: 'duyuru', id: '' }, threadId: 'duyuru' };
+  for (const pid of pids) {
+    if (oyunda(app, pid)) {
+      oyundaN++;
+      if (!onizle) app.after(() => app.emit(pid, 'duyuru', { title: kisalt(title, 60), body: kisalt(body) }));
+      continue;
+    }
+    if (onizle) { if (transport(app) && anahtarlar(app, pid).length && pushAyar(app, pid).duyuru) count++; continue; }
+    if (bildir(app, pid, 'duyuru', b)) count++;
+  }
+  return { count, oyunda: oyundaN };
+}
+
 /** takıma başvuru: lider ve yardımcılara */
 export function pushBasvuru(app: App, from: PlayerRow, teamId: string, teamName: string, onaylayanlar: string[]): void {
   for (const id of onaylayanlar) {
@@ -281,9 +302,9 @@ export const pushHandlers: Handlers = {
     if (!PUSH_KATEGORILER.some((k) => typeof d[k] === 'boolean')) return { settings: cur };
     const yeni: PushSettings = { ...cur };
     for (const k of PUSH_KATEGORILER) if (typeof d[k] === 'boolean') yeni[k] = d[k];
-    app.db.run(`INSERT INTO push_settings(player_id, dm, takim, arkadas, basvuru, at) VALUES(?, ?, ?, ?, ?, ?)
-      ON CONFLICT(player_id) DO UPDATE SET dm = excluded.dm, takim = excluded.takim, arkadas = excluded.arkadas, basvuru = excluded.basvuru, at = excluded.at`,
-    s.pid, +yeni.dm, +yeni.takim, +yeni.arkadas, +yeni.basvuru, app.now());
+    app.db.run(`INSERT INTO push_settings(player_id, dm, takim, arkadas, basvuru, duyuru, at) VALUES(?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(player_id) DO UPDATE SET dm = excluded.dm, takim = excluded.takim, arkadas = excluded.arkadas, basvuru = excluded.basvuru, duyuru = excluded.duyuru, at = excluded.at`,
+    s.pid, +yeni.dm, +yeni.takim, +yeni.arkadas, +yeni.basvuru, +yeni.duyuru, app.now());
     if (hicbiri(yeni)) pushAnahtarlariSil(app, s.pid);
     if (!yeni.takim) durum(app).takim.delete(s.pid);
     return { settings: yeni };

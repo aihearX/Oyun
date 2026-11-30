@@ -53,7 +53,7 @@ describe('anlık bildirimler', () => {
     env = await setup({ push: f.t });
     const [a, b] = [await env.connect('Ayşe'), await env.connect('Bora')];
     expect((await b.call('push.settings', {})).settings).toEqual(PUSH_VARSAYILAN);
-    expect(PUSH_VARSAYILAN).toEqual({ dm: true, takim: false, arkadas: true, basvuru: true });
+    expect(PUSH_VARSAYILAN).toEqual({ dm: true, takim: false, arkadas: true, basvuru: true, duyuru: true });
     await befriend(a, b);
     // oyunda (bağlı, önde): bildirim yok
     await b.call('push.register', { token: tok('bora'), platform: 'ios' });
@@ -257,6 +257,39 @@ describe('anlık bildirimler', () => {
     expect(JSON.stringify(f.sent)).not.toMatch(/[Aa]dmin|yönetici/);
   }, 20_000);
 
+  it('yönetici duyurusu: önizleme sayar ama göndermez; herkese ya da tek oyuncuya; oyundakine ekranda; türü kapalıya ve yönetici olmayana yok; sessiz saat yok', async () => {
+    const f = sahte();
+    const kod = 'deneme yönetici';
+    env = await setup({ push: f.t, adminCodeHash: hashAdminCode(kod) });
+    const [adm, a, b, c, d] = [await env.connect('Yonetici'), await env.connect('Ayşe'), await env.connect('Bora'), await env.connect('Cem'), await env.connect('Deniz')];
+    // yönetici olmayan gönderemez
+    expect((await err(a.call('admin.push', { all: true, title: 'x', body: 'y' }))).code).toBeTruthy();
+    expect((await adm.call('code.redeem', { code: kod })).result.kind).toBe('yonetici');
+    await arkada(a, tok('ayse'));
+    await arkada(b, tok('bora'));
+    await c.call('push.register', { token: tok('cem'), platform: 'ios' }); // oyunda (önde)
+    await arkada(d, tok('deniz'));
+    expect((await d.call('push.settings', { duyuru: false })).settings.duyuru).toBe(false);
+    // gece 02.00 (İstanbul): duyuru yine gider
+    env.clock.t = Date.UTC(2026, 10, 30, 23, 0, 0);
+    expect(sessizSaat(env.clock.t)).toBe(true);
+    const on = await adm.call('admin.push', { all: true, title: 'Yeni etkinlik', body: 'Ses Avı başladı!', onizle: true });
+    // a, b telefon; c ve yönetici oyunda; d türü kapattı
+    expect(on).toEqual({ count: 2, oyunda: 2 });
+    await bekle();
+    expect(f.sent).toHaveLength(0);
+    const r = await adm.call('admin.push', { all: true, title: 'Yeni etkinlik', body: 'Ses Avı başladı!' });
+    expect(r).toEqual({ count: 2, oyunda: 2 });
+    expect(await c.waitFor('duyuru')).toEqual({ title: 'Yeni etkinlik', body: 'Ses Avı başladı!' });
+    await bekle();
+    expect(f.sent.map((m) => [m.to, m.title, m.body, m.data.kind]).sort()).toEqual([[tok('ayse'), 'Yeni etkinlik', 'Ses Avı başladı!', 'duyuru'], [tok('bora'), 'Yeni etkinlik', 'Ses Avı başladı!', 'duyuru']]);
+    // tek oyuncu (arkadaş koduyla); günlük sınıra girmez
+    for (let i = 0; i < PUSH_KURALLARI.gunlukSinir + 1; i++) expect((await adm.call('admin.push', { code: b.me!.friendCode, title: 'Merhaba', body: `Bora için ${i}` })).count).toBe(1);
+    expect((await err(adm.call('admin.push', { code: 'YOKKOD', title: 'x', body: 'y' }))).code).toBe('YOK');
+    await bekle();
+    expect(f.sent.filter((m) => m.to === tok('bora')).length).toBe(1 + PUSH_KURALLARI.gunlukSinir + 1);
+  }, 20_000);
+
   it('anahtar tek oyuncuya aittir (hesap değişince geçer); bütün türler kapanınca, izin kapanınca, hesap silinince ve Expo kayıtsız deyince silinir', async () => {
     const f = sahte();
     env = await setup({ push: f.t });
@@ -275,7 +308,7 @@ describe('anlık bildirimler', () => {
     await b.call('push.unregister', { token: tok('bora2') });
     expect(tokens(b.me!.id)).toEqual([]);
     // bütün türler kapalı: anahtar silinir, yeniden kayıt saklanmaz
-    await c.call('push.settings', { dm: false, takim: false, arkadas: false, basvuru: false });
+    await c.call('push.settings', { dm: false, takim: false, arkadas: false, basvuru: false, duyuru: false });
     expect(tokens(c.me!.id)).toEqual([]);
     await c.call('push.register', { token: tok('ortak'), platform: 'ios' });
     expect(tokens(c.me!.id)).toEqual([]);

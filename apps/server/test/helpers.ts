@@ -21,6 +21,8 @@ const ALL_EVENTS: Evt[] = ['presence', 'chat', 'friend.updated', 'team.updated',
   'trace.updated', 'trace.matched', 'trace.result', 'trace.reaction', 'trace.challenged',
   // kamp büyümesi
   'camp.cheered',
+  // yönetici duyurusu (oyundayken)
+  'duyuru',
   // takım başvurusu
   'team.applications', 'team.apply.updated',
   // kamp görevleri
