@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { CAMP_POWER_LEVEL, buildCost, crystalsToFinish, type BuildingId, type CampState, type Wallet } from '@odi/shared';
 import { CAMP_TIER_NAMES, buildingCanvas, depotStored, tierOf } from '@odi/game-core/lite';
 import { audio } from '@odi/audio';
-import { fmtLeft, fmtNum } from '../ui/social';
+import { fmtNum, fmtSaat } from '../ui/social';
 import { BEKLEYEN_INSAAT, DEPOT_RATE, ITEMS, KRISTAL_KURAL, POWER_BUILDINGS, activeOf, askedHelp, buildKey, canQueue, canUpgrade, defOf, effect, infoOf, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, unlockLabel, useBekleyenInsaat, type CampActions } from './model';
 import { depotCapHours, libStored, nextCampUnlock, campUnlocksAt, type CampUnlock } from '@odi/content';
 import { MoreLine } from '../ftue/Notes';
@@ -114,7 +114,7 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
 
         {building ? (
           <div className="bp-build">
-            <div className="row between"><b><Art e="🏗️" size="1.15em" className="art-inline" /> Sv {b.upgradingTo} yapılıyor</b><span className="countdown big-count" aria-live="off">{left > 0 ? fmtLeft(left) : 'Bitiyor…'}</span></div>
+            <div className="row between"><b><Art e="🏗️" size="1.15em" className="art-inline" /> Sv {b.upgradingTo} yapılıyor</b><span className="countdown big-count" aria-live="off">{left > 0 ? fmtSaat(left) : 'Bitiyor…'}</span></div>
             <div className="bp-bar"><i style={{ width: `${Math.round((1 - left / total) * 100)}%` }} /></div>
             {team
               ? <button className="btn help" disabled={busy || asked} onClick={() => void run(async () => { if (await actions.ask(id)) setAsked(true); })}>{rich(asked ? `🙋 Yardım istendi · ${b.helpsReceived} yardım` : `🙋 Takımdan yardım iste${b.helpsReceived ? ` · ${b.helpsReceived} yardım` : ''}`)}</button>

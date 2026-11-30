@@ -5,7 +5,7 @@ import { depotCapHours } from '@odi/content';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
 import { UstaKart } from './Usta';
 import { Bar, prefersReducedMotion } from '../ui/bits';
-import { FloatBurst, Sheet, fmtDur, fmtLeft, fmtNum } from '../ui/social';
+import { FloatBurst, Sheet, fmtDur, fmtNum, fmtSaat } from '../ui/social';
 import { BEKLEYEN_INSAAT, BONUS_KURAL, DEPOT_RATE, ITEMS, KRISTAL_KURAL, askedHelp, bonusArtisi, buildKey, canQueue, effect, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, useBekleyenInsaat, type CampActions, type CampBonuses } from './model';
 import { useKg } from './gorev/state';
 import { BinaIcon, KgIcon } from './gorev/art';
@@ -128,7 +128,7 @@ export function Construction({ b, sNow, wallet, team, actions, queued }: { b: Bu
   const ask = async () => { if (await actions.ask(b.id)) setAsked(true); };
   return (
     <div className="card construction">
-      <div className="row"><span className="b-i big" aria-hidden><BinaIcon id={d.id} size={40} /></span><div className="grow min0"><b>{d.name} → Sv {b.upgradingTo}</b><div className="countdown big-count" aria-live="off">{fmtLeft(left)}</div></div></div>
+      <div className="row"><span className="b-i big" aria-hidden><BinaIcon id={d.id} size={40} /></span><div className="grow min0"><b>{d.name} → Sv {b.upgradingTo}</b><div className="countdown big-count" aria-live="off">{fmtSaat(left)}</div></div></div>
       <Bar value={1 - left / total} tone="accent" label="İnşaat ilerlemesi" />
       {team ? <button className="btn ghost" disabled={isAsked} onClick={() => void ask()}>{rich(isAsked ? `🙋 Yardım istendi · ${b.helpsReceived} yardım` : `🙋 Takımdan yardım iste${b.helpsReceived ? ` · ${b.helpsReceived} yardım` : ''}`)}</button>
         : <div className="muted small-note">Bir takıma katılırsan arkadaşların inşaatını tek dokunuşla hızlandırabilir.</div>}

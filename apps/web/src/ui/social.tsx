@@ -31,6 +31,12 @@ export function fmtLeft(ms: number): string {
   if (h > 0) return `${h} sa ${pad(m)} dk`;
   return `${m}:${pad(sec)}`;
 }
+/** inşaat sayacı (sahip isteği 30.11.2026: saat, dakika ve saniye hep görünsün): "0:04:09", "3:05:09", "1 gün 02:05:09" */
+export function fmtSaat(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return d > 0 ? `${d} gün ${pad(h)}:${pad(m)}:${pad(sec)}` : `${h}:${pad(m)}:${pad(sec)}`;
+}
 export function fmtDur(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);

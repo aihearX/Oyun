@@ -6,7 +6,7 @@ import { chunkFailed, chunkOffline, loadCamp } from '../engine';
 import { audio } from '@odi/audio';
 import { celebrate } from '../celebrate';
 import { platform } from '../platform';
-import { TopBar, fmtLeft, fmtNum, useNow } from '../ui/social';
+import { TopBar, fmtNum, fmtSaat, useNow } from '../ui/social';
 import { BuildingPanel } from './BuildingPanel';
 import { ITEMS, askedHelp, susRozeti, buildKey, canUpgrade, defOf, shortOf, type CampActions } from './model';
 import { BIOMES, decorById, districtById, monumentOf } from '@odi/content';
@@ -263,8 +263,8 @@ export function CampBase(p: CampBaseProps) {
           : <TopBar title="Kamp" />}
         <div className="camp-hud" aria-label="Kaynaklar">
           {p.camp.xp && <CampLevelChip xp={p.camp.xp} onOpen={() => { audio.play('tap'); if (!visit) setLevelPanel(true); }} />}
-          {!visit && <button className={`hud-chip builder${active ? ' on' : ''}`} onClick={() => { if (active) { setSel(active.id); } }} aria-label={active ? `İnşaat: ${defOf(active.id).name}, kalan ${fmtLeft((active.endsAt ?? 0) - sNow)}` : 'İnşaatçı boşta'}>
-            <Art e="🔨" size="1.15em" className="art-inline" /> {active ? <>{shortOf(active.id)} <b>{fmtLeft(Math.max(0, (active.endsAt ?? 0) - sNow))}</b></> : 'Boşta'}
+          {!visit && <button className={`hud-chip builder${active ? ' on' : ''}`} onClick={() => { if (active) { setSel(active.id); } }} aria-label={active ? `İnşaat: ${defOf(active.id).name}, kalan ${fmtSaat((active.endsAt ?? 0) - sNow)}` : 'İnşaatçı boşta'}>
+            <Art e="🔨" size="1.15em" className="art-inline" /> {active ? <>{shortOf(active.id)} <b>{fmtSaat(Math.max(0, (active.endsAt ?? 0) - sNow))}</b></> : 'Boşta'}
           </button>}
           {!visit && !p.demo && p.camp.usta && <UstaChip usta={p.camp.usta} />}
           {!visit && p.camp.queued && <button className="hud-chip queued" data-testid="sirada-cip" onClick={() => { audio.play('tap'); setSel(p.camp.queued!.id); }} aria-label={`Sırada: ${defOf(p.camp.queued.id).name} Sv ${p.camp.queued.toLevel}; süren inşaat bitince başlar`}>

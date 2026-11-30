@@ -6,7 +6,7 @@ import { useStore } from '../../store';
 import { act, getNet, toast } from '../../net';
 import { platform } from '../../platform';
 import { useNav } from '../../nav';
-import { Empty, FloatBurst, buildingDef, fmtLeft, useNow } from '../../ui/social';
+import { Empty, FloatBurst, buildingDef, fmtLeft, fmtSaat, useNow } from '../../ui/social';
 import { Art, Glyph } from '../../ui/art';
 import { helpLeftOf, setHelpLeft } from './teamTabs';
 
@@ -54,7 +54,7 @@ export function TeamHelp() {
       {campHelp.length > 0 && campHelp.map((r) => { const b = buildingDef(r.building); return (
         <div className="card help-row" key={r.playerId + r.building}>
           <span className="hr-i" aria-hidden><Glyph e={b?.emoji ?? '🏗️'} size={30} /></span>
-          <div className="grow min0"><b className="ellipsis">{r.name}</b><div className="muted">{b?.name} · {r.helpsReceived}/{r.helpsMax} yardım</div><div className="muted hr-time"><Art name="hourglass" size="1.1em" className="art-inline" /> {fmtLeft(r.endsAt - (now + off))} kaldı</div></div>
+          <div className="grow min0"><b className="ellipsis">{r.name}</b><div className="muted">{b?.name} · {r.helpsReceived}/{r.helpsMax} yardım</div><div className="muted hr-time"><Art name="hourglass" size="1.1em" className="art-inline" /> {fmtSaat(r.endsAt - (now + off))} kaldı</div></div>
           <button className="btn small" disabled={busy === r.playerId + r.building} onClick={() => void helpOne(r.playerId, r.building)}>Yardım et</button>
         </div>); })}
 
@@ -74,7 +74,7 @@ export function TeamHelp() {
       {myBuild && (() => { const b = buildingDef(myBuild.id); return (
         <div className="card help-row mine">
           <span className="hr-i" aria-hidden><Glyph e={b?.emoji ?? '🏗️'} size={30} /></span>
-          <div className="grow min0"><b>{b?.name} → Sv {myBuild.upgradingTo}</b><div className="muted">{myBuild.helpsReceived} yardım aldın</div><div className="muted hr-time"><Art e="⏳" size="1.15em" className="art-inline" /> {fmtLeft(myBuild.endsAt! - (now + off))} kaldı</div></div>
+          <div className="grow min0"><b>{b?.name} → Sv {myBuild.upgradingTo}</b><div className="muted">{myBuild.helpsReceived} yardım aldın</div><div className="muted hr-time"><Art e="⏳" size="1.15em" className="art-inline" /> {fmtSaat(myBuild.endsAt! - (now + off))} kaldı</div></div>
           <button className="btn ghost small" onClick={() => nav.tab('camp')}>Kamp</button>
         </div>); })()}
       {mine.map((h) => (
