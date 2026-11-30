@@ -148,3 +148,10 @@ göstermeli.
 | Hepsi | Ganimet kutusu / rastgele ücretli öğe | **Yok** | Olasılık beyanı gerekmez. Ücretsiz "Şanslı Nota" ihtimali (%10) oyunda (Profil › Nasıl çalışır?) yazılı |
 | Hepsi | Takım hediyesi: satın alma başkalarına ödül verir ("hediye" sayılırsa 3.1.1'de "başka kullanıcıya hediye" kuralı) | Düşük | Hediye oyun içi sabit kristal/jeton; satın alınan ürün devredilmez. Açıklamada yazılı |
 | Hepsi | `REVENUECAT_API_KEY` sunucuda yoksa her gerçek satın alma reddedilir; EAS'ta `EXPO_PUBLIC_REVENUECAT_*` yoksa mağaza derlemesi gerçek satın almayı açmaz (TEST mağazası da üretimde kapalı → satın alınamaz) | Yüksek (işlev) | [`YUKLEME-GUNU.md`](YUKLEME-GUNU.md) adım D ve H; TestFlight / iç test kanalında sandbox satın almasıyla uçtan uca denenmeden gönderilmez |
+
+## App Store Connect kurulumu (30.11.2026)
+
+- 10 ürün App Store Connect API ile oluşturuldu, hepsi "Ready to Submit": `tools/magaza/asc-iap.mjs` (yeniden çalıştırmak güvenli; anahtar depoda değil, E:\ÖNEMLİ\ODI Apple Anahtarlari, Key ID A92ZSW6NV5). Fiyat taban bölge Türkiye, satış yalnız Türkiye, tr + en-US metinler, inceleme görselleri `marketing/magaza/iap-inceleme/` (paket, kristal, hiz).
+- Paid Apps Agreement, banka (Ziraat, TL) ve vergi formları (W-8BEN) 30.11.2026'da Active.
+- RevenueCat: proje "ODI Sesin Yolu" (6e09bc10), App Store uygulaması In-App Purchase anahtarı 62XA43U8W6 ile bağlı. Gizli V1 anahtar sunucuda `/etc/odi/odi.env` REVENUECAT_API_KEY; iOS genel anahtar EAS production `EXPO_PUBLIC_REVENUECAT_IOS`.
+- İlk satın alma ürünleri Apple incelemesine uygulama sürümüyle birlikte gönderilir (sürüm sayfasında "In-App Purchases" bölümünden seçilir).
