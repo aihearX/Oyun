@@ -8,7 +8,7 @@ import { celebrate } from '../celebrate';
 import { platform } from '../platform';
 import { TopBar, fmtLeft, fmtNum, useNow } from '../ui/social';
 import { BuildingPanel } from './BuildingPanel';
-import { ITEMS, askedHelp, buildKey, canUpgrade, defOf, shortOf, type CampActions } from './model';
+import { ITEMS, askedHelp, susRozeti, buildKey, canUpgrade, defOf, shortOf, type CampActions } from './model';
 import { BIOMES, decorById, districtById, monumentOf } from '@odi/content';
 import type { BiomeId } from '@odi/shared';
 import { clearedCount } from '../ftue/features';
@@ -245,6 +245,8 @@ export function CampBase(p: CampBaseProps) {
   const idle = !active;
   const anyUpgrade = !visit && idle && p.camp.buildings.some((b) => canUpgrade(p.camp, p.wallet, b.id).ok);
   const invCount = Object.values(p.camp.decor?.inv ?? {}).reduce((a, n) => a + n, 0);
+  // rozet yalnız boş süs yeri varken (yer doluysa yapılacak iş yok)
+  const susRozet = susRozeti(p.camp.decor);
   const [cheering, setCheering] = useState(false);
 
   return (
@@ -291,7 +293,7 @@ export function CampBase(p: CampBaseProps) {
           {ready && idle && anyUpgrade && <div className="camp-hint"><Art e="👷" size="1.15em" className="art-inline" /> İnşaatçı boşta — bir binaya dokun, yükselt!</div>}
           <div className="camp-actions">
             {p.team && <button className={`btn camp-helpall${p.helpCount ? ' pulse' : ''}`} disabled={!p.helpCount} onClick={() => void helpAll()} aria-label={`Herkese yardım et (${p.helpCount})`}><Art e="🤝" size="1.15em" className="art-inline" /> {p.camp.decor ? 'Yardım et' : 'Herkese yardım et'}{` (${p.helpCount})`}</button>}
-            {p.camp.decor && <button className="btn camp-susle" data-testid="susle" onClick={() => { audio.play('tap'); setEdit(true); }} aria-label={`Süsle${invCount ? `, envanterde ${invCount} süs` : ''}`}><Art name="palette" size={18} /> Süsle{invCount > 0 && <i className="cnt-badge">{invCount}</i>}</button>}
+            {p.camp.decor && <button className="btn camp-susle" data-testid="susle" onClick={() => { audio.play('tap'); setEdit(true); }} aria-label={`Süsle${invCount ? `, envanterde ${invCount} süs` : ''}`}><Art name="palette" size={18} /> Süsle{susRozet > 0 && <i className="cnt-badge" data-testid="susle-rozet">{susRozet}</i>}</button>}
             <button className="btn ghost camp-listbtn" onClick={() => { audio.play('tap'); p.onList(); }} aria-label="Liste görünümü"><Icon name="list" size="1.1em" className="ic-inline" /> Liste</button>
           </div>
         </>)}

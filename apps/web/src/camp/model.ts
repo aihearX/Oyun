@@ -3,7 +3,7 @@
  */
 import { create } from 'zustand';
 import { useNet } from '@odi/net/store';
-import { BUILDINGS, CAMP_POWER_LEVEL, buildCost, type BuildingDef, type BuildingId, type BuildingState, type CampState, type Wallet } from '@odi/shared';
+import { BUILDINGS, CAMP_POWER_LEVEL, buildCost, type CampDecorState, type BuildingDef, type BuildingId, type BuildingState, type CampState, type Wallet } from '@odi/shared';
 import { CAMP_TIER_NAMES, DEPOT_CAP_H, DEPOT_RATE, tierOf } from '@odi/game-core/lite';
 import { audio } from '@odi/audio';
 import { BUILDING_INFO, CAMP_TERMS, districtOfBuilding, LIB_CAP_HOURS, LIB_XP_PER_LEVEL_HOUR, campUnlocksAt, cosmeticById, depotCapHours, kabinXpPct, levelLineId, parkDecorSlots, remediesAt, remedyById, remedyShelfCap, taramaFactor, type CampUnlock } from '@odi/content';
@@ -183,4 +183,13 @@ export function celebrateBuilt(id: BuildingId, level: number, bigTier: boolean):
   audio.play('fanfare');
   const body = [level === 1 ? `Kuruldu · ${effect(id, level)}` : effect(id, level), ...unlocks].join(' · ');
   celebrate.banner({ icon: d.emoji, title: `${d.name} Sv ${level}!`, body, tone: 'green' });
+}
+
+/**
+ * Süsle düğmesindeki sayı rozeti (sahip kararı): çantada süs var VE kampta boş süs yeri varsa çantadaki süs sayısı, yoksa 0
+ * (rozet görünmez). Yer doluyken rozet "yapılacak iş var" demesin.
+ */
+export function susRozeti(d: CampDecorState | undefined): number {
+  if (!d || d.placed.length >= d.cap) return 0;
+  return Object.values(d.inv).reduce((a, n) => a + n, 0);
 }
