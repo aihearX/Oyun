@@ -136,3 +136,7 @@
 .mc-vital-why { margin-top: -2px; text-align: center; font-size: 0.75rem; }
 .map-btn { font-size: 1.1875rem; padding: 14px 20px; width: 100%; margin-top: 4px; flex-shrink: 0; } /* uzun kartta (Büyük yazı, 320 px) düğme ezilip yazısı kırpılmaz; kart kayar */
 .map-btn.locked { background: linear-gradient(180deg, #d7d0f2, #a99fd6); color: #3b2c7a; box-shadow: 0 5px 0 #6c5fa8; text-shadow: none; cursor: default; }
+/* Bugün ve Sıralama yan yana (sahip isteği 30.11.2026: sıralama görünür olsun) */
+.map-side-row { display: flex; gap: 8px; align-items: stretch; max-width: calc(100vw - 24px); }
+.map-side-row > .map-today { flex: 0 1 auto; min-width: 0; }
+.map-rank small { white-space: nowrap; }

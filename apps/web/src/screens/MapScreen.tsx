@@ -23,6 +23,7 @@ import { loadMapSeen, starsOf, useMapSeen } from '../map/mapSeen';
 import { bolumeEk, mapGoal, returnCelebrations, stageLabel, treasureItems, type Goal } from '../map/goals';
 import { MapCards, type MapCard } from '../map/MapCards';
 import { Compass, MapFrame } from '../map/MapChrome';
+import { MapRank } from '../map/MapRank';
 import { Art, Glyph, Rich, artSvg, emblemArt } from '../ui/art';
 import { useFeatures } from '../ftue/useFeatures';
 import { useCoach } from '../ftue/Coach';
@@ -255,9 +256,12 @@ export function MapScreen({ onPlay, onToday }: { onPlay: (n: number) => void; on
         {wallet && feat.open('shop') && <button className="mh-pill tap env" onClick={() => nav.open({ name: 'inbox' })} aria-label={`Ödül kutusu: ${inbox} ödül`}><Art name="mail" size={20} />{inbox > 0 && <span className="dot">{inbox > 99 ? '99+' : inbox}</span>}</button>}
       </div>
       <div className="map-side-l">
+        <div className="map-side-row">
         {feat.open('today') && <button className={`map-today${todayHot ? ' hot' : ''}`} onClick={onToday} aria-label="Bugün: görevler ve takvim">
           <span className="mt-ic"><Art name="sun" size={26} /></span><span className="mt-t"><b>Bugün</b><small><Rich text={todayText} /></small></span>
         </button>}
+        {feat.open('siralama') && <MapRank />}
+        </div>
         <Compass tilt={away === 'up' ? -14 : away === 'down' ? 14 : 0} />
       </div>
       {feat.cleared >= 1 || feat.open('today') ? <button className={`map-goal${goal.final ? ' final' : goalFull ? ' open' : ''}${done ? ' done' : ''}`} key={goal.text} ref={goalRef} data-ulasildi={goal.small ? '1' : undefined} data-git={goal.go} style={unlockCard ? { visibility: 'hidden' } : undefined} onClick={(e) => onGoal(e.currentTarget)} aria-label={goalLabel(goal)}>
