@@ -84,7 +84,7 @@ yazı yok; kartın konusunda güvenli sohbet kuralı: 8. bölüme kadar yalnız 
   Timpanogram Eşleştir, binalar toplamı 12) · 4 İlk Hastalar (ilk vaka, 3 vaka, 6 yıldız) · 5 Koruma Sanatı (Tedavi Odası, 3 malzeme,
   bölümde malzeme kullan) · 6 Takım Ruhu (takıma katıl, 3 yardım, konsültasyon) · 7 Kampını Güzelleştir (süs yerleştir, kamp ziyareti,
   Kamp Seviyesi 3) · 8 Uzman Klinik (Klinik Sv 4, 12 vaka, 5 kez 3★) · 9 Kulağın Derinlikleri (Koklea bölgesi, Kule Sv 5, 10 patoloji)
-  · 10 Büyük Kamp (Merkez Sv 8, Klinik Sv 7, 25 vaka). Adımlar gerçek kamp eylemleri ve anlık durumla dolar; bölüm ödülü bir kez.
+  · 10 Büyük Kamp (Merkez Sv 7, Klinik Sv 6, 25 vaka; 30.11.2026'ya kadar Sv 8 ve 7). Adımlar gerçek kamp eylemleri ve anlık durumla dolar; bölüm ödülü bir kez.
   **Takımsız yol ("ya da")**: takıma bağlı adımın yanında aynı emekte takımsız bir adım durur; ikisinden biri adımı tamamlar, takım
   yolu aynıdır (`KgAdim.ya`). 6. bölüm: takıma katıl *ya da* bu bölümde klinikte 3 vaka çöz (yeni ya da Vaka Defteri'nden) · 3 yardım
   *ya da* bu bölümde kamp oyunlarında 3 tur · konsültasyon *ya da* bu bölümde Vaka Defteri'nden bir vakayı yeniden çöz. 7. bölüm:

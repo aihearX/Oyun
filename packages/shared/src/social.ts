@@ -362,8 +362,9 @@ export const CAMP_POWER_LEVEL = 15;
 /** inşaat maliyeti ve süresi (sn): seviyeyle üstel büyür; şeffaf formül */
 export function buildCost(id: BuildingId, toLevel: number): { jeton: number; seconds: number } {
   const base = id === 'merkez' ? 1.4 : 1;
-  // Sv 15'e kadar eski formül (değişmedi); sonrası yumuşak doğrusal: her seviye Sv 15 maliyetinin +%15'i, süresinin +%10'u (en uzun ~13 sa, merkez ~18 sa)
-  if (toLevel > 15) { const k = toLevel - 15; return { jeton: Math.round(80 * base * Math.pow(15, 1.9) * (1 + 0.15 * k)), seconds: Math.round(60 * base * Math.pow(15, 2.2) * (1 + 0.1 * k)) }; }
+  // Sv 15'e kadar eski formül (değişmedi); sonrası yumuşak doğrusal: her seviye Sv 15 maliyetinin +%5'i (30.11.2026'ya kadar +%15; bina
+  // gücü Sv 15'te tavan, Sv 16-25 yalnız görünüm: docs/yonetim/bitirme-olcum.md), süresinin +%10'u (en uzun ~13 sa, merkez ~18 sa)
+  if (toLevel > 15) { const k = toLevel - 15; return { jeton: Math.round(80 * base * Math.pow(15, 1.9) * (1 + 0.05 * k)), seconds: Math.round(60 * base * Math.pow(15, 2.2) * (1 + 0.1 * k)) }; }
   return { jeton: Math.round(80 * base * Math.pow(toLevel, 1.9)), seconds: Math.round(60 * base * Math.pow(toLevel, 2.2)) };
 }
 export interface BuildingState { id: BuildingId; level: number; upgradingTo: number | null; startedAt: number | null; endsAt: number | null; helpsReceived: number }

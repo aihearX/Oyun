@@ -11,13 +11,14 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { build } from 'esbuild';
 
 const argv = process.argv.slice(2);
 const flag = (k) => argv.includes(`--${k}`);
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
-const root = resolve(new URL('../..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const OLCUM = resolve(root, opt('olcum', 'tools/ekonomi/insan-olcum.json'));
 const BELGE = resolve(root, 'docs/yonetim/ekonomi-olcum.md');
 
@@ -25,7 +26,7 @@ const BELGE = resolve(root, 'docs/yonetim/ekonomi-olcum.md');
 async function bundled(contents, name) {
   const f = resolve(tmpdir(), `odi-ekonomi-${name}-${process.pid}.mjs`);
   await build({ stdin: { contents, resolveDir: root, loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', outfile: f, logLevel: 'error' });
-  try { return await import(f); } finally { rmSync(f, { force: true }); }
+  try { return await import(pathToFileURL(f).href); } finally { rmSync(f, { force: true }); }
 }
 
 // =====================================================================================================================

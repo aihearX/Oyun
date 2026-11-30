@@ -282,7 +282,8 @@ Kamera bütün takımadayı gezer (kilitli bölgeler de görünür ki hedef bell
 En yüksek Sv 20. Her birinde `BUILDING_INFO` (sade + Daha fazla + kaynak), iki Kulak Sözlüğü terimi (`ortam-gurultusu`,
 `tarama-136`, `aabr`, `isitsel-egitim`, `vng`, `bppv`, `kanit`) ve Tüy Dede'nin üç satırı (`kamp-sv-<bina>-1..3`).
 Eski binalar Sv 25'e çıktı; **bina gücü (jeton, kalkan, ilk hasar yüzdeleri) Sv 15'te tavan yapar** (`CAMP_POWER_LEVEL`;
-sunucu `bonusesFor` ve panel metni). Sv 16–25 maliyeti yumuşak doğrusal büyür (en uzun inşaat ~13 sa, Merkez ~18 sa; takım
+sunucu `bonusesFor` ve panel metni). Sv 16–25 maliyeti yumuşak doğrusal büyür: her seviye Sv 15 bedelinin +%5'i (30.11.2026'ya kadar +%15; ölçüm
+[yonetim/bitirme-olcum.md](yonetim/bitirme-olcum.md)), süresi +%10'u (en uzun inşaat ~13 sa, Merkez ~18 sa; takım
 yardımı ve hızlandırıcılar geçerli, depo/raf/okuma köşesi çevrimdışı birikir).
 
 **Eski istemciler**: `hello.campV` göndermeyen bağlantıya `camp.state` yalnız eski 7 binayı, takım yardım listesi yalnız eski

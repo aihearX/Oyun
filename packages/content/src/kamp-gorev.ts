@@ -146,8 +146,9 @@ export const KG_HIKAYE: KgBolumDef[] = [
     ] },
   { no: 10, title: 'Büyük Kamp', intro: 'kg-h10-giris', outro: 'kg-h10-son', reward: { kristal: 15, kampXp: 400, dekor: 'altin-kulak' },
     steps: [
-      B('merkez', 8, 'Odyoloji Merkezi’ni Sv 8’e yükselt', 'kamp'),
-      B('revir', 7, 'Odyoloji Kliniği’ni Sv 7’ye yükselt', 'klinik'),
+      // 30.11.2026: Merkez Sv 8 / Klinik Sv 7 idi; 9. bölümden sonra 2-10 hafta hikayede yeni bir şey olmuyordu (docs/yonetim/bitirme-olcum.md)
+      B('merkez', 7, 'Odyoloji Merkezi’ni Sv 7’ye yükselt', 'kamp'),
+      B('revir', 6, 'Odyoloji Kliniği’ni Sv 6’ya yükselt', 'klinik'),
       { id: 'defter-25', text: 'Vaka Defteri’nde 25 vaka biriktir', olcut: 'defter', need: 25, art: 'defter', sart: { ozellik: 'vaka', bina: ['revir', 1] } },
     ] },
 ];
