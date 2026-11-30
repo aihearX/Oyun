@@ -101,23 +101,24 @@ function effectiveLimit(app: App, pid: string): number {
   return p.spend_limit;
 }
 
+/**
+ * Aylık harcama sınırı 30.11.2026'da kaldırıldı (sahip kararı: "isteyen istediği kadar alabilir"). Durum alanları eski istemciler
+ * için yerinde: sınır seçilmiş ve fiilen sınırsız (HARCAMA_SINIRSIZ) görünür, satın alma sınırla reddedilmez. Ürün başı sınır (limit) sürer.
+ */
+export const HARCAMA_SINIRSIZ = 1_000_000;
 export function spendState(app: App, pid: string): SpendState {
-  const limitTry = effectiveLimit(app, pid);
+  const limitTry = HARCAMA_SINIRSIZ;
   const since = monthStart(app.now());
   const monthTry = app.db.get<{ s: number | null }>('SELECT SUM(amount_try) AS s FROM purchases WHERE player_id = ? AND at >= ?', pid, since)!.s ?? 0;
   const purchases = app.db.all<PurchaseRecord>('SELECT id, product_id AS productId, at, store, amount_try AS amountTry FROM purchases WHERE player_id = ? ORDER BY at DESC LIMIT 30', pid).map((r) => ({ ...r }));
-  const p = app.player(pid);
-  return { monthTry: Math.round(monthTry * 100) / 100, limitTry, purchases, pendingLimitTry: p.spend_pending ?? null, pendingLimitAt: p.spend_pending_at ?? null, limitChosen: !!p.spend_chosen, resetAt: nextMonthStart(app.now()) };
+  return { monthTry: Math.round(monthTry * 100) / 100, limitTry, purchases, pendingLimitTry: null, pendingLimitAt: null, limitChosen: true, resetAt: nextMonthStart(app.now()) };
 }
 
 const boughtCount = (app: App, pid: string, productId: string) => app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM purchases WHERE player_id = ? AND product_id = ?', pid, productId)!.n;
 
-/** sınır kontrolleri (ürün sınırı + aylık harcama sınırı) */
+/** sınır kontrolü: yalnız ürün başı sınır (aylık harcama sınırı kaldırıldı, 30.11.2026) */
 function checkLimits(app: App, pid: string, prod: ShopProduct): void {
   if (prod.limit > 0 && boughtCount(app, pid, prod.id) >= prod.limit) fail('LIMIT', 'Bu ürünü satın alma sınırına ulaştın.');
-  const sp = spendState(app, pid);
-  if (!sp.limitChosen) fail('SINIR_SEC', 'Satın almadan önce aylık harcama sınırını seç (önerilen 100 TL).');
-  if (sp.monthTry + prod.priceTry > sp.limitTry + 1e-9) fail('HARCAMA_SINIRI', `Bu satın alma aylık harcama sınırını (${sp.limitTry} TL) aşıyor. Sınırı ayarlardan değiştirebilirsin.`);
 }
 
 function deliver(app: App, pid: string, prod: ShopProduct): void {

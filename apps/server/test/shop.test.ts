@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NetError } from '@odi/net';
-import { PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, inboxGroups, isRestorable } from '@odi/shared';
-import { RESTORE_MIN_INTERVAL_MS, teamGiftFor } from '../src/shop';
+import { PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, TEAM_GIFT_ANON, inboxGroups, isRestorable } from '@odi/shared';
+import { HARCAMA_SINIRSIZ, RESTORE_MIN_INTERVAL_MS, teamGiftFor } from '../src/shop';
 import { setup, type Env, type TC } from './helpers';
 
 let env: Env;
@@ -75,64 +75,22 @@ describe('mağaza', () => {
     expect((await solo.call('shop.purchase', { productId: 'odi.kristal.2', store: 'test' })).teamGiftSent).toBe(false);
   });
 
-  it('aylık harcama sınırı (karar 28): ilk alımdan önce oyuncu seçer, önerilen 100 TL; seçmeden satın alma yok', async () => {
+  it('aylık harcama sınırı yok (30.11.2026 sahip kararı): sınır seçmeden ve dilediği kadar satın alır; ay sayacı sürer', async () => {
     env = await setup();
     const a = await env.connect('Ayşe');
     const sp0 = (await a.call('shop.list', {})).spend;
-    expect(sp0).toMatchObject({ limitChosen: false, limitTry: SPEND_LIMIT_SUGGESTED_TRY, pendingLimitTry: null });
-    expect(SPEND_LIMIT_SUGGESTED_TRY).toBe(100);
-    const e = await err(a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }));
-    expect(e.code).toBe('SINIR_SEC');
-    expect((await a.call('wallet.get', {})).wallet.kristal).toBe(0);
-    // ilk seçim hangi değer olursa olsun hemen geçerli (yükseltme sayılmaz, onay ve bekleme yok)
-    const sp1 = (await a.call('shop.limit', { limitTry: 250 })).spend;
-    expect(sp1).toMatchObject({ limitChosen: true, limitTry: 250, pendingLimitTry: null });
-    await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' });
-    // önerilen değeri seçen
-    const b = await env.connect('Bora');
-    expect((await b.call('shop.limit', { limitTry: SPEND_LIMIT_SUGGESTED_TRY })).spend).toMatchObject({ limitChosen: true, limitTry: 100 });
-    await b.call('shop.purchase', { productId: 'odi.pass', store: 'test' }); // 99.99
-    expect((await err(b.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }))).code).toBe('HARCAMA_SINIRI');
-    // "Kapalı" (0) seçen hiç satın alamaz
-    const c = await env.connect('Cem');
-    await c.call('shop.limit', { limitTry: 0 });
-    expect((await err(c.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }))).code).toBe('HARCAMA_SINIRI');
-  });
-
-  it('aylık harcama sınırı: düşürme hemen; yükseltme ayrı onay ister ve 24 saat sonra geçerli', async () => {
-    env = await setup();
-    const a = await env.connect('Ayşe');
-    await sinirSec(a, 1000);
-    expect((await a.call('shop.list', {})).spend.limitTry).toBe(1000);
-    expect((await a.call('shop.limit', { limitTry: 200 })).spend.limitTry).toBe(200);
-    await a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'test' }); // 149.99
-    expect((await err(a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'test' }))).code).toBe('HARCAMA_SINIRI');
-    await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }); // 29.99 → 179.98
-    // onaysız yükseltme reddedilir, sınır değişmez
-    expect((await err(a.call('shop.limit', { limitTry: 1000 }))).code).toBe('ONAY');
-    expect((await a.call('shop.list', {})).spend).toMatchObject({ limitTry: 200, pendingLimitTry: null });
-    expect((await a.call('shop.limit', { limitTry: 1000, confirmRaise: true })).spend.limitTry).toBe(200);
-    env.clock.advance(24 * 3600_000);
-    expect((await a.call('shop.list', {})).spend.limitTry).toBe(1000);
-    await a.call('shop.purchase', { productId: 'odi.kristal.2', store: 'test' });
-    expect((await a.call('wallet.get', {})).wallet.kristal).toBe(2400 + 400 + 2400);
-  });
-
-  it('harcama sayacı takvim ayı (İstanbul): resetAt sonraki ayın 1’i 00:00; o an sayaç sıfırlanır (YN-197)', async () => {
-    env = await setup();
-    const a = await env.connect('Ayşe');
-    await sinirSec(a, 50);
-    await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }); // 29.99 / 50
+    expect(sp0).toMatchObject({ limitChosen: true, limitTry: HARCAMA_SINIRSIZ, pendingLimitTry: null });
+    // eski istemcinin "Kapalı" seçimi de satın almayı durdurmaz
+    await a.call('shop.limit', { limitTry: 0 });
+    for (let i = 0; i < 3; i++) await a.call('shop.purchase', { productId: 'odi.kristal.4', store: 'test' });
+    expect((await a.call('wallet.get', {})).wallet.kristal).toBe(3 * 10000);
+    expect(await a.call('shop.check', { productId: 'odi.kristal.4' })).toEqual({ ok: true });
     const sp = (await a.call('shop.list', {})).spend;
-    // T0: 14 Ekim 2026 → 1 Kasım 2026 00:00 İstanbul (UTC+3) = 31 Ekim 21:00 UTC
-    expect(sp).toMatchObject({ monthTry: 29.99, limitTry: 50, resetAt: Date.UTC(2026, 9, 31, 21, 0, 0) });
-    expect((await err(a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' }))).code).toBe('HARCAMA_SINIRI');
-    // sıfırlanmadan bir dakika önce sayaç hâlâ dolu; resetAt'te boş, yeni resetAt 1 Aralık
-    env.clock.t = sp.resetAt - 60_000;
-    expect((await a.call('shop.list', {})).spend).toMatchObject({ monthTry: 29.99, resetAt: sp.resetAt });
+    // T0: 14 Ekim 2026 → 1 Kasım 2026 00:00 İstanbul (UTC+3) = 31 Ekim 21:00 UTC; geçmiş ve ay sayacı yerinde
+    expect(sp).toMatchObject({ monthTry: 1499.97, resetAt: Date.UTC(2026, 9, 31, 21, 0, 0) });
+    expect(sp.purchases).toHaveLength(3);
     env.clock.t = sp.resetAt;
-    expect((await a.call('shop.list', {})).spend).toMatchObject({ monthTry: 0, resetAt: Date.UTC(2026, 10, 30, 21, 0, 0) });
-    await a.call('shop.purchase', { productId: 'odi.kristal.1', store: 'test' });
+    expect((await a.call('shop.list', {})).spend.monthTry).toBe(0);
   });
 
   it('gerçek mağaza makbuzu anahtarsız reddedilir; test mağazası kapalıysa reddedilir', async () => {
@@ -309,9 +267,8 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
   it('yeniden deneme: RevenueCat düşükken MAKBUZ (kayıt yazılmaz), sonra aynı makbuz bir kez işlenir; ödenmiş ürün sınır yüzünden reddedilmez', async () => {
     env = await gercek();
     const a = await env.connect('Ayşe');
-    await sinirSec(a, 100);
-    // sınırlar ödemeden önce: shop.check
-    await a.call('shop.check', { productId: 'odi.kristal.2' }).then(() => { throw new Error('sınır aşılmalıydı'); }, (e: NetError) => expect(e.code).toBe('HARCAMA_SINIRI'));
+    // ödemeden önce: shop.check (aylık sınır yok; yalnız ürün sınırı)
+    expect(await a.call('shop.check', { productId: 'odi.kristal.2' })).toEqual({ ok: true });
     expect(await a.call('shop.check', { productId: 'odi.pass' })).toEqual({ ok: true });
     odedi(a.me!.id, 'odi.pass', { store_transaction_id: '3000000001' });
     rcDown = true;

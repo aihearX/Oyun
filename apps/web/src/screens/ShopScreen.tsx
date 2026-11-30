@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNet } from '@odi/net/store';
-import { MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, SPEND_LIMIT_FIRST_CHOICES, SPEND_LIMIT_OPTIONS, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type OpMap, type ShopProduct, type SpendState } from '@odi/shared';
+import { MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, TEAM_GIFT_ANON, type OpMap, type ShopProduct } from '@odi/shared';
 import { errText, getNet, odemeIslendi, odemeKuyrugu, odemeRetMetni, toast } from '../net';
 import type { BekleyenOdeme } from '../odeme-kuyrugu';
 import { platform } from '../platform';
@@ -11,7 +11,7 @@ import { useHudCount } from '../celebrate/hud';
 import { ScreenHead, Bar } from '../ui/bits';
 import { ItemChips, Online, Sheet, Skeleton, fmtDate, fmtHud, fmtNum, fmtTry } from '../ui/social';
 import { Art, TeamEmblem, type ArtName } from '../ui/art';
-import { BEST_VALUE_LABEL, bestValue, fmtPerTry, kalanSatiri, limitBlock, listPriceNote, loadStorePrices, payLine, priceLabel, type ShopMode, type StorePriceMap } from '../shopPrice';
+import { BEST_VALUE_LABEL, bestValue, fmtPerTry, listPriceNote, loadStorePrices, payLine, priceLabel, type ShopMode, type StorePriceMap } from '../shopPrice';
 
 type Product = ShopProduct & { bought: number };
 /** mağaza kümeleri (1.3.0): yalnız kristal → Kristal; yalnız hızlandırıcı → Hızlandırıcılar; öteki her şey (paket, sezon kartı) → Paketler */
@@ -37,7 +37,7 @@ const SHOP_IDS = SHOP.map((p) => p.id);
 /** bu oturumda mağazadan gelen son fiyatlar (oyuncu başına): mağaza yeniden açılınca beklemeden gösterilir */
 let priceCache: { playerId: string; map: StorePriceMap } | null = null;
 
-/** Mağaza: içerik ve takım hediyesi açık, kişi başı sınır, aylık harcama sınırı (ilk alımdan önce oyuncu seçer), geçmiş. Takım ya da lig puanı satılmaz. */
+/** Mağaza: içerik ve takım hediyesi açık, kişi başı sınır, geçmiş (aylık harcama sınırı 30.11.2026 kaldırıldı). Takım ya da lig puanı satılmaz. */
 export function ShopScreen({ onBack }: { onBack: () => void }) {
   const wallet = useNet((s) => s.wallet); const k = useHudCount('kristal', wallet?.kristal ?? 0);
   return (
@@ -52,10 +52,6 @@ function Shop() {
   const me = useNet((s) => s.me)!; const team = useNet((s) => s.team);
   const [data, setData] = useState<List | null>(null); const [err, setErr] = useState('');
   const [sel, setSel] = useState<Product | null>(null); const [busy, setBusy] = useState(false);
-  const [limitOpen, setLimitOpen] = useState(false);
-  // aylık sınırı aşan paketin fiyatına dokunuldu: altında kalan tutar ve sıfırlanma günü (dokunuş sessizce yutulmaz, YN-197)
-  const [sinirNotu, setSinirNotu] = useState<string | null>(null);
-  useEffect(() => { if (!sinirNotu) return; const h = setTimeout(() => setSinirNotu(null), 6000); return () => clearTimeout(h); }, [sinirNotu]);
   const real = platform().purchase; const storeFn = platform().storePrices;
   // mağaza fiyatı yalnız gerçek satın almayla birlikte istenir; undefined = bekleniyor (en çok 6 sn), null = yok → TL liste fiyatı
   const cached = priceCache?.playerId === me.id ? priceCache.map : undefined;
@@ -77,18 +73,14 @@ function Shop() {
   // "En iyi değer" gerçek kristal/TL oranından (sabit etiket değil); bağlamı söyler: yalnız kristal paketleri arasında
   const best = bestValue(data.products);
 
-  // ürün kartlarının ortak parçaları: sınır durumu ve dokunuş (aylık sınırı aşan paket gri ama dokunulabilir; pencere aynı kuralı kullanır)
+  // ürün kartlarının ortak parçası: tükendi mi ve dokunuş (aylık harcama sınırı 30.11.2026'da kaldırıldı, sahip kararı)
   const durum = (p: Product) => {
-    const soldOut = p.limit > 0 && p.bought >= p.limit; const block = soldOut || mode === 'closed' ? null : limitBlock(sp, p.priceTry);
-    return { soldOut, block, tap: () => (block ? setSinirNotu(p.id) : setSel(p)) };
+    const soldOut = p.limit > 0 && p.bought >= p.limit;
+    return { soldOut, tap: () => setSel(p) };
   };
-  const sinirSatirlari = (p: Product, block: string | null) => <>
-    {block && <div className="muted small-note sinir-asiyor" data-testid="sinir-asiyor">{block}</div>}
-    {block && sinirNotu === p.id && <div className="small-note sinir-notu" role="status" data-testid="sinir-notu">{sp.limitTry > 0 ? `${kalanSatiri(sp)}.` : 'Aylık sınırın “Kapalı”: satın alma yok.'} Sınırı yukarıdaki “Sınırı ayarla”dan değiştirebilirsin.</div>}
-  </>;
   /** Paketler: büyük kart (resim, içerik, takım hediyesi, Sezon Kartı yolu) */
   const paketKarti = (p: Product) => {
-    const { soldOut, block, tap } = durum(p);
+    const { soldOut, tap } = durum(p);
     return (
       <div key={p.id} className={`card product paket-kart pk-${p.id.replace('odi.', '')}${p.tag === 'baslangic' ? ' tag-baslangic' : ''}`} data-urun={p.id}>
         {p.tag === 'baslangic' && <span className="ribbon">Başlangıç</span>}
@@ -102,20 +94,19 @@ function Shop() {
         {p.id === 'odi.pass' && <><PassPath /><details className="pass-detay"><summary>Sezon Kartı nasıl işler?</summary><PassTerms /></details></>}
         <div className="row between prod-foot">
           <span className="muted small-note">{p.limit > 0 ? `Kişi başı ${p.limit} · alındı ${p.bought}/${p.limit}` : p.bought ? `${p.bought} kez alındı` : ''}</span>
-          <button className="btn small" disabled={soldOut} aria-disabled={block ? true : undefined} onClick={tap}>{soldOut ? 'Alındı' : priceLabel(p, prices).text}</button>
+          <button className="btn small" disabled={soldOut} onClick={tap}>{soldOut ? 'Alındı' : priceLabel(p, prices).text}</button>
         </div>
-        {sinirSatirlari(p, block)}
       </div>
     );
   };
   /** Kristal ve hızlandırıcı: iki sütunlu kutu; kristal yığını pakete göre büyür, bonus köşede */
   const kutu = (p: Product, i: number) => {
-    const { soldOut, block, tap } = durum(p);
+    const { soldOut, tap } = durum(p);
     const isBest = best?.id === p.id; const kume = magazaKumesi(p);
     const bonus = /\+%(\d+)/.exec(p.desc)?.[1]; const toplam = p.contents.reduce((a, c) => a + c.amount, 0);
     return (
       <div key={p.id} className={`kutu-sar${isBest ? ' genis' : ''}`}>
-        <button type="button" className={`card magaza-kutu${isBest ? ' en-iyi' : ''}${block ? ' sinirli' : ''}`} data-urun={p.id} disabled={soldOut} onClick={tap}
+        <button type="button" className={`card magaza-kutu${isBest ? ' en-iyi' : ''}`} data-urun={p.id} disabled={soldOut} onClick={tap}
           aria-label={`${p.name}: ${p.desc}${p.teamGift ? ', takımına hediye' : ''}. ${priceLabel(p, prices).text}`}>
           {isBest && <span className="kutu-serit" data-testid="en-iyi-deger" title={BEST_VALUE_LABEL}>En iyi değer</span>}
           {bonus && <span className="kutu-bonus">+%{bonus}</span>}
@@ -126,7 +117,6 @@ function Shop() {
           {p.teamGift && <span className="kutu-hediye"><Art name="gift" size="1.05em" className="art-inline" /> Takıma hediye</span>}
           <span className="btn small kutu-fiyat">{soldOut ? 'Alındı' : priceLabel(p, prices).text}</span>
         </button>
-        {sinirSatirlari(p, block)}
       </div>
     );
   };
@@ -194,8 +184,6 @@ function Shop() {
       {mode !== 'closed' && !prices && <div className="muted small-note" data-testid="fiyat-notu">{listPriceNote(mode)}</div>}
       <BekleyenOdemeler playerId={me.id} onIslendi={() => void load()} />
 
-      {mode !== 'closed' && <SpendCard sp={sp} storePrices={!!prices} onEdit={() => setLimitOpen(true)} />}
-
       {KUMELER.map((kume) => {
         const list = data.products.filter((p) => magazaKumesi(p) === kume); if (!list.length) return null;
         return (
@@ -225,11 +213,7 @@ function Shop() {
           <button className="btn" disabled data-testid="yakinda">Satın alma yakında açılacak</button>
           <button className="btn ghost" onClick={() => setSel(null)}>Kapat</button>
         </Sheet>)}
-      {sel && mode !== 'closed' && !sp.limitChosen && (
-        <Sheet title="Önce aylık harcama sınırı" onClose={() => setSel(null)}>
-          <FirstLimit onSaved={(s) => setData({ ...data, spend: s })} onCancel={() => setSel(null)} />
-        </Sheet>)}
-      {sel && mode !== 'closed' && sp.limitChosen && (() => { const over = limitBlock(sp, sel.priceTry) != null; const pl = priceLabel(sel, prices); return (
+      {sel && mode !== 'closed' && (() => { const pl = priceLabel(sel, prices); return (
         <Sheet title={sel.name} onClose={() => setSel(null)}>
           {mode === 'test' && <div className="test-banner small"><Art name="flask" size="1.2em" className="art-inline" /> TEST — gerçek para çekilmez</div>}
           <div className="confirm-price" data-testid="onay-fiyat">{pl.text}</div>
@@ -238,12 +222,9 @@ function Shop() {
           {sel.id === 'odi.pass' && <PassTerms />}
           {sel.teamGift && sel.teamGiftContents && team && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> <TeamEmblem e={team.emblem} size="1.1em" className="art-inline" /> {team.name} takımındaki diğer {team.members - 1} kişiye: <GiftParts items={sel.teamGiftContents} /></div>}
           {sel.teamGift && team && <div className="muted small-note" data-testid="adsiz-hediye">{TEAM_GIFT_ANON.shopNote}</div>}
-          <div className="muted small-note">Aylık sınır (TL liste fiyatıyla): {fmtTry(sp.monthTry)} → {fmtTry(sp.monthTry + sel.priceTry)} / {fmtTry(sp.limitTry)}</div>
-          {over && <div className="chat-err">Bu satın alma aylık sınırını aşıyor. Sınırı mağazadaki "Sınırı ayarla"dan değiştirebilirsin (yükseltme ayrıca onay ister, 24 saat sonra geçerli olur).</div>}
-          <button className="btn" disabled={busy || over} onClick={() => void buy(sel)}>{busy ? 'İşleniyor…' : mode === 'test' ? 'Test satın alması yap' : pl.store ? `${pl.text} öde` : 'Mağazada satın al'}</button>
+          <button className="btn" disabled={busy} onClick={() => void buy(sel)}>{busy ? 'İşleniyor…' : mode === 'test' ? 'Test satın alması yap' : pl.store ? `${pl.text} öde` : 'Mağazada satın al'}</button>
           <button className="btn ghost" onClick={() => setSel(null)}>Vazgeç</button>
         </Sheet>); })()}
-      {limitOpen && <LimitSheet sp={sp} onClose={() => setLimitOpen(false)} onSaved={(s) => { setData({ ...data, spend: s }); setLimitOpen(false); }} />}
     </div>
   );
 }
@@ -364,87 +345,6 @@ function GeriYukle({ playerId, onDone }: { playerId: string; onDone: (r: OpMap['
  */
 function GiftParts({ items }: { items: readonly { kind: string; amount: number }[] }) {
   return <>{items.map((g, i) => <span key={i}>{i > 0 && ' + '}<span className="sayi-parca"><Art name={g.kind === 'kristal' ? 'crystal' : 'coin'} size="1.1em" className="art-inline" />{g.amount.toLocaleString('tr-TR')}{'\u00a0'}{g.kind === 'kristal' ? 'kristal' : 'jeton'}</span></span>)}</>;
-}
-
-/** aylık harcama: sunucu TL liste fiyatıyla sayar (mağaza fiyatı gösterilse de); her zaman TL */
-function SpendCard({ sp, storePrices, onEdit }: { sp: SpendState; storePrices: boolean; onEdit: () => void }) {
-  if (!sp.limitChosen) return (
-    <div className="card spend" data-testid="sinir-secilmedi">
-      <div className="row between"><b>Aylık harcama sınırı</b><button className="linkish" onClick={onEdit}>Sınırı seç</button></div>
-      <div className="muted small-note">Henüz seçmedin. İlk satın almadan önce kendin seçersin; önerimiz {fmtTry(SPEND_LIMIT_SUGGESTED_TRY)}.{sp.monthTry > 0 ? ` Bu ay ${fmtTry(sp.monthTry)} harcandı.` : ''}</div>
-    </div>
-  );
-  return (
-    <div className="card spend">
-      <div className="row between"><b>Bu ayki harcama (TL)</b><button className="linkish" onClick={onEdit}>Sınırı ayarla</button></div>
-      <div className="row qbar"><Bar value={sp.limitTry ? sp.monthTry / sp.limitTry : 1} tone={sp.monthTry >= sp.limitTry ? 'coral' : 'green'} label="Aylık harcama" /><span className="qn">{fmtTry(sp.monthTry)} / {fmtTry(sp.limitTry)}</span></div>
-      {/* sayaç takvim ayı (sunucu shop.ts resetAt): bu ay ne kadar kaldığı ve ne zaman sıfırlandığı (YN-197, OT-ekonomi-denetci-39) */}
-      {sp.limitTry > 0 && <div className="small-note" data-testid="kalan-tutar">{kalanSatiri(sp)}</div>}
-      {sp.pendingLimitTry != null && sp.pendingLimitAt != null && <div className="muted small-note">Yeni sınır {fmtTry(sp.pendingLimitTry)}: {fmtDate(sp.pendingLimitAt)} itibarıyla geçerli.</div>}
-      {storePrices && <div className="muted small-note">Sınır, ürünlerin TL liste fiyatıyla sayılır.</div>}
-    </div>
-  );
-}
-
-const limitLabel = (n: number) => (n === 0 ? 'Kapalı' : `${n} TL`);
-
-/**
- * İlk satın almadan önce aylık sınır seçimi (karar 28): önerilen 100 TL seçili gelir; ilk seçim hemen geçerli. "Satın alma kapalı"
- * da bir seçenektir. Kaydedince satın alma onayı açılır (üst bileşen yeni SpendState ile yeniden çizer).
- */
-function FirstLimit({ onSaved, onCancel }: { onSaved: (s: SpendState) => void; onCancel?: () => void }) {
-  const [v, setV] = useState<number>(SPEND_LIMIT_SUGGESTED_TRY); const [busy, setBusy] = useState(false);
-  const save = async () => {
-    const c = getNet(); if (!c) return;
-    setBusy(true);
-    try { const r = await c.call('shop.limit', { limitTry: v }); onSaved(r.spend); toast('🧭', 'Aylık sınırın kaydedildi', `Aylık sınır: ${v === 0 ? 'satın alma kapalı' : fmtTry(v)}`); } catch (e) { toast('🙈', 'Kaydedilemedi', errText(e), 'bronze'); }
-    setBusy(false);
-  };
-  return (
-    <div className="stack" data-testid="ilk-sinir">
-      <div className="muted">Satın almadan önce bir ayda en çok ne kadar harcamak istediğini seç. Sınır TL'dir, ürünlerin TL liste fiyatıyla sayılır. Sonra düşürmek hemen geçerli olur; yükseltmek ayrıca onay ister ve 24 saat sonra geçerli olur.</div>
-      <div className="limit-first" role="radiogroup" aria-label="Aylık harcama sınırı">
-        {SPEND_LIMIT_FIRST_CHOICES.map((n) => (
-          <button key={n} role="radio" aria-checked={v === n} className={`chip-btn${v === n ? ' on' : ''}`} data-testid={`ilk-sinir-${n}`} onClick={() => setV(n)}>
-            {n === 0 ? 'Satın alma kapalı' : `${n} TL`}{n === SPEND_LIMIT_SUGGESTED_TRY && <small className="limit-tag"> · önerilen</small>}
-          </button>))}
-      </div>
-      <button className="btn" data-testid="ilk-sinir-kaydet" disabled={busy} onClick={() => void save()}>{busy ? 'Kaydediliyor…' : 'Sınırı kaydet'}</button>
-      {onCancel && <button className="btn ghost" onClick={onCancel}>Vazgeç</button>}
-    </div>
-  );
-}
-
-/** Sınırı değiştir: düşürmek hemen; yükseltmek ikinci bir onay adımı ister ve 24 saat sonra geçerli olur (karar 28). */
-function LimitSheet({ sp, onClose, onSaved }: { sp: SpendState; onClose: () => void; onSaved: (s: SpendState) => void }) {
-  const [v, setV] = useState(sp.pendingLimitTry ?? sp.limitTry);
-  const [confirm, setConfirm] = useState(false);
-  if (!sp.limitChosen) return <Sheet title="Aylık harcama sınırı" onClose={onClose}><FirstLimit onSaved={onSaved} /></Sheet>;
-  const raise = v > sp.limitTry;
-  const save = async (confirmRaise: boolean) => {
-    const c = getNet(); if (!c) return;
-    try {
-      const r = await c.call('shop.limit', { limitTry: v, ...(confirmRaise ? { confirmRaise: true } : {}) });
-      onSaved(r.spend); toast('🧭', raise ? 'Yükseltme 24 saat sonra geçerli' : 'Sınır hemen güncellendi', `Aylık sınır: ${limitLabel(v)}`);
-    } catch (e) { toast('🙈', 'Kaydedilemedi', errText(e), 'bronze'); }
-  };
-  if (confirm && raise) return (
-    <Sheet title="Sınırı yükselt?" onClose={onClose}>
-      <div className="stack" data-testid="sinir-yukselt-onay">
-        <div>Aylık sınırın <b>{limitLabel(sp.limitTry)}</b> → <b>{limitLabel(v)}</b> olacak.</div>
-        <div className="muted">Yükseltme <b>24 saat sonra</b> geçerli olur; o zamana kadar bugünkü sınır geçerli kalır ve istersen sınırı yeniden düşürebilirsin.</div>
-        <button className="btn" data-testid="sinir-yukselt-evet" onClick={() => void save(true)}>Evet, yükselt</button>
-        <button className="btn ghost" onClick={() => setConfirm(false)}>Vazgeç</button>
-      </div>
-    </Sheet>
-  );
-  return (
-    <Sheet title="Aylık harcama sınırı" onClose={onClose}>
-      <div className="muted">Sınır TL'dir, ürünlerin TL liste fiyatıyla sayılır. Düşürmek hemen geçerli olur; yükseltmek ayrıca onay ister ve 24 saat sonra geçerli olur. Kapalı = satın alma kapalı.</div>
-      <div className="limit-grid">{SPEND_LIMIT_OPTIONS.map((n) => <button key={n} className={`chip-btn${v === n ? ' on' : ''}`} onClick={() => setV(n)}>{limitLabel(n)}</button>)}</div>
-      <button className="btn" data-testid="sinir-kaydet" onClick={() => (raise ? setConfirm(true) : void save(false))}>{raise ? 'Yükselt…' : 'Kaydet'}</button>
-    </Sheet>
-  );
 }
 
 /**

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { buildCost, techCost } from '@odi/shared';
-import { teamGiftFor } from '../src/shop';
+import { teamGiftFor, HARCAMA_SINIRSIZ } from '../src/shop';
 import { SCHEMAS } from '../src/schemas';
 import { setup, run, type Env } from './helpers';
 
@@ -65,15 +65,14 @@ describe('sözleşme v2 eklemeleri', () => {
     env = await setup();
     const a = await env.connect('Ayşe');
     const list = await a.call('shop.list', {});
-    expect(list.spend).toMatchObject({ pendingLimitTry: null, pendingLimitAt: null, limitChosen: false });
+    // aylık harcama sınırı kaldırıldı (30.11.2026): alanlar eski istemciler için yerinde, sınır seçilmiş ve fiilen sınırsız görünür
+    expect(list.spend).toMatchObject({ pendingLimitTry: null, pendingLimitAt: null, limitChosen: true, limitTry: HARCAMA_SINIRSIZ });
     for (const p of list.products) {
       if (p.teamGift) expect(p.teamGiftContents).toEqual(teamGiftFor(p.priceTry));
       else expect(p.teamGiftContents).toBeUndefined();
     }
+    // eski istemcinin sınır isteği kabul edilir ama durumu değiştirmez
     await a.call('shop.limit', { limitTry: 100 });
-    const up = (await a.call('shop.limit', { limitTry: 500, confirmRaise: true })).spend;
-    expect(up).toMatchObject({ limitTry: 100, pendingLimitTry: 500, pendingLimitAt: env.clock.t + 24 * 3600_000 });
-    env.clock.advance(24 * 3600_000);
-    expect((await a.call('shop.list', {})).spend).toMatchObject({ limitTry: 500, pendingLimitTry: null, pendingLimitAt: null });
+    expect((await a.call('shop.limit', { limitTry: 500, confirmRaise: true })).spend).toMatchObject({ limitTry: HARCAMA_SINIRSIZ, pendingLimitTry: null });
   });
 });

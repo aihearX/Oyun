@@ -67,8 +67,8 @@ describe('Gizlilik, hesap silme ve hakkında metinleri', () => {
     expect(ortak).toMatch(/^MaxRetentionSec=30day$/m);
     expect(ortak).toContain('try_files {path} {path}.html /index.html');
     const tr = duzMetin(GIZLILIK_TR); const en = duzMetin(GIZLILIK_EN); const hs = duzMetin(HESAP_SIL);
-    for (const s of ['30 gün', '90 gün', 'son 500 mesaj', '8 bölüm', '10 yıl', '28 kopya (7 gün)', 'önerilen 100 TL', 'ayrıca onay ister', '24 saat']) expect(tr).toContain(s);
-    for (const s of ['30 days', '90 days', 'Last 500 messages', '8 levels', '10 years', '28 copies (7 days)', '100 TRY suggested', 'separate confirmation', '24 hours']) expect(en).toContain(s);
+    for (const s of ['30 gün', '90 gün', 'son 500 mesaj', '8 bölüm', '10 yıl', '28 kopya (7 gün)', 'Ekran Süresi', 'şans ya da rastgele ödül yoktur']) expect(tr).toContain(s);
+    for (const s of ['30 days', '90 days', 'Last 500 messages', '8 levels', '10 years', '28 copies (7 days)', 'Screen Time', 'no chance or random reward']) expect(en).toContain(s);
     // çökme raporu (YN-011): ne gider, ne gitmez, kaç gün
     expect(tr).toContain('Çökme raporları: Oyun bir hatayla');
     for (const k of ['oyuncu kimliğinizi, takma adınızı, anahtarınızı, sohbet metinlerini ya da bir cihaz kimliğini içermez', 'en çok 5 rapor', '30 gün sonra otomatik silinir']) expect(tr).toContain(k);
