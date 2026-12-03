@@ -52,7 +52,7 @@ async function render(node: ReturnType<typeof createElement>) {
 async function at5() {
   const { useStore } = await import('../store');
   const progress: Record<number, { stars: number }> = {}; for (let i = 1; i <= 5; i++) progress[i] = { stars: 2 };
-  useStore.setState({ ftue: { v: 1, story: true, tours: ['result1', 'map', 'today', 'camp', 'camp-build', 'friends', 'glossary', 'team'] }, progress: progress as never });
+  useStore.setState({ ftue: { v: 1, story: true, tours: ['result1', 'map', 'shop', 'today', 'camp', 'camp-build', 'friends', 'glossary', 'team'] }, progress: progress as never });
 }
 
 describe('bölüme uzanırken açılan açılım tanıtımı sürer (1.1.0)', () => {

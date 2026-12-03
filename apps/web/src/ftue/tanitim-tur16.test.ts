@@ -172,12 +172,12 @@ describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü baş
 });
 
 describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
-  it('Takım Ligi tanıtımı atlanınca yalnız o geçilir (1.1.0); kayıt yeniden yüklenince de; Mağaza ve Takım Akışı sırayla gelir', async () => {
+  it('Takım Ligi tanıtımı atlanınca yalnız o geçilir (1.1.0); kayıt yeniden yüklenince de; Takım Akışı sırayla gelir', async () => {
     screen();
     const { veteranTours } = await import('./features'); const { startTour } = await import('./Director'); const { useCoach } = await import('./Coach');
     const { useStore } = await import('../store'); const { mapIntroQueue } = await import('./map-intro');
     await player(6, veteranTours(5));
-    expect(mapIntroQueue(6, useStore.getState().ftue)).toEqual(['tlig', 'shop', 'akis']);
+    expect(mapIntroQueue(6, useStore.getState().ftue)).toEqual(['tlig', 'akis']); // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde
     map('bitti');
     await director('map');
     await act(async () => { startTour('tlig', 'map'); });
@@ -185,7 +185,7 @@ describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
     await act(async () => { (document.querySelector('.cp-skip') as HTMLElement).click(); });
     expect(useCoach.getState().tour).toBeNull();
     expect(useStore.getState().ftue.tours).toContain('tlig');
-    for (const id of ['shop', 'akis']) expect(useStore.getState().ftue.tours).not.toContain(id);
+    expect(useStore.getState().ftue.tours).not.toContain('akis');
     // yeni oturum: bellek sıfır, kayıt (odi-v1) yeniden yüklenir
     const { platformStorage } = await import('../platform');
     const kayit = await platformStorage.getItem('odi-v1');
@@ -196,13 +196,13 @@ describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
     await useStore.persist.rehydrate();
     const f = useStore.getState().ftue;
     expect(f.tours).toContain('tlig');
-    expect(mapIntroQueue(6, f)).toEqual(['shop', 'akis']);
+    expect(mapIntroQueue(6, f)).toEqual(['akis']);
     map('bitti');
     await director('map');
     await tick(1600);
-    expect(await tourId()).toBe('shop');
+    expect(await tourId()).toBe('akis');
     // sonraki bölümde açılan yer bekleyenlerin arkasında; atlanan gelmez
-    expect(mapIntroQueue(7, f)).toEqual(['shop', 'akis', 'events']);
+    expect(mapIntroQueue(7, f)).toEqual(['akis', 'events']);
   }, 20_000);
 });
 

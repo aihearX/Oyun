@@ -6,7 +6,8 @@ import { hediyeUnlockQueue, mapIntroQueue, unlockIntroPending } from './map-intr
  * 1.2.0: "her şey açık" modu ve yöneticinin kilit hediyesi istemcide aynı kapılardan geçer (isOpen, store.highestUnlocked → levelCapOf).
  * Hediyeyle açılan yerin tanıtımı haritada gelir ama bölüm kapısını tutmaz; gerçek ilerleme (clearedCount) değişmez.
  */
-const st = (o: Partial<FtueState> = {}): FtueState => ({ ...FRESH_FTUE, story: true, tours: ['result1', 'map'], ...o });
+// Mağaza 1.3.0 derleme 13'ten beri 1. bölümde açılır: görülmüş sayılır (hediye kuyruğu ayrı sınansın)
+const st = (o: Partial<FtueState> = {}): FtueState => ({ ...FRESH_FTUE, story: true, tours: ['result1', 'map', 'shop'], ...o });
 
 describe('kilit hediyesi ve her şey açık (istemci kapıları)', () => {
   it('her şey açık modu her yeri ve bütün bölümleri açar', () => {

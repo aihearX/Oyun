@@ -33,7 +33,8 @@ export const FEATURES: FeatureDef[] = [
   // takım rekabeti: lig takımla birlikte görünür (6), canlı takım yarışı tek kişilik yarıştan sonra (9)
   { id: 'tlig', at: 6, name: 'Takım Ligi', art: 'shield', tour: true },
   { id: 'tyaris', at: 9, name: 'Canlı Takım Yarışı', art: 'flag', tour: true },
-  { id: 'shop', at: 6, name: 'Mağaza, Dolap ve Ödül kutusu', art: 'crystal', tour: true },
+  // mağaza 1. bölümden sonra açılır (1.3.0 derleme 13): App Review satın almaları bulabilsin, oyuncu da ilk turda görsün
+  { id: 'shop', at: 1, name: 'Mağaza, Dolap ve Ödül kutusu', art: 'crystal', tour: true },
   { id: 'events', at: 7, name: 'Etkinlikler', art: 'bigtop', tour: true },
   { id: 'race', at: 8, name: 'Canlı yarış ve meydan okuma', art: 'finish', tour: true },
   // güvenli sohbet ZORUNLU: 8 bölüme kadar yalnız hazır sözler ve tepkiler; 8 geçilince serbest yazı kendiliğinden açılır (kurallar bir kez)

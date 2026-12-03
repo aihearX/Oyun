@@ -33,7 +33,7 @@ const tick = (ms: number) => act(async () => { await new Promise((r) => setTimeo
 const tap = () => { document.dispatchEvent(new Event('pointerdown')); document.dispatchEvent(new Event('pointerup')); };
 const tourId = async () => (await import('./Coach')).useCoach.getState().tour?.id ?? null;
 
-/** 6. bölümü yeni geçmiş oyuncu: sonuç "Yeni: Takım Ligi ve Mağaza" der (ikisi de haritada anlatılacak) */
+/** 6. bölümü yeni geçmiş oyuncu: sonuç "Yeni: Takım Ligi ve Takım Akışı" der (ikisi de haritada anlatılacak; Mağaza 1.3.0 derleme 13'ten beri 1. bölümde) */
 async function at6() {
   const { useStore } = await import('../store'); const { veteranTours } = await import('./features');
   const progress: Record<number, { stars: number }> = {}; for (let i = 1; i <= 6; i++) progress[i] = { stars: 3 };
@@ -66,7 +66,7 @@ describe('sonuçtan haritaya dönüş: söz verilen tanıtım hemen', () => {
     const { useCoach } = await import('./Coach');
     await act(async () => { useCoach.getState().end(false); });
     await tick(1050);
-    expect(await tourId()).toBe('shop');
+    expect(await tourId()).toBe('akis');
   }, 15_000);
 
   it('haritada dokunan oyuncuda da açılım tanıtımı beklemez (1.1.0): bölüm kapısı bölümü başlatmaz, tanıtım dönüş sahnesinden hemen sonra', async () => {
@@ -83,10 +83,10 @@ describe('sonuçtan haritaya dönüş: söz verilen tanıtım hemen', () => {
 });
 
 describe('takma ad penceresinden sonra söz verilen harita turu hemen (YN-196, OT-ilk-kez-oyun-59)', () => {
-  /** 1. bölümü yeni geçmiş oyuncu: sonuç turu bitti, "Haritaya git" harita turunu söz verdi */
+  /** 1. bölümü yeni geçmiş oyuncu: sonuç turu bitti, "Haritaya git" harita turunu söz verdi (Mağaza tanıtımı görülmüş sayılır: yalnız harita turu) */
   async function at1() {
     const { useStore } = await import('../store');
-    useStore.setState({ ftue: { v: 1, story: true, tours: ['result1'] }, progress: { 1: { stars: 2 } } as never });
+    useStore.setState({ ftue: { v: 1, story: true, tours: ['result1', 'shop'] }, progress: { 1: { stars: 2 } } as never });
   }
   /** haritanın üstünde takma ad penceresi (Onboarding.tsx: .overlay.onboard-wrap > .onboard) */
   function adPenceresi() {
@@ -126,9 +126,14 @@ describe('takma ad penceresinden sonra söz verilen harita turu hemen (YN-196, O
 });
 
 describe('söz verilen ikinci tur, ilki oyuncuyu başka sekmeye götürdüyse', () => {
-  /** sonuçtan haritaya dönüş; Takım Ligi turu başlar, "Takım'a dokun" adımıyla Takım sekmesi açılır, tur biter */
+  /**
+   * sonuçtan haritaya dönüş; Takım Ligi turu başlar, "Takım'a dokun" adımıyla Takım sekmesi açılır, tur biter. İkinci söz başka
+   * sekmenin turu olsun (Etkinlikler, harita): 7. bölümü geçmiş, Takım Akışı'nı görmüş oyuncu (Mağaza 1.3.0 derleme 13'ten beri 1. bölümde)
+   */
   async function tligToTeam() {
-    await at6();
+    const { useStore } = await import('../store'); const { veteranTours } = await import('./features');
+    const progress: Record<number, { stars: number }> = {}; for (let i = 1; i <= 7; i++) progress[i] = { stars: 3 };
+    useStore.setState({ ftue: { v: 1, story: true, tours: [...veteranTours(5), 'akis'] }, progress: progress as never });
     await director('result');
     tap();
     mapScreen('bitti');
@@ -143,7 +148,7 @@ describe('söz verilen ikinci tur, ilki oyuncuyu başka sekmeye götürdüyse', 
   it('oyuncu araya dokunmadıysa ikinci tur orada hemen başlar', async () => {
     await tligToTeam();
     await tick(1050);
-    expect(await tourId()).toBe('shop');
+    expect(await tourId()).toBe('events');
   }, 15_000);
   it('oyuncu dokunduysa (ör. "Arkadaşlar"a uzandı) Takım ekranında başlamaz; haritaya dönünce başlar', async () => {
     await tligToTeam();
@@ -152,7 +157,7 @@ describe('söz verilen ikinci tur, ilki oyuncuyu başka sekmeye götürdüyse', 
     expect(await tourId()).toBeNull();
     await director('map');
     await tick(2200);
-    expect(await tourId()).toBe('shop');
+    expect(await tourId()).toBe('events');
   }, 15_000);
 });
 

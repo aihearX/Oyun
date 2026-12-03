@@ -122,7 +122,7 @@ describe('bölüm kapısı App.tsx play()', () => {
 
   it('kapıyı yalnız haritadaki açılım tanıtımları tutar: harita turu, kamp içi tanıtımlar, yönetici kipi tutmaz', async () => {
     const { veteranTours } = await import('./features'); const { levelGate } = await import('./Director'); const { CAMP_TOURS } = await import('./map-intro');
-    await player(1, ['result1']);
+    await player(1, ['result1', 'shop']); // Mağaza (1.3.0 derleme 13: 1. bölüm) görülmüş: yalnız harita turu
     expect(levelGate('map')).toBe(false);
     await player(9, veteranTours(9).filter((id) => !CAMP_TOURS.has(id)));
     expect(levelGate('map')).toBe(false);

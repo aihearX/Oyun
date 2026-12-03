@@ -13,8 +13,8 @@ const ftue = (tours: string[], extra: { bypass?: boolean; admin?: boolean } = {}
 const seenUpTo = (n: number) => veteranTours(n);
 
 describe('haritada bekleyen tanıtım (mapIntroQueue)', () => {
-  it('1. bölümden sonra harita turu bekler; hiç bölüm geçilmediyse bir şey yok', () => {
-    expect(mapIntroQueue(1, ftue(['result1']))).toEqual(['map']);
+  it('1. bölümden sonra harita turu ve Mağaza (derleme 13) bekler; hiç bölüm geçilmediyse bir şey yok', () => {
+    expect(mapIntroQueue(1, ftue(['result1']))).toEqual(['map', 'shop']);
     expect(mapIntroQueue(0, ftue([]))).toEqual([]);
   });
 
@@ -35,20 +35,21 @@ describe('haritada bekleyen tanıtım (mapIntroQueue)', () => {
   });
 
   it('sınır yok (1.1.0): bu geçişte açılan bütün yerler anlatılır; bekleyen eski tanıtım yeni açılanın önünde', () => {
-    expect(mapIntroQueue(6, ftue(seenUpTo(5)))).toEqual(['tlig', 'shop', 'akis']);
+    expect(mapIntroQueue(6, ftue(seenUpTo(5)))).toEqual(['tlig', 'akis']); // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde
     expect(mapIntroView(['tlig', 'shop', 'akis'])?.title).toBe('Yeni: Takım Ligi, Mağaza ve Takım Akışı');
     const after6 = [...seenUpTo(5), 'tlig', 'shop'];
     expect(mapIntroQueue(6, ftue(after6))).toEqual(['akis']); // bu geçişte de gelir, düşmez
     // bekleyen Takım Akışı yeni açılan Etkinlikler'in önünde (YN-267, OT-sessiz-oyuncu-35)
     expect(mapIntroQueue(7, ftue(after6))).toEqual(['akis', 'events']);
     // hiç anlatılmamış açık yerler (eski oyuncu) bir kez gelir; görülmüş ya da atlanmış olan gelmez
-    expect(mapIntroQueue(9, ftue([...seenUpTo(5), 'tlig', 'akis', 'events', 'race']))).toEqual(['shop', 'yazi', 'tyaris', 'soru']);
+    expect(mapIntroQueue(9, ftue([...seenUpTo(5).filter((id) => id !== 'shop'), 'tlig', 'akis', 'events', 'race']))).toEqual(['shop', 'yazi', 'tyaris', 'soru']);
   });
 
   it('bölüm kapısı (unlockIntroPending): açılım tanıtımı bekliyorsa true; harita turu ve kamp turları kapıyı tutmaz; yönetici ve test atlaması geçer', () => {
     expect(unlockIntroPending(3, ftue(seenUpTo(2)))).toBe(true);
     expect(unlockIntroPending(3, ftue(seenUpTo(3)))).toBe(false);
-    expect(unlockIntroPending(1, ftue(['result1']))).toBe(false); // yalnız harita turu bekliyor
+    expect(unlockIntroPending(1, ftue(['result1', 'shop']))).toBe(false); // yalnız harita turu bekliyor
+    expect(unlockIntroPending(1, ftue(['result1']))).toBe(true); // Mağaza tanıtımı (derleme 13) kapıyı tutar
     expect(unlockIntroPending(7, ftue(seenUpTo(7).filter((id) => !CAMP_TOURS.has(id))))).toBe(false); // kamp turları bekliyor
     expect(unlockIntroPending(3, ftue([], { admin: true }))).toBe(false);
     expect(unlockIntroPending(3, ftue([], { bypass: true }))).toBe(false);

@@ -80,7 +80,7 @@ export const NARRATOR_LINES: readonly NarratorLine[] = [
   { id: 'takim-02', text: 'Birlikte Bölge Savaşı’nda yer kaparsınız ve Gürültü Canavarı’na hep beraber vurursunuz.', context: 'Takım: takım avantajları', emotion: 'heyecanlı, cesur (rousing)' },
   { id: 'takim-03', text: 'Bir takıma kodla katılabilir ya da kendi takımını kurabilirsin. Karar senin!', context: 'Takım: kodla katıl / takım kur', emotion: 'göz kırpan (playful)' },
 
-  // ---- Mağaza (6. bölümden sonra)
+  // ---- Mağaza (1. bölümden sonra; 1.3.0 derleme 13)
   { id: 'magaza-01', text: 'Yeni: Mağaza, Dolap ve Ödül kutusu! Odi’ye şapka ve renk seç, ödüllerini topla.', context: 'Açılış kutlaması: Mağaza ve Dolap', emotion: 'coşkulu (celebratory)' },
   { id: 'magaza-02', text: 'Dolap burada: Odi’yi istediğin gibi giydir. Kazandığın kozmetikler hep buraya gelir.', context: 'Profil: Dolap kutucuğu vurgulanır', emotion: 'neşeli (cheerful)' },
 
