@@ -37,6 +37,35 @@ export const STORY: { id: string; say: string; scene: () => ReactNode; mood?: 'h
   </> },
 ];
 
+/**
+ * 2.0 final sahnesi (docs/surum-2/plan.md §4): 40. bölümden sonra bir kez (ve Ayarlar'dan): ninni beyne ulaştı ama Büyük Sessizlik
+ * dağılmadı; kamp, takım ve Zor Yol'a çağrı. Satırlar seslendirilmiş (script.ts final-01..06).
+ */
+export const FINAL_STORY: typeof STORY = [
+  { id: 'final-01', say: lineText('final-01'), mood: 'happy', scene: () => <>
+    <div className="sc-a float"><OdiHero size={170} /></div>
+    <span className="sc-a glow float" style={{ right: '14%', top: '16%' }}><Art name="brain" size={60} /></span>
+  </> },
+  { id: 'final-02', say: lineText('final-02'), scene: () => <>
+    <span className="sc-a glow float"><Art name="star" size={120} /></span>
+    <span className="sc-a float" style={{ left: '14%', top: '20%' }}><Art name="note" size={40} /></span>
+  </> },
+  { id: 'final-03', say: lineText('final-03'), mood: 'wow', dark: true, scene: () => <span className="sc-a shake"><Art name="monster" size={150} /></span> },
+  { id: 'final-04', say: lineText('final-04'), dark: true, scene: () => <>
+    <span className="sc-a dim" style={{ left: '14%', top: '18%' }}><Art name="monster" size={60} /></span>
+    <span className="sc-a dim" style={{ right: '14%', top: '24%' }}><Art name="bell" size={52} /></span>
+    <span className="sc-a dim" style={{ left: '22%', bottom: '18%' }}><Art name="ear" size={56} /></span>
+  </> },
+  { id: 'final-05', say: lineText('final-05'), scene: () => <>
+    <span className="sc-a float"><Art name="tent" size={130} /></span>
+    <span className="sc-a glow float" style={{ right: '18%', top: '18%' }}><Art name="bolt" size={44} /></span>
+  </> },
+  { id: 'final-06', say: lineText('final-06'), mood: 'wink', scene: () => <>
+    <span className="sc-a float"><Art name="users" size={120} /></span>
+    <span className="sc-a float" style={{ left: '14%', bottom: '14%' }}><TuyDede size={84} /></span>
+  </> },
+];
+
 /** kulaktan beyne yol: kulak kepçesi → kanal → kulak zarı → koklea → beyin (ui/art ikonlarıyla) */
 function JourneyScene() {
   const stops: [string, number, number, Parameters<typeof Art>[0]['name']][] = [['Kepçe', 18, 74, 'ear'], ['Kulak zarı', 40, 44, 'target'], ['Koklea', 64, 66, 'shell'], ['Beyin', 80, 24, 'bulb']];
@@ -55,23 +84,24 @@ function JourneyScene() {
   );
 }
 
-export function StoryScreen({ onDone, replay }: { onDone: () => void; replay?: boolean }) {
+export function StoryScreen({ onDone, replay, final }: { onDone: () => void; replay?: boolean; final?: boolean }) {
   const [i, setI] = useState(0);
-  const s = STORY[i]!;
+  const SCENES = final ? FINAL_STORY : STORY;
+  const s = SCENES[i]!;
   const tw = useTypewriter(s.say, i);
-  useEffect(() => { sayAloud(s.say, s.id); prefetchLines(STORY.slice(i + 1, i + 3).map((x) => ({ id: x.id, text: x.say }))); return () => stopVoice(); }, [i]);
+  useEffect(() => { sayAloud(s.say, s.id); prefetchLines(SCENES.slice(i + 1, i + 3).map((x) => ({ id: x.id, text: x.say }))); return () => stopVoice(); }, [i]);
   useEffect(() => { audio.music('menu'); }, []);
   // İleri düğmesi: tek dokunuşta sonraki sahne. Ekrana dokunmak önce yazıyı tamamlar, ikinci dokunuş geçer.
-  const advance = () => { stopVoice(); audio.play('tap'); if (i + 1 >= STORY.length) onDone(); else setI(i + 1); };
+  const advance = () => { stopVoice(); audio.play('tap'); if (i + 1 >= SCENES.length) onDone(); else setI(i + 1); };
   const next = () => { if (!tw.done) { tw.finish(); return; } advance(); };
   return (
     <div className="story" data-testid="hikaye" data-step={i} onClick={next}>
       <div className="story-top" onClick={(e) => e.stopPropagation()}>
-        <span className="st-k">{replay ? 'Hikâye' : 'ODİ · Sesin Yolu'}</span>
+        <span className="st-k">{final ? 'Final' : replay ? 'Hikâye' : 'ODİ · Sesin Yolu'}</span>
         <button type="button" className="story-skip" onClick={() => { stopVoice(); onDone(); }}>Atla</button>
       </div>
       <div className="story-scene"><div className={`scene${s.dark ? ' dark' : ''}`} key={i}>{s.scene()}</div></div>
-      <SpeechPanel text={s.say} typed={tw.shown} typing={!tw.done} index={i} total={STORY.length} mood={s.mood} onNext={advance} />
+      <SpeechPanel text={s.say} typed={tw.shown} typing={!tw.done} index={i} total={SCENES.length} mood={s.mood} onNext={advance} />
     </div>
   );
 }

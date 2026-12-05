@@ -62,7 +62,9 @@ export const KG_ODUL = {
  */
 export type KgSayac = 'depo-topla' | 'malzeme' | 'malzeme-kullan' | 'insaat' | 'yardim' | 'vaka' | 'vaka-tekrar' | 'vaka-3yildiz'
   | 'ton' | 'ton-iyi' | 'timpano' | 'oyun' | 'konsult' | 'bolum' | 'gunluk' | 'dekor-yerlestir' | 'ziyaret';
-export type KgDurum = `bina:${BuildingId}` | 'bina-toplam' | 'defter' | 'defter-yildiz' | 'patoloji' | 'bolge' | 'takim' | 'hikaye' | 'kamp-sv' | 'dekor';
+export type KgDurum = `bina:${BuildingId}` | 'bina-toplam' | 'defter' | 'defter-yildiz' | 'patoloji' | 'bolge' | 'takim' | 'hikaye' | 'kamp-sv' | 'dekor'
+  /** 2.0 (Perde 2): araştırma seviyeleri toplamı, yoldaş yıldızları, takımın Işık Kulesi, Büyük Sessizlik toplam hasarı, Zor Yol yıldızı, güç */
+  | 'arastirma' | 'yoldas-yildiz' | 'kule' | 'sessizlik' | 'zor-yildiz' | 'guc';
 export type KgOlcut = KgSayac | KgDurum;
 export const KG_SAYACLAR: KgSayac[] = ['depo-topla', 'malzeme', 'malzeme-kullan', 'insaat', 'yardim', 'vaka', 'vaka-tekrar', 'vaka-3yildiz', 'ton', 'ton-iyi', 'timpano', 'oyun', 'konsult', 'bolum', 'gunluk', 'dekor-yerlestir', 'ziyaret'];
 /** kamp büyümesine (Kamp Seviyesi, dekor, ziyaret) bağlı ölçütler: büyüme sistemi yoksa bu adımlar gösterilmez */
@@ -150,6 +152,127 @@ export const KG_HIKAYE: KgBolumDef[] = [
       B('merkez', 7, 'Odyoloji Merkezi’ni Sv 7’ye yükselt', 'kamp'),
       B('revir', 6, 'Odyoloji Kliniği’ni Sv 6’ya yükselt', 'klinik'),
       { id: 'defter-25', text: 'Vaka Defteri’nde 25 vaka biriktir', olcut: 'defter', need: 25, art: 'defter', sart: { ozellik: 'vaka', bina: ['revir', 1] } },
+    ] },
+  // ---- 2.0 Perde 2 (docs/surum-2/plan.md §4): Büyük Sessizlik geri döner; araştırma, yoldaşlar, Işık Kulesi, Zor Yol ve güç
+  { no: 11, title: 'Sessizlik Geri Döner', intro: 'kg-h11-giris', outro: 'kg-h11-son', reward: { kristal: 15, kampXp: 450, sesTasi: 60 },
+    steps: [
+      { id: 'ses-1000', text: 'Büyük Sessizlik’e 1.000 hasar ver', olcut: 'sessizlik', need: 1000, art: 'bolum' },
+      { id: 'merkez-9', text: 'Odyoloji Merkezi’ni Sv 9’a yükselt', olcut: 'bina:merkez', need: 9, art: 'kamp' },
+      { id: 'takim-2', text: 'Bir takımda ol', olcut: 'takim', need: 1, art: 'takim', ya: { id: 'ya-insaat-3', text: 'Bu bölümde 3 inşaat başlat', olcut: 'insaat', need: 3, art: 'insaat' } },
+    ] },
+  { no: 12, title: 'Bilginin Işığı', intro: 'kg-h12-giris', outro: 'kg-h12-son', reward: { kristal: 15, kampXp: 480, sesTasi: 80 },
+    steps: [
+      { id: 'arastirma-3', text: 'Araştırmalarda toplam 3 seviyeye ulaş', olcut: 'arastirma', need: 3, art: 'ton' },
+      { id: 'lab-10', text: 'Odyometri Odası’nı Sv 10’a yükselt', olcut: 'bina:laboratuvar', need: 10, art: 'ton' },
+      { id: 'guc-12k', text: 'Gücünü 12.000’e çıkar', olcut: 'guc', need: 12000, art: 'yildiz' },
+    ] },
+  { no: 13, title: 'Yol Arkadaşları', intro: 'kg-h13-giris', outro: 'kg-h13-son', reward: { kristal: 18, kampXp: 520, sesTasi: 100 },
+    steps: [
+      { id: 'yoldas-1', text: 'Bir yoldaşa ilk yıldızını ver', olcut: 'yoldas-yildiz', need: 1, art: 'yildiz' },
+      { id: 'merkez-11', text: 'Odyoloji Merkezi’ni Sv 11’e yükselt', olcut: 'bina:merkez', need: 11, art: 'kamp' },
+      { id: 'depo-11', text: 'Kulak Deposu’nu Sv 11’e yükselt', olcut: 'bina:depo', need: 11, art: 'depo' },
+    ] },
+  { no: 14, title: 'Gürültü Bekçisi', intro: 'kg-h14-giris', outro: 'kg-h14-son', reward: { kristal: 18, kampXp: 560, sesTasi: 120 },
+    steps: [
+      { id: 'ses-15k', text: 'Büyük Sessizlik’e toplam 15.000 hasar ver', olcut: 'sessizlik', need: 15000, art: 'bolum' },
+      { id: 'revir-11', text: 'Odyoloji Kliniği’ni Sv 11’e yükselt', olcut: 'bina:revir', need: 11, art: 'klinik' },
+      { id: 'bina-140', text: 'Binalarının seviyeleri toplamı 140 olsun', olcut: 'bina-toplam', need: 140, art: 'kamp' },
+    ] },
+  { no: 15, title: 'Işık Kulesi', intro: 'kg-h15-giris', outro: 'kg-h15-son', reward: { kristal: 20, kampXp: 600, sesTasi: 140 },
+    steps: [
+      { id: 'kule-2', text: 'Takımının Işık Kulesi’ni Sv 2’ye çıkarın', olcut: 'kule', need: 2, art: 'takim', ya: { id: 'ya-insaat-10', text: 'Bu bölümde 10 inşaat başlat', olcut: 'insaat', need: 10, art: 'insaat' } },
+      { id: 'merkez-13', text: 'Odyoloji Merkezi’ni Sv 13’e yükselt', olcut: 'bina:merkez', need: 13, art: 'kamp' },
+      { id: 'arastirma-10', text: 'Araştırmalarda toplam 10 seviyeye ulaş', olcut: 'arastirma', need: 10, art: 'ton' },
+    ] },
+  { no: 16, title: 'Zor Yol’un Kapısı', intro: 'kg-h16-giris', outro: 'kg-h16-son', reward: { kristal: 20, kampXp: 650, sesTasi: 160 },
+    steps: [
+      { id: 'zor-3', text: 'Zor Yol’da 3 yıldız topla', olcut: 'zor-yildiz', need: 3, art: 'harita' },
+      { id: 'atolye-13', text: 'İşitme Cihazı Atölyesi’ni Sv 13’e yükselt', olcut: 'bina:atolye', need: 13, art: 'insaat' },
+      { id: 'guc-30k', text: 'Gücünü 30.000’e çıkar', olcut: 'guc', need: 30000, art: 'yildiz' },
+    ] },
+  { no: 17, title: 'Çınlamayı Dindir', intro: 'kg-h17-giris', outro: 'kg-h17-son', reward: { kristal: 22, kampXp: 700, sesTasi: 180 },
+    steps: [
+      { id: 'ses-40k', text: 'Büyük Sessizlik’e toplam 40.000 hasar ver', olcut: 'sessizlik', need: 40000, art: 'bolum' },
+      { id: 'merkez-15', text: 'Odyoloji Merkezi’ni Sv 15’e yükselt', olcut: 'bina:merkez', need: 15, art: 'kamp' },
+      { id: 'yoldas-4', text: 'Yoldaşlarında toplam 4 yıldız topla', olcut: 'yoldas-yildiz', need: 4, art: 'yildiz' },
+    ] },
+  { no: 18, title: 'Derin Bilgi', intro: 'kg-h18-giris', outro: 'kg-h18-son', reward: { kristal: 22, kampXp: 750, sesTasi: 200 },
+    steps: [
+      { id: 'arastirma-25', text: 'Araştırmalarda toplam 25 seviyeye ulaş', olcut: 'arastirma', need: 25, art: 'ton' },
+      { id: 'tedavi-15', text: 'Tedavi Odası’nı Sv 15’e yükselt', olcut: 'bina:tedavi', need: 15, art: 'malzeme' },
+      { id: 'kampsv-24', text: 'Kamp Seviyesi 24’e ulaş', olcut: 'kamp-sv', need: 24, art: 'kamp' },
+    ] },
+  { no: 19, title: 'Taşların Şarkısı', intro: 'kg-h19-giris', outro: 'kg-h19-son', reward: { kristal: 25, kampXp: 800, sesTasi: 220 },
+    steps: [
+      { id: 'bina-200', text: 'Binalarının seviyeleri toplamı 200 olsun', olcut: 'bina-toplam', need: 200, art: 'kamp' },
+      { id: 'merkez-17', text: 'Odyoloji Merkezi’ni Sv 17’ye yükselt', olcut: 'bina:merkez', need: 17, art: 'kamp' },
+      { id: 'zor-15', text: 'Zor Yol’da 15 yıldız topla', olcut: 'zor-yildiz', need: 15, art: 'harita' },
+    ] },
+  { no: 20, title: 'Yarı Yol', intro: 'kg-h20-giris', outro: 'kg-h20-son', reward: { kristal: 25, kampXp: 850, sesTasi: 240 },
+    steps: [
+      { id: 'guc-55k', text: 'Gücünü 55.000’e çıkar', olcut: 'guc', need: 55000, art: 'yildiz' },
+      { id: 'merkez-18', text: 'Odyoloji Merkezi’ni Sv 18’e yükselt', olcut: 'bina:merkez', need: 18, art: 'kamp' },
+      { id: 'ses-80k', text: 'Büyük Sessizlik’e toplam 80.000 hasar ver', olcut: 'sessizlik', need: 80000, art: 'bolum' },
+    ] },
+  { no: 21, title: 'Işık Özü', intro: 'kg-h21-giris', outro: 'kg-h21-son', reward: { kristal: 28, kampXp: 900, sesTasi: 260, isikOzu: 5 },
+    steps: [
+      { id: 'merkez-19', text: 'Odyoloji Merkezi’ni Sv 19’a yükselt', olcut: 'bina:merkez', need: 19, art: 'kamp' },
+      { id: 'depo-20', text: 'Kulak Deposu’nu Sv 20’ye yükselt', olcut: 'bina:depo', need: 20, art: 'depo' },
+      { id: 'yoldas-8', text: 'Yoldaşlarında toplam 8 yıldız topla', olcut: 'yoldas-yildiz', need: 8, art: 'yildiz' },
+    ] },
+  { no: 22, title: 'Yankı Bekçisi', intro: 'kg-h22-giris', outro: 'kg-h22-son', reward: { kristal: 28, kampXp: 950, sesTasi: 280, isikOzu: 6 },
+    steps: [
+      { id: 'ses-120k', text: 'Büyük Sessizlik’e toplam 120.000 hasar ver', olcut: 'sessizlik', need: 120000, art: 'bolum' },
+      { id: 'arastirma-45', text: 'Araştırmalarda toplam 45 seviyeye ulaş', olcut: 'arastirma', need: 45, art: 'ton' },
+      { id: 'revir-20', text: 'Odyoloji Kliniği’ni Sv 20’ye yükselt', olcut: 'bina:revir', need: 20, art: 'klinik' },
+    ] },
+  { no: 23, title: 'Kristal Kamp', intro: 'kg-h23-giris', outro: 'kg-h23-son', reward: { kristal: 30, kampXp: 1000, sesTasi: 300, isikOzu: 8 },
+    steps: [
+      { id: 'merkez-21', text: 'Odyoloji Merkezi’ni Sv 21’e yükselt', olcut: 'bina:merkez', need: 21, art: 'kamp' },
+      { id: 'bina-250', text: 'Binalarının seviyeleri toplamı 250 olsun', olcut: 'bina-toplam', need: 250, art: 'kamp' },
+      { id: 'kule-5', text: 'Takımının Işık Kulesi’ni Sv 5’e çıkarın', olcut: 'kule', need: 5, art: 'takim', ya: { id: 'ya-insaat-40', text: 'Bu bölümde 40 inşaat başlat', olcut: 'insaat', need: 40, art: 'insaat' } },
+    ] },
+  { no: 24, title: 'Basınç ve Denge', intro: 'kg-h24-giris', outro: 'kg-h24-son', reward: { kristal: 30, kampXp: 1050, sesTasi: 320, isikOzu: 9 },
+    steps: [
+      { id: 'denge-20', text: 'Vestibüler Laboratuvar’ı Sv 20’ye yükselt', olcut: 'bina:denge', need: 20, art: 'insaat' },
+      { id: 'zor-45', text: 'Zor Yol’da 45 yıldız topla', olcut: 'zor-yildiz', need: 45, art: 'harita' },
+      { id: 'guc-85k', text: 'Gücünü 85.000’e çıkar', olcut: 'guc', need: 85000, art: 'yildiz' },
+    ] },
+  { no: 25, title: 'Efsane Yolu', intro: 'kg-h25-giris', outro: 'kg-h25-son', reward: { kristal: 32, kampXp: 1100, sesTasi: 340, isikOzu: 10 },
+    steps: [
+      { id: 'merkez-23', text: 'Odyoloji Merkezi’ni Sv 23’e yükselt', olcut: 'bina:merkez', need: 23, art: 'kamp' },
+      { id: 'arastirma-65', text: 'Araştırmalarda toplam 65 seviyeye ulaş', olcut: 'arastirma', need: 65, art: 'ton' },
+      { id: 'yoldas-13', text: 'Yoldaşlarında toplam 13 yıldız topla', olcut: 'yoldas-yildiz', need: 13, art: 'yildiz' },
+    ] },
+  { no: 26, title: 'İlacın Gölgesi', intro: 'kg-h26-giris', outro: 'kg-h26-son', reward: { kristal: 34, kampXp: 1150, sesTasi: 360, isikOzu: 12 },
+    steps: [
+      { id: 'ses-200k', text: 'Büyük Sessizlik’e toplam 200.000 hasar ver', olcut: 'sessizlik', need: 200000, art: 'bolum' },
+      { id: 'tedavi-24', text: 'Tedavi Odası’nı Sv 24’e yükselt', olcut: 'bina:tedavi', need: 24, art: 'malzeme' },
+      { id: 'zor-60', text: 'Zor Yol’da 60 yıldız topla', olcut: 'zor-yildiz', need: 60, art: 'harita' },
+    ] },
+  { no: 27, title: 'Işık Kademesi', intro: 'kg-h27-giris', outro: 'kg-h27-son', reward: { kristal: 36, kampXp: 1200, sesTasi: 380, isikOzu: 14 },
+    steps: [
+      { id: 'merkez-26', text: 'Odyoloji Merkezi’ni Sv 26’ya yükselt', olcut: 'bina:merkez', need: 26, art: 'kamp' },
+      { id: 'bina-310', text: 'Binalarının seviyeleri toplamı 310 olsun', olcut: 'bina-toplam', need: 310, art: 'kamp' },
+      { id: 'guc-115k', text: 'Gücünü 115.000’e çıkar', olcut: 'guc', need: 115000, art: 'yildiz' },
+    ] },
+  { no: 28, title: 'Bütün Yoldaşlar', intro: 'kg-h28-giris', outro: 'kg-h28-son', reward: { kristal: 38, kampXp: 1250, sesTasi: 400, isikOzu: 16 },
+    steps: [
+      { id: 'yoldas-18', text: 'Yoldaşlarında toplam 18 yıldız topla', olcut: 'yoldas-yildiz', need: 18, art: 'yildiz' },
+      { id: 'arastirma-90', text: 'Araştırmalarda toplam 90 seviyeye ulaş', olcut: 'arastirma', need: 90, art: 'ton' },
+      { id: 'merkez-27', text: 'Odyoloji Merkezi’ni Sv 27’ye yükselt', olcut: 'bina:merkez', need: 27, art: 'kamp' },
+    ] },
+  { no: 29, title: 'Son Hazırlık', intro: 'kg-h29-giris', outro: 'kg-h29-son', reward: { kristal: 40, kampXp: 1300, sesTasi: 420, isikOzu: 18 },
+    steps: [
+      { id: 'merkez-28', text: 'Odyoloji Merkezi’ni Sv 28’e yükselt', olcut: 'bina:merkez', need: 28, art: 'kamp' },
+      { id: 'zor-90', text: 'Zor Yol’da 90 yıldız topla', olcut: 'zor-yildiz', need: 90, art: 'harita' },
+      { id: 'ses-300k', text: 'Büyük Sessizlik’e toplam 300.000 hasar ver', olcut: 'sessizlik', need: 300000, art: 'bolum' },
+    ] },
+  { no: 30, title: 'Sessizliğin Sonu', intro: 'kg-h30-giris', outro: 'kg-h30-son', reward: { kristal: 60, kampXp: 1500, sesTasi: 500, isikOzu: 25 },
+    steps: [
+      { id: 'merkez-30', text: 'Odyoloji Merkezi’ni Sv 30’a yükselt', olcut: 'bina:merkez', need: 30, art: 'kamp' },
+      { id: 'bina-360', text: 'Bütün binaları en yüksek seviyeye çıkar (toplam 360)', olcut: 'bina-toplam', need: 360, art: 'kamp' },
+      { id: 'guc-150k', text: 'Gücünü 150.000’e çıkar', olcut: 'guc', need: 150000, art: 'yildiz' },
     ] },
 ];
 

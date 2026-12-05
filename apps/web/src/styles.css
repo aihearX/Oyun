@@ -1494,3 +1494,8 @@ html.buyuk-yazi .online-row.compact .or-avs { display:none; }
 .sessizlik .ss-bekci.yenildi { opacity:.8; }
 .sessizlik .ss-ders { margin:8px 0 4px; padding:8px 10px; border-radius:10px; background:rgba(46,230,214,.12); font-size:0.9rem; }
 .sessizlik .gap6 { gap:6px; }
+/* 2.0 ses anısı (ResultScreen; content hikaye2.ts) */
+.result-ani { width:100%; display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; text-align:left; background:rgba(46,230,214,.12); border:2px solid rgba(46,230,214,.35); border-radius:var(--radius); padding:10px 12px; opacity:0; transform:translateY(8px); transition:opacity .35s, transform .35s; }
+.result-ani[data-show='yes'] { opacity:1; transform:none; }
+.result-ani .rb-body { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.result-ani .rb-body small { color:var(--teal,#2ee6d6); font-weight:800; }

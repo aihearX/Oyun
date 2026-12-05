@@ -26,3 +26,4 @@ export * from './kamp-susler';
 export * from './kamp-gorev';
 export * from './biliyor-muydun';
 export * from './metin';
+export * from './hikaye2';

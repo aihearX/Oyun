@@ -523,7 +523,7 @@ describe('Kampın Hikâyesi: takımsız "ya da" yolu (Ö2)', () => {
     try {
       // sürüm öncesi kayıt: "ya da" tablosu yok; 6. bölümün ortasında takımlı (takıma katıldı, 2 yardım) ve eski sayaçlar dolu
       let srv = await startServer(opts);
-      ins(srv, 'porta', 'ESKI61', 5, 'takimX'); ins(srv, 'pbitti', 'ESKI62', 10, null); ins(srv, 'psekiz', 'ESKI63', 7, null);
+      ins(srv, 'porta', 'ESKI61', 5, 'takimX'); ins(srv, 'pbitti', 'ESKI62', 30, null); ins(srv, 'psekiz', 'ESKI63', 7, null);
       srv.app.run(() => { kgBump(srv.app, 'porta', 'yardim', 2); kgBump(srv.app, 'porta', 'vaka', 20); kgBump(srv.app, 'porta', 'vaka-tekrar', 4); kgBump(srv.app, 'porta', 'ton', 9); });
       srv.app.db.raw.exec('DROP TABLE kg_story_base;');
       await srv.close();
@@ -536,7 +536,7 @@ describe('Kampın Hikâyesi: takımsız "ya da" yolu (Ö2)', () => {
         // takım yolu ilerlemesi olduğu gibi; eski sayaçlar "ya da" adımını kendiliğinden bitirmez (taban ilk bakışta yazılır)
         expect(s.chapter!.steps.map((x) => [x.id, x.progress, x.done, x.ya!.progress])).toEqual([['takim', 1, true, 0], ['yardim-3', 2, false, i], ['konsult-1', 0, false, 0]]);
         srv.app.run(() => kgBump(srv.app, 'porta', 'ton', 1)); // açılışlar arasında 1 tur: ikinci açılışta 1/3 (taban değişmedi)
-        expect(st(srv, 'pbitti')).toMatchObject({ chapter: null, claimed: 10 });
+        expect(st(srv, 'pbitti')).toMatchObject({ chapter: null, claimed: 30 }); // 2.0: hikâye 30 bölüm
         const s8 = st(srv, 'psekiz');
         expect(s8.chapter?.no).toBe(8);
         expect(s8.chapter!.steps.some((x) => x.ya)).toBe(false);

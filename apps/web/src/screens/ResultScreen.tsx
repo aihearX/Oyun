@@ -1,4 +1,5 @@
 import { LOCAL_JETON_DAILY_MAX, type LevelSpec, type MechanicId, type RunResult } from '@odi/shared';
+import { sesAnisi } from '@odi/content';
 import { HUMAN_JOURNEY, MECHANICS, TIER_NAMES, achievementById, achievementDesc, achievementName, cardById, cosmeticById, modifierNames, BIOMES, type RewardItem } from '@odi/content';
 import { RAHAT_TEXT, damageNote, earnLines, levelProgress, lossView, runTimeSec, star2View, star3View, starHead, sureYazi, type RunSummary } from '@odi/meta';
 import { audio } from '@odi/audio';
@@ -31,6 +32,8 @@ import { shieldResultLine, type ShieldGift } from '../kalkan';
 
 interface Props {
   spec: LevelSpec; result: RunResult; summary: RunSummary; onRetry: () => void; onNext: () => void; onMap: () => void; challenge?: Invite | null; demo?: boolean; runId?: string;
+  /** 2.0: 40. bölüm ilk kez bitince final sahnesini aç */
+  onFinal?: () => void;
   /** haritaya gelinince kendiliğinden başlayacak anlatıcı turları (ftue/map-intro.ts mapIntroQueue): doluysa "Sonraki" yerine "Haritaya dön" */
   mapIntro?: readonly string[];
   /** haritanın dönüş sahnesinde bekleyen bölge canlanması, çiçeklenmesi / hazine (ftue/map-intro.ts mapRevealPending): doluysa da "Haritaya dön" (YN-114, YN-136) */
@@ -62,7 +65,7 @@ function useCountUp(from: number, to: number, active: boolean, ms: number, insta
 }
 
 /** Ödül anı: yıldızlar tek tek uçar, skor sayar, rekor rozeti, XP dolar, jetonlar cüzdana uçar, açılımlar kartla gelir. */
-export function ResultScreen({ spec, result, summary, onRetry, onNext, onMap, challenge, demo, runId, mapIntro, reveal, ease, easeNext, rahatOffer, onRahat, gift }: Props) {
+export function ResultScreen({ spec, result, summary, onRetry, onNext, onMap, challenge, demo, runId, mapIntro, reveal, ease, easeNext, rahatOffer, onRahat, gift, onFinal }: Props) {
   const store = useStore();
   const feat = useFeatures(); const raceOpen = feat.open('race');
   // Tüy Dede'nin Notu: ara sıra (ilk bölümde anlatıcı turu var; sıklık sınırı pickNote'ta), tamamlanınca altta
@@ -395,6 +398,15 @@ export function ResultScreen({ spec, result, summary, onRetry, onNext, onMap, ch
             <aside className="result-bilgi" ref={bilgiRef} data-toast-under data-show={step >= S + 2 ? 'yes' : 'no'} data-testid="biliyor-muydun" data-bolum={spec.number} data-kisa={bilgiKisa ? '1' : undefined} aria-label="Biliyor muydun?">
               <Art name="bulb" size={26} className="rb-art" />
               <span className="rb-body"><small>Biliyor muydun?</small><span>{bilgi}</span></span>
+            </aside>
+          )}
+
+          {/* 2.0 ses anısı: bölüm ilk kez bitince ninninin o yerdeki anısı (content hikaye2.ts); 40. bölümde final sahnesi */}
+          {result.completed && summary.firstClear && sesAnisi(spec.number) && (
+            <aside className="result-ani" data-testid="ses-anisi" data-show={step >= S + 2 ? 'yes' : 'no'} aria-label="Ses anısı">
+              <Art name="note" size={24} className="rb-art" />
+              <span className="rb-body"><small>Ses anısı</small><span>{sesAnisi(spec.number)}</span></span>
+              {last && onFinal && <button className="btn small" data-testid="final-ac" onClick={(e) => { e.stopPropagation(); onFinal(); }}>Hikâyenin devamı</button>}
             </aside>
           )}
 

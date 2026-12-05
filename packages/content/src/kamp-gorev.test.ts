@@ -159,7 +159,7 @@ describe('Hasta Vakaları: içerik', () => {
 describe('Kamp Görevleri: tanımlar', () => {
   const lineIds = KG_HIKAYE.flatMap((c) => [c.intro, c.outro]);
   it('hikâye: 10 bölüm, her biri 3 adım, eşsiz kimlik, Tüy Dede satır kimliği biçimi, Türkçe metin', () => {
-    expect(KG_HIKAYE.map((c) => c.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(KG_HIKAYE.map((c) => c.no)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1)); // 2.0: Perde 2 (11-30)
     expect(dupes(lineIds)).toEqual([]);
     for (const id of lineIds) expect(id).toMatch(/^kg-h\d+-(giris|son)$/);
     for (const c of KG_HIKAYE) {
@@ -170,7 +170,7 @@ describe('Kamp Görevleri: tanımlar', () => {
     }
     // takıma bağlı her hikâye adımının takımsız "ya da" eşdeğeri var (Ö2: takımsız oyuncu 5. bölümde durmasın); "ya da" adımı
     // sayaçtır (bölüm açıldıktan sonra yapılanı sayar), kendisi takım istemez, kimliği bölümde eşsiz, metni Türkçe
-    const TAKIM_OLCUT = ['takim', 'yardim', 'konsult', 'ziyaret'];
+    const TAKIM_OLCUT = ['takim', 'yardim', 'konsult', 'ziyaret', 'kule']; // 2.0: Işık Kulesi takım yapısı
     for (const c of KG_HIKAYE) for (const s of c.steps) {
       const takimli = TAKIM_OLCUT.includes(s.olcut) || !!s.sart?.takim;
       expect(!!s.ya, `${c.no}.${s.id}: takımsız "ya da"`).toBe(takimli);
@@ -183,7 +183,7 @@ describe('Kamp Görevleri: tanımlar', () => {
       expect(s.ya.text.startsWith('Bu bölümde')).toBe(true); // dürüst: önceki birikim sayılmaz
       expect(dupes([...c.steps.map((x) => x.id), ...c.steps.flatMap((x) => (x.ya ? [x.ya.id] : []))])).toEqual([]);
     }
-    expect(KG_HIKAYE.filter((c) => c.steps.some((s) => s.ya)).map((c) => c.no)).toEqual([6, 7]);
+    expect(KG_HIKAYE.filter((c) => c.steps.some((s) => s.ya)).map((c) => c.no)).toEqual([6, 7, 11, 15, 23]); // 2.0: Perde 2'de takım adımları (11, 15, 23) da takımsız "ya da" yoluyla
     // büyüme sistemine bağlı adımı olmayan bölümler büyüme olmadan da bitirilebilir
     expect(KG_HIKAYE.filter((c) => c.steps.every((s) => KG_BUYUME_OLCUT.includes(s.olcut))).length).toBe(1);
   });
@@ -214,7 +214,7 @@ describe('Kamp Görevleri: tanımlar', () => {
       if (r.malzeme) expect(REMEDIES.some((m) => m.id === r.malzeme)).toBe(true);
       for (const t of odulMetni(r)) sane(t, 'odul');
       expect(r.jeton ?? 0).toBeLessThanOrEqual(150);
-      expect(r.kristal ?? 0).toBeLessThanOrEqual(15);
+      expect(r.kristal ?? 0).toBeLessThanOrEqual(60); // 2.0 Perde 2 ödülleri daha büyük (aylar süren bölümler)
     }
     // görevlere özel süslerin ikisi de bir görev ödülü (kamp büyümesi kataloğu: from 'gorev')
     for (const d of DECORATIONS.filter((x) => x.from.includes('gorev'))) expect(rewards.some((r) => r.dekor === d.id), d.id).toBe(true);

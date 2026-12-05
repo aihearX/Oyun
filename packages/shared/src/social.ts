@@ -1808,6 +1808,8 @@ export interface EvtMap {
 /** kamp görevi ödülü (hepsi isteğe bağlı) */
 export interface KampOdul {
   jeton?: number; kristal?: number;
+  /** 2.0 malzemeleri */
+  sesTasi?: number; isikOzu?: number;
   /** Kamp XP (kamp büyümesi sistemi) */
   kampXp?: number;
   m5?: number; m60?: number;

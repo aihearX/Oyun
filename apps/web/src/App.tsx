@@ -172,7 +172,7 @@ type Sub = 'skills' | 'settings' | 'achievements' | 'album' | 'glossary' | 'ward
 const SUBS: readonly Sub[] = ['skills', 'settings', 'achievements', 'album', 'glossary', 'wardrobe', 'info'];
 const TAB_TITLE: Record<Tab, string> = { map: '', today: 'Bugün', camp: 'Kamp', team: 'Takım', profile: 'Profil' };
 type Route =
-  | { name: 'title' } | { name: 'wait' } | { name: Tab } | { name: Sub; back: Tab } | { name: 'story'; replay?: boolean; back?: Tab }
+  | { name: 'title' } | { name: 'wait' } | { name: Tab } | { name: Sub; back: Tab } | { name: 'story'; replay?: boolean; back?: Tab; /** 2.0 final sahnesi */ final?: boolean }
   | (SocialRoute & { back: Tab; key?: number })
   | { name: 'intro'; spec: LevelSpec; extras: Extras; skills?: PlayerSkills; ease?: LevelEase; gift?: ShieldGift }
   /** ease: bu denemenin uyarlanabilir yardımı (YN-113; bölüm üretildiği andaki kayıp serisiyle); gift: bölüme eklenen kalkan (YN-192) */
@@ -411,7 +411,7 @@ export function App() {
       <TitleScreen returning={returning} invite={invite} onChallenge={() => { store.touchDay(); if (invite) play(invite.level); }} onStart={start} onHesap={!bot && kurtarmaUcu() ? () => setHesapSayfa(true) : undefined} />
       {hesapSayfa && <Suspense fallback={null}><KurtarmaSheet onClose={() => setHesapSayfa(false)} /></Suspense>}
     </>;
-    case 'story': { const r = route; return <StoryScreen replay={r.replay} onDone={() => { store.ftueStoryDone(); if (r.replay) setRoute({ name: 'settings', back: r.back ?? 'profile' }); else play(1); }} />; }
+    case 'story': { const r = route; if (r.final) return <StoryScreen final onDone={() => setRoute({ name: 'map' })} />; return <StoryScreen replay={r.replay} onDone={() => { store.ftueStoryDone(); if (r.replay) setRoute({ name: 'settings', back: r.back ?? 'profile' }); else play(1); }} />; }
     case 'map': return withTabs('map', <><MapScreen onPlay={play} onToday={() => tab('today')} />{isOpen('events', cleared, store.ftue) && <EventsFab onOpen={() => nav.open({ name: 'events' })} />}</>);
     case 'today': return withTabs('today', <TodayScreen onInfo={() => openSub('today')('info')} />);
     case 'camp': return withTabs('camp', <CampScreen />);
@@ -447,7 +447,7 @@ export function App() {
         setRoute({ name: 'result', spec: r.spec, result, summary, runId, gift: r.gift, ...easeLines(r.spec, r.ease, result.completed) });
       }}
       onQuit={() => setRoute(r.race ? (r.race.team ? { name: 'team' } : { name: 'race', back: 'team', key: Date.now() }) : { name: 'map' })} />; }
-    case 'result': return <NavContext.Provider value={nav}><ResultScreen key={`${route.spec.id}-${route.result.score}-${route.summary.xpAfter}`} spec={route.spec} result={route.result} summary={route.summary} demo={route.demo} runId={route.runId} challenge={invite} mapIntro={route.demo ? demoMapIntro() : mapIntroQueue(cleared, store.ftue)} reveal={route.demo ? route.reveal : mapReveal(store.progress)} ease={route.ease} easeNext={route.easeNext} gift={route.gift} rahatOffer={route.demo ? !!route.rahatOffer : rahatOffer(route.spec, store.progress[route.spec.number])} onRetry={() => play(route.spec.number)} onRahat={() => play(route.spec.number, { rahat: true })} onNext={() => play(route.spec.number + 1)} onMap={() => setRoute({ name: 'map' })} /></NavContext.Provider>;
+    case 'result': return <NavContext.Provider value={nav}><ResultScreen key={`${route.spec.id}-${route.result.score}-${route.summary.xpAfter}`} spec={route.spec} result={route.result} summary={route.summary} demo={route.demo} runId={route.runId} challenge={invite} mapIntro={route.demo ? demoMapIntro() : mapIntroQueue(cleared, store.ftue)} reveal={route.demo ? route.reveal : mapReveal(store.progress)} ease={route.ease} easeNext={route.easeNext} gift={route.gift} rahatOffer={route.demo ? !!route.rahatOffer : rahatOffer(route.spec, store.progress[route.spec.number])} onRetry={() => play(route.spec.number)} onRahat={() => play(route.spec.number, { rahat: true })} onNext={() => play(route.spec.number + 1)} onMap={() => setRoute({ name: 'map' })} onFinal={() => setRoute({ name: 'story', final: true })} /></NavContext.Provider>;
     case 'skills': return <SkillsScreen onBack={() => setRoute({ name: route.back })} />;
     case 'settings': return <SettingsScreen onBack={() => setRoute({ name: route.back })} onReplay={() => setRoute({ name: 'story', replay: true, back: route.back })} onReset={() => setRoute({ name: 'title' })} />;
     case 'achievements': return <AchievementsScreen onBack={() => setRoute({ name: route.back })} />;

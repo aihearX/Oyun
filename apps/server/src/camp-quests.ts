@@ -4,6 +4,7 @@
  * anlık durumdan (bina seviyeleri, Vaka Defteri, bölge) hesaplanır. Her ödül tam bir kez alınır (kg_claim birincil anahtarı).
  */
 import { BINA_KUR, BUILDINGS, type BuildingId, type KampOdul, type KgBasamak, type KgBolum, type KgGorev, type KgGorevYa, type KgHafta, type KgState, type OpMap } from '@odi/shared';
+import { oyuncuGucu } from './guc';
 import {
   HUMAN_JOURNEY, KG_ACILIS, KG_BASARI, KG_BUYUME_OLCUT, KG_GUNLUK, KG_HAFTA, KG_HAFTA_ODUL, KG_HIKAYE, KG_KURAL, KG_ODUL, KG_SAYACLAR,
   PATHOLOGY_IDS, REMEDY_INV_CAP, VAKALAR, kgHash, kgRng, kgSesli, remedyById,
@@ -80,6 +81,13 @@ export function metricValue(app: App, pid: string, o: KgOlcut, scope: 'all' | 'd
     case 'hikaye': return app.db.get<{ n: number }>("SELECT COUNT(*) AS n FROM kg_claim WHERE player_id = ? AND ref LIKE 'hikaye:%'", pid)!.n;
     case 'kamp-sv': return campLevel(app, pid);
     case 'dekor': return decorCount(app, pid);
+    // 2.0 Perde 2
+    case 'arastirma': return app.db.get<{ n: number }>('SELECT COALESCE(SUM(level), 0) AS n FROM arastirma WHERE player_id = ?', pid)!.n;
+    case 'yoldas-yildiz': return app.db.get<{ n: number }>('SELECT COALESCE(SUM(yildiz), 0) AS n FROM yoldas WHERE player_id = ?', pid)!.n;
+    case 'kule': { const t = app.player(pid).team_id; return t ? app.db.get<{ n: number }>('SELECT kule_level AS n FROM teams WHERE id = ?', t)?.n ?? 0 : 0; }
+    case 'sessizlik': return app.db.get<{ n: number }>('SELECT COALESCE(SUM(hasar), 0) AS n FROM sessizlik_oyuncu WHERE player_id = ?', pid)!.n;
+    case 'zor-yildiz': return app.db.get<{ n: number }>('SELECT COALESCE(SUM(stars), 0) AS n FROM zor_best WHERE player_id = ?', pid)!.n;
+    case 'guc': return oyuncuGucu(app, pid);
   }
   return 0;
 }
@@ -91,6 +99,8 @@ export function grantKampOdul(app: App, pid: string, r: KampOdul, ref: string): 
   const out: KampOdul = {};
   if (r.jeton) { app.addCurrency(pid, 'jeton', r.jeton); out.jeton = r.jeton; }
   if (r.kristal) { app.addCurrency(pid, 'kristal', r.kristal); out.kristal = r.kristal; }
+  if (r.sesTasi) { app.addCurrency(pid, 'ses_tasi', r.sesTasi); out.sesTasi = r.sesTasi; }
+  if (r.isikOzu) { app.addCurrency(pid, 'isik_ozu', r.isikOzu); out.isikOzu = r.isikOzu; }
   if (r.m5) { app.addCurrency(pid, 'm5', r.m5); out.m5 = r.m5; }
   if (r.m60) { app.addCurrency(pid, 'm60', r.m60); out.m60 = r.m60; }
   if (r.kampXp) { giveCampXp(app, pid, r.kampXp, ref); out.kampXp = r.kampXp; }
