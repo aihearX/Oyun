@@ -1,11 +1,14 @@
-import type { ChallengeState, EventReward, RankRow } from '@odi/shared';
+import { GUNUN_BOLUMU, type ChallengeState, type EventReward, type RankRow } from '@odi/shared';
+import { HUMAN_JOURNEY } from '@odi/content';
+import { gununYoldasParcasi } from '../arastirma';
 import { fail, type App, type Handlers } from '../app';
 import { dayKey } from '../time';
 import { checkRun, dayBounds, giveRewards, hash32, markDone, notify, rw } from './common';
 
 /** Günün Meydan Okuması: herkes için aynı tuzlu zorlu bölüm (günde 1), 3 deneme, en iyi skor sayılır. */
 export const CHALLENGE_TRIES = 3;
-const CHALLENGE_LEVELS = [3, 4, 5, 7, 8, 10, 11, 14, 15, 17, 18, 22, 23, 25, 27, 33];
+/** 2.0 Günün Bölümü: canavar dışındaki bütün bölümler (1.3'te 16 bölüm) */
+const CHALLENGE_LEVELS = HUMAN_JOURNEY.levels.filter((l) => l.mechanic !== 'boss' && l.number >= 2).map((l) => l.number);
 /**
  * Sıra ödülleri katılımla ölçeklenir (sahip kararı 53, YN-256). `min`: kademenin verilmesi için gereken en az katılımcı (puanı olan) sayısı.
  * 1. en az 5, 2.–3. en az 8 katılımda; 4.–10. ve ilk %10 de 8'e bağlı (az katılımda 4.'nün 2.'den çok alması olmasın; ilk %10 zaten
@@ -108,7 +111,12 @@ export const challengeHandlers: Handlers = {
     if ((me?.tries ?? 0) >= CHALLENGE_TRIES) fail('LIMIT', `Bugünkü ${CHALLENGE_TRIES} deneme hakkını kullandın. Yarın yeni meydan okuma!`);
     const score = Math.round(d.score);
     app.db.run('INSERT INTO ev_challenge_run(player_id, run_id, day, score, at) VALUES(?, ?, ?, ?, ?)', s.pid, d.runId, day, score, now);
-    if (!me) app.db.run('INSERT INTO ev_challenge(day, player_id, tries, best, best_at) VALUES(?, ?, 1, ?, ?)', day, s.pid, score, now);
+    if (!me) {
+      app.db.run('INSERT INTO ev_challenge(day, player_id, tries, best, best_at) VALUES(?, ?, 1, ?, ?)', day, s.pid, score, now);
+      // 2.0: günün ilk denemesi malzeme ve günün yoldaşından parça (günde bir kez)
+      for (const g of GUNUN_BOLUMU.odul) app.addInbox(s.pid, { kind: g.kind, amount: g.amount, ref: `gunun-bolumu:${day}` }, `Günün Bölümü ${day}`, now);
+      gununYoldasParcasi(app, s.pid, GUNUN_BOLUMU.parca);
+    }
     else if (score > me.best) app.db.run('UPDATE ev_challenge SET tries = tries + 1, best = ?, best_at = ? WHERE day = ? AND player_id = ?', score, now, day, s.pid);
     else app.db.run('UPDATE ev_challenge SET tries = tries + 1 WHERE day = ? AND player_id = ?', day, s.pid);
     return { challenge: challengeState(app, s.pid) };

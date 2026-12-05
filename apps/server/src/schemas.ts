@@ -119,6 +119,9 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   'takim2.durum': empty,
   // 2.0 ortak düşman (sessizlik.ts)
   'sessizlik.durum': empty,
+  // 2.0 Zor Yol (events/zor.ts)
+  'zor.durum': empty,
+  'zor.submit': z.object({ runId: z.string().min(1).max(64), level, completed: z.boolean(), stars: z.number().int().min(0).max(3), score: z.number().min(0).max(MAX_SCORE), timeSec: z.number().min(MIN_TIME_SEC).max(3600) }),
   'sessizlik.gorev': z.object({ gorev: z.enum(['kesif', 'koruyucu', 'destek']) }),
   'takim2.magaza.al': z.object({ urun: remedyId, yoldas: remedyId.optional() }),
   'takim2.kule.bagis': z.object({ jeton: z.number().int().min(0).max(10_000_000).optional(), sesTasi: z.number().int().min(0).max(1_000_000).optional() }),

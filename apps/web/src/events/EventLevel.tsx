@@ -13,7 +13,9 @@ import { RALLY_LATE_RUN, RALLY_WON_EXIT, rallyAlreadyWon, rallyHitText, rallyWon
 import { useNet } from '@odi/net/store';
 
 /** Bir etkinlik koşusu: hangi etkinliğe gönderileceği */
-export type EventPlay = { kind: 'ralli'; rallyId: string } | { kind: 'bayrak'; leg: number } | { kind: 'meydan' } | { kind: 'turnuva'; slot: number };
+export type EventPlay = { kind: 'ralli'; rallyId: string } | { kind: 'bayrak'; leg: number } | { kind: 'meydan' } | { kind: 'turnuva'; slot: number }
+  /** 2.0 Zor Yol (ZorYol.tsx) */
+  | { kind: 'zor'; level: number };
 /** koşudan sonra etkinlik ekranında gösterilen kısa sonuç */
 export interface EventFlash { icon: string; title: string; text: string; tone: 'ok' | 'warn'; won?: boolean; /** ralli vuruşu: yazı canlı ralli durumundan (rallyHitText) */ rally?: RallyHitFlash }
 
@@ -104,6 +106,11 @@ async function submit(play: EventPlay, r: RunResult): Promise<EventFlash> {
         const x = await c.call('challenge.submit', run);
         useEvents.setState({ challenge: x.challenge });
         return { icon: '🏅', title: `Skor: ${run.score.toLocaleString('tr-TR')}`, text: x.challenge.rank ? `Sıran: ${x.challenge.rank}. · kalan deneme ${x.challenge.maxTries - x.challenge.tries}` : 'Skor kaydedildi.', tone: 'ok' };
+      }
+      case 'zor': {
+        const x = await c.call('zor.submit', { level: play.level, ...run });
+        if (!run.completed) return { icon: '⚡', title: 'Zor Yol tamamlanmadı', text: 'Bir daha dene: engelleri ezberledikçe kolaylaşır.', tone: 'warn' };
+        return { icon: '⚡', title: `Zor Yol ${play.level}. bölüm: ${run.stars} yıldız`, text: `${x.hasar ? `Büyük Sessizlik'e −${x.hasar} hasar. ` : ''}Zor Yol toplamın: ${x.zor.toplam} yıldız.`, tone: 'ok' };
       }
       case 'turnuva': {
         const x = await c.call('tourney.submit', { slot: play.slot, ...run });

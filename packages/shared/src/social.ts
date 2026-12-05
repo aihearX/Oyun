@@ -7,6 +7,7 @@ import { KAMP2, buildCost2 } from './kamp2';
 import type { ArastirmaEtki, ArastirmaState, YoldasEtki, YoldasState } from './arastirma';
 import type { Takim2Durum } from './takim2';
 import type { SessizlikDurum, TakimGorevi } from './sessizlik';
+import type { ZorDurum } from './zoryol';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -439,6 +440,9 @@ export interface OpMap {
   /** 2.0 ortak düşman (sessizlik.ts) */
   'sessizlik.durum': { req: Record<string, never>; res: { durum: SessizlikDurum } };
   'sessizlik.gorev': { req: { gorev: TakimGorevi }; res: { durum: SessizlikDurum } };
+  /** 2.0 Zor Yol (events/zor.ts) */
+  'zor.durum': { req: Record<string, never>; res: { zor: ZorDurum } };
+  'zor.submit': { req: { runId: string; level: number; completed: boolean; stars: number; score: number; timeSec: number }; res: { zor: ZorDurum; hasar: number } };
 }
 export interface EvtMap {
   /** 2.0: Takım Puanı, kule ve malzeme istekleri değişti (her üyeye kendi durumu) */
@@ -815,7 +819,9 @@ export function leaguePointsFor(p: Pick<ProgressSubmit, 'completed' | 'stars'>, 
 // geri sayımlar gerçek etkinlik süreleridir, rakip/katılımcıların hepsi gerçek oyuncudur.
 // =====================================================================
 
-export type EventKind = 'ralli' | 'duello' | 'bayrak' | 'avi' | 'quiz' | 'gorev' | 'meydan' | 'turnuva';
+export type EventKind = 'ralli' | 'duello' | 'bayrak' | 'avi' | 'quiz' | 'gorev' | 'meydan' | 'turnuva'
+  /** 2.0 Zor Yol (zoryol.ts) */
+  | 'zor';
 export interface EventReward { kind: InboxKind; amount: number; ref: string }
 export interface EventPeriod { key: string; startsAt: number; endsAt: number }
 

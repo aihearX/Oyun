@@ -16,8 +16,9 @@ export const EVENT_META: Record<EventKind, { name: string; icon: string; tone: s
   avi: { name: 'Ses Avı', icon: '🎵', tone: 'gold', blurb: 'Notaları topla, takım şarkısını aç.' },
   quiz: { name: 'Kulak Bilgi Yarışması', icon: '🧠', tone: 'lime', blurb: 'Canlı takım quizi: 10 soru, 15 sn.' },
   gorev: { name: 'Günlük Takım Görevleri', icon: '🎯', tone: 'gold', blurb: 'Her gün 3 ortak görev, ortak sandık.' },
-  meydan: { name: 'Günün Meydan Okuması', icon: '🏅', tone: 'coral', blurb: 'Herkese aynı zorlu bölüm, 3 deneme.' },
+  meydan: { name: 'Günün Meydan Okuması', icon: '🏅', tone: 'coral', blurb: 'Herkese aynı bölüm, 3 deneme; ilk deneme Ses Taşı ve yoldaş parçası.' },
   turnuva: { name: 'Haftalık Turnuva', icon: '🏆', tone: 'teal', blurb: '5 bölüm, toplam skor, 50 kişilik grup.' },
+  zor: { name: 'Zor Yol', icon: '⚡', tone: 'violet', blurb: '40 bölümün zor hâli; normal yolda 3 yıldızla açılır.' },
 };
 
 /** etkinlik bölümü: herkes için aynı (yolculuk + bölüm + varsayılan profil + tuz) */

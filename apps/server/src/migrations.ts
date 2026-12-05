@@ -8,6 +8,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { ARASTIRMA_SCHEMA } from './arastirma';
 import { TAKIM2_SCHEMA } from './takim2';
 import { SESSIZLIK_SCHEMA } from './sessizlik';
+import { ZOR_SCHEMA } from './events/zor';
 import { silinmisArtiklariTemizle } from './account-veri';
 import { CRASH_SCHEMA } from './hata';
 import { FEEDBACK_SCHEMA } from './geribildirim';
@@ -87,6 +88,7 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  * 27: 2.0 ortak düşman ve güç (sessizlik.ts, guc.ts): `players.guc` (son hesaplanan güç; sıralama ve eşleştirme), `players.takim_gorev`,
  *    `players.gorev_at`, Büyük Sessizlik tabloları (`sessizlik_hafta`, `sessizlik_oyuncu`, `sessizlik_takim`) ve günlük Bekçi (`bekci`).
  *    Var olan oyuncuların gücü bina seviyelerinden tohumlanır (araştırma ve yoldaş henüz yok).
+ * 28: 2.0 Zor Yol (events/zor.ts): `zor_best` (bölüm başına en iyi yıldız ve skor), `zor_run` (koşu kimliği; bir kez sayılır). Boş başlar.
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -179,6 +181,7 @@ export const MIGRATIONS: Migration[] = [
     const up = db.prepare('UPDATE players SET guc = ? WHERE id = ?');
     for (const [pid, g] of top) up.run(g, pid);
   } },
+  { name: 'zor-yol', up: (db) => { db.exec(ZOR_SCHEMA); } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

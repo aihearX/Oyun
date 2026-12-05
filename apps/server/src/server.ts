@@ -7,6 +7,7 @@ import { campGrowthHandlers } from './camp-buyume';
 import { arastirmaHandlers } from './arastirma';
 import { takim2Handlers } from './takim2';
 import { sessizlikHandlers, sessizlikKapanis } from './sessizlik';
+import { zorHandlers } from './events/zor';
 import { chatHandlers, pruneChat } from './chat';
 import { friendHandlers } from './friends';
 import { dmHandlers, dmTyping } from './dm';
@@ -66,7 +67,7 @@ const HANDLERS: Handlers = withKgHooks(withTeamRaceHooks(withCommHooks(withEvent
   ...warHandlers, ...raidHandlers, ...raceHandlers, ...leagueHandlers, ...shopHandlers, ...progressHandlers, ...walletHandlers,
   ...eventHandlers, ...commHandlers, ...rankHandlers, ...teamRaceHandlers, ...codeHandlers,
   ...kgHandlers, ...vakaHandlers, ...oyunHandlers, ...accountHandlers, ...photoHandlers, ...adminScreenHandlers, ...kurucuAdminHandlers, ...kurtarmaHandlers,
-  ...pushHandlers, ...arastirmaHandlers, ...takim2Handlers, ...sessizlikHandlers,
+  ...pushHandlers, ...arastirmaHandlers, ...takim2Handlers, ...sessizlikHandlers, ...zorHandlers,
 }))));
 /** kendi işlemlerini kendisi yöneten (async) işlemler */
 const ASYNC_OPS = new Set<Op>(['shop.purchase', 'shop.restore']);

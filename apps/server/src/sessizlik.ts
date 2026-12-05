@@ -46,14 +46,14 @@ export const gorevOf = (app: App, pid: string): TakimGorevi | null => (app.playe
  * bitirilen bölümün hasarı (progress.ts; Rahat ve yönetici koşusu çağırmaz). Dönüş: Büyük Sessizlik'e verilen hasar ve Bekçi yenildiyse
  * onun adı.
  */
-export function sessizlikVurus(app: App, pid: string, teamId: string | null, stars: number, boss: boolean): { hasar: number; bekciYenildi?: string } {
+export function sessizlikVurus(app: App, pid: string, teamId: string | null, stars: number, boss: boolean, ekCarpan = 1): { hasar: number; bekciYenildi?: string } {
   const taban = (SESSIZLIK.hasarYildiz[Math.max(0, Math.min(3, stars))] ?? 0) * (boss ? 2 : 1);
   if (taban <= 0) return { hasar: 0 };
   const ek = etkilerOf(app, pid);
   const gorev = gorevOf(app, pid);
   const pct = ek.ortakHasar + techBonus(app, teamId, 'ortak') + (gorev === 'koruyucu' ? 10 : 0);
   const pazar = haftaGunu(app) === 6;
-  const hasar = Math.round(taban * gucCarpani(oyuncuGucu(app, pid)) * (1 + pct / 100) * (pazar ? 2 : 1));
+  const hasar = Math.round(taban * gucCarpani(oyuncuGucu(app, pid)) * (1 + pct / 100) * (pazar ? 2 : 1) * ekCarpan);
   const h = hafta(app);
   app.db.run('UPDATE sessizlik_hafta SET hasar = hasar + ? WHERE week = ?', hasar, h.week);
   app.db.run('INSERT INTO sessizlik_oyuncu(week, player_id, hasar) VALUES(?, ?, ?) ON CONFLICT(week, player_id) DO UPDATE SET hasar = hasar + excluded.hasar', h.week, pid, hasar);

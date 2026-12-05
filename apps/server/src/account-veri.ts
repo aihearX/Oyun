@@ -151,6 +151,9 @@ export const VERI_SINIFI: Record<string, Tablo> = {
   arastirma: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
   arastirma_q: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
   yoldas: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id yoldaşın kimliğidir (içerik), kişi değil.' },
+  // 2.0 Zor Yol (göç 28)
+  zor_best: { oyuncu: { player_id: SIL }, degil: ['level'] },
+  zor_run: { oyuncu: { player_id: SIL }, degil: ['run_id'] },
   // 2.0 ortak düşman (göç 27)
   sessizlik_hafta: { not: 'Sunucu geneli haftalık can havuzu; oyuncu ya da takım kimliği yok.' },
   sessizlik_oyuncu: { oyuncu: { player_id: SIL }, degil: ['week'] },

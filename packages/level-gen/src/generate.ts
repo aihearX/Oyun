@@ -32,8 +32,12 @@ export const MAX_NOTES = 100;
  * aynı bölümde üst üste 3 başarısızlık bir kademe, 5 başarısızlık iki kademe kolaylaştırır; usta oyuncu (son 5 bölüm ort. ≥ 2,8 yıldız)
  * yalnızca ilk bölgeden sonra, final ve boss olmayan bölümlerde çok küçük bir ek alır — ilk bölümler asla zorlaşmaz.
  */
-export function levelKnobs(number: number, profile: PlayerProfile = DEFAULT_PROFILE): LevelKnobs {
+/** 2.0 Zor Yol: beklenen can kaybına ek (yardım yok) ve gece kipi */
+export const ZOR_BONUS = 0.18;
+export const ZOR_INTRO = 'Zor Yol: aynı yol, daha sert engeller ve karanlık. Yardım yok; yıldızlar ayrı sayılır.';
+export function levelKnobs(number: number, profile: PlayerProfile = DEFAULT_PROFILE, zor = false): LevelKnobs {
   const n = Math.min(40, Math.max(1, number));
+  if (zor) { const k = knobsFor(n, { ease: 0, bonus: ZOR_BONUS }); return { ...k, modifiers: [...new Set([...k.modifiers, 'gece' as const])] }; }
   const ease = profile.failStreak >= 5 ? 2 : profile.failStreak >= 3 ? 1 : 0;
   const z = zoneOf(n);
   const bonus = !ease && profile.recentStars >= 2.8 && n > 5 && n !== z.peak && n % 20 !== 0 ? 0.06 : 0;
@@ -318,11 +322,12 @@ function weighted<T>(rng: () => number, items: { v: T; w: number }[]): T | undef
 
 /** Bölüm üretimi: deterministik (journey + number + seedSalt). Profil yalnızca zorluk ve parça seçimini etkiler.
  *  Bir önceki bölümün odaları düşük ağırlık alır: art arda bölümler farklı hissettirsin. */
-export function generateLevel(journeyId: string, number: number, profile: PlayerProfile = DEFAULT_PROFILE, seedSalt = 0, o: { variant?: number; rahat?: boolean } = {}): LevelSpec {
+export function generateLevel(journeyId: string, number: number, profile: PlayerProfile = DEFAULT_PROFILE, seedSalt = 0, o: { variant?: number; rahat?: boolean; zor?: boolean } = {}): LevelSpec {
   const prev = new Set<string>();
   // önceki iki bölümün odaları (varsayılan varyantlarıyla: bir bölümün kalibrasyonu komşularını değiştirmesin)
   for (const k of [1, 2]) if (number > k) { try { for (const c of generateCore(journeyId, number - k, profile, seedSalt, new Set(), 0).chunks) prev.add(c.id); } catch { /* yok */ } }
-  const spec = generateCore(journeyId, number, profile, seedSalt, prev, o.variant);
+  const spec = generateCore(journeyId, number, profile, seedSalt, prev, o.variant, !!o.zor);
+  if (o.zor) return { ...spec, id: `${spec.id}-zor`, zor: true, intro: ZOR_INTRO };
   return o.rahat ? rahatSpec(spec) : spec;
 }
 
@@ -346,14 +351,14 @@ export function rahatSpec(spec: LevelSpec): LevelSpec {
  */
 export const variantOf = (journeyId: string, number: number): number => (journeyId === 'insan' ? KALIBRASYON[number] ?? 0 : 0);
 
-function generateCore(journeyId: string, number: number, profile: PlayerProfile, seedSalt: number, prevIds: Set<string>, variantOverride?: number): LevelSpec {
+function generateCore(journeyId: string, number: number, profile: PlayerProfile, seedSalt: number, prevIds: Set<string>, variantOverride?: number, zor = false): LevelSpec {
   const journey = journeyById(journeyId);
   if (!journey) throw new Error(`yolculuk yok: ${journeyId}`);
   const plan = journey.levels.find((l) => l.number === number) ?? journey.levels[journey.levels.length - 1]!;
   const variant = variantOverride ?? variantOf(journeyId, number);
   const seed = hashString(`${journeyId}:${number}:${seedSalt}${variant ? `:v${variant}` : ''}`);
   const rng = mulberry32(seed);
-  const knobs = levelKnobs(plan.number, profile);
+  const knobs = levelKnobs(plan.number, profile, zor);
   const modifiers = pickModifiers(plan, knobs);
   const abilities = abilitiesAt(plan.number); const abil = new Set(abilities);
   const newAbilities = newAbilitiesAt(plan.number);

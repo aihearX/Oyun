@@ -4,6 +4,7 @@ import { useNet } from '@odi/net/store';
 import { Online } from '../ui/social';
 import { refreshEvents, useEvents } from './store';
 import { EVENT_META } from './common';
+import { ZorYolView } from './ZorYol';
 import { EvHead } from './common';
 import { Hub } from './Hub';
 import { RallyView } from './Rally';
@@ -59,6 +60,7 @@ export function EventsScreen({ view = 'merkez', flash, rallyId, fromHub = false,
             {v === 'gorev' && <QuestsView />}
             {v === 'meydan' && <ChallengeView onPlay={play} />}
             {v === 'turnuva' && <TourneyView onPlay={play} />}
+            {v === 'zor' && <ZorYolView onPlay={play} />}
           </>
         )}
       </Online>

@@ -648,9 +648,9 @@ describe('Bireysel: Günün Meydan Okuması ve Haftalık Turnuva', () => {
     const next = (await a.c.call('challenge.state', {})).challenge;
     expect(next).toMatchObject({ tries: 0, last: { rank: 2, score: 1500, total: 3 } });
     // 3 katılımcı: sıra ödülü eşiğin altında (karar 53: 1. en az 5, 2.–3. en az 8), herkese katılım ödülü
-    const items = (await c.c.call('inbox.list', {})).items;
+    const items = (await c.c.call('inbox.list', {})).items.filter((i) => !i.ref.startsWith('gunun-bolumu:')); // 2.0 Günün Bölümü ilk deneme ödülü ayrı (zoryol.test.ts)
     expect(items.map((i) => `${i.kind}:${i.amount}`).sort()).toEqual(['jeton:60', 'kristal:8']);
-    expect((await a.c.call('inbox.list', {})).items.map((i) => i.amount).sort((x, y) => x - y)).toEqual([8, 60]);
+    expect((await a.c.call('inbox.list', {})).items.filter((i) => !i.ref.startsWith('gunun-bolumu:')).map((i) => i.amount).sort((x, y) => x - y)).toEqual([8, 60]);
     expect(next.last?.prize?.kind).toBe('katilim');
   });
 

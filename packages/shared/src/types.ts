@@ -146,6 +146,8 @@ export interface LevelSpec {
    * (`RAHAT`), +1 can; en çok 1 yıldız, rekabet puanı yok. Hiçbir zaman kendiliğinden açılmaz.
    */
   rahat?: boolean;
+  /** 2.0 Zor Yol (level-gen generateLevel o.zor): daha zor düğmeler ve gece kipi; ayrı kayıt (zor.submit) */
+  zor?: boolean;
 }
 
 /** İlk bölümlerin yardımları — bölüm düğmesi; motor deterministik kalır (aynı bölüm + girdi → aynı sonuç). */

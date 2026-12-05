@@ -77,6 +77,12 @@ export function gunlukParca(app: App, pid: string, highestCleared: number): { id
   parcaEkle(app, pid, y.id, GUNLUK_PARCA);
   return { id: y.id, parca: GUNLUK_PARCA };
 }
+/** günün yoldaşından n parça (Günün Bölümü gibi ek kaynaklar; günlük sınır çağıranda) */
+export function gununYoldasParcasi(app: App, pid: string, n: number): string | null {
+  const day = dayKey(app.now()); const idx = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86_400_000);
+  const y = gununYoldasi(idx, Math.max(0, (app.playerOrNull(pid)?.highest ?? 1) - 1)); if (!y) return null;
+  parcaEkle(app, pid, y.id, n); return y.id;
+}
 export function parcaEkle(app: App, pid: string, id: string, n: number): void {
   if (!YOLDASLAR.some((y) => y.id === id) || n <= 0) return;
   app.db.run('INSERT INTO yoldas(player_id, id, parca, yildiz) VALUES(?, ?, ?, 0) ON CONFLICT(player_id, id) DO UPDATE SET parca = parca + excluded.parca', pid, id, n);

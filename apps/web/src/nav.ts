@@ -66,7 +66,7 @@ export const SCREEN_TITLE: Record<string, string> = {
  *  eşleşme nav.test.ts'te). Parça yüklenirken başlık ve Geri ilk karede (OT-ogrenci-birinci-15). */
 export const EVENT_TITLE: Record<EventView, string> = {
   merkez: 'Etkinlikler', ralli: 'Ralli', duello: 'Takım Düellosu', bayrak: 'Bayrak Yarışı', avi: 'Ses Avı', quiz: 'Kulak Bilgi Yarışması',
-  gorev: 'Günlük Takım Görevleri', meydan: 'Günün Meydan Okuması', turnuva: 'Haftalık Turnuva',
+  gorev: 'Günlük Takım Görevleri', meydan: 'Günün Meydan Okuması', turnuva: 'Haftalık Turnuva', zor: 'Zor Yol',
 };
 
 export interface Nav {

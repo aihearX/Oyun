@@ -127,6 +127,7 @@ export function Hub({ open }: { open: (k: EventKind) => void }) {
           <div className="ev-stat-row"><span><small>Bölüm</small><b className="ellipsis">{ch.level}. {levelName(ch.level)}</b></span><span><small>En iyi</small><b>{ch.best != null ? fmtNum(ch.best) : '—'}</b></span><span><small>Sıra</small><b>{ch.rank ? `${ch.rank}/${ch.total}` : '—'}</b></span></div>
         </EvCard>
       )}
+      <EvCard kind="zor" onOpen={() => open('zor')} cta="Zor Yol bölümleri" ctaTone="ghost" />
       {tn && (
         <EvCard kind="turnuva" onOpen={() => open('turnuva')} clock={<Countdown to={tn.endsAt} />} cta="Turnuva bölümleri" ctaTone="ghost">
           <div className="ev-stat-row"><span><small>Toplam</small><b>{fmtNum(tn.total)}</b></span><span><small>Grup sıran</small><b>{tn.rank ? `${tn.rank}.` : '—'}</b></span><span><small>Oynanan</small><b>{tn.levels.filter((l) => l.best != null).length}/5</b></span></div>
