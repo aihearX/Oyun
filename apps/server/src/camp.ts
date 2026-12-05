@@ -1,4 +1,4 @@
-import { BUILDINGS, CAMP_V_BOLGE, CAMP_V_SIRA, LEGACY_BUILDINGS, buildCost, crystalsToFinish, helpReductionSec, SOCIAL_LIMITS, type BuildingId, type BuildingState, type CampState, type EvtMap, type QueuedBuild, type RemedyState } from '@odi/shared';
+import { BUILDINGS, CAMP_V_BOLGE, CAMP_V_SIRA, CAMP_V_USTA2, LEGACY_BUILDINGS, binaEtki, buildCost, buildCost2, crystalsToFinish, helpReductionSec, kampGucu, ustaSayisi, SOCIAL_LIMITS, type BuildingId, type BuildingState, type CampState, type EvtMap, type QueuedBuild, type RemedyState } from '@odi/shared';
 import { CAMP_COSMETICS, CAMP_XP, buildingOpen, depotCapHours, remedyById, remedyInvCap, remedyShelf, taramaFactor } from '@odi/content';
 import { campLevelOf, campVOf, campXpOf, cheersOf, decorState, ensureCampXp, grantCampXp, libAtOf, onCampChanged, syncCampRewards } from './camp-xp';
 import { fail, type App, type Handlers } from './app';
@@ -11,6 +11,7 @@ import { dayKey, HOUR_MS } from './time';
 export const SPEEDUP_SEC = { m5: 300, m60: 3600, s8: 28_800 } as const;
 export const CAMP_HELP_REWARD = 2;
 export const CAMP_HELP_REWARD_DAILY = 30;
+/** 1.3: saatte seviye × 20 jeton. 2.0'da depo üretimi kamp2.ts `binaEtki.depoJeton` (Sv ≤ 15 aynı, sonrası artar) */
 export const DEPOT_PER_LEVEL_HOUR = 20;
 export const DEPOT_CAP_HOURS = 8;
 /** depo dolma süresi: 8 sa + Vestibüler Laboratuvar 0,5 sa/Sv */
@@ -27,6 +28,22 @@ function row(app: App, pid: string, id: BuildingId): BRow {
 
 /** inşaat başına alınabilecek en çok yardım: 5 + Dayanışma teknolojisi */
 export const helpsMax = (app: App, teamId: string | null) => SOCIAL_LIMITS.helpMax + techBonus(app, teamId, 'yardim');
+/** aynı anda yapılabilecek inşaat: 1; ikinci usta varsa 2 (yalnız campV ≥ 4 istemci; eski istemci iki inşaatı gösteremez) */
+export function ustaLimit(app: App, pid: string): number {
+  if (campVOf(app, pid) < CAMP_V_USTA2) return 1;
+  return ustaSayisi(app.player(pid).usta2_until ?? 0, app.now());
+}
+const surenSayisi = (all: { upgrading_to: number | null }[]) => all.filter((r) => r.upgrading_to).length;
+/** inşaat bedelini öde (jeton + 2.0 malzemeleri); yetmezse Türkçe hata (işlem geri alınır). Dönüş: kullanılan hediye jetonu ve bedel */
+function bedelOde(app: App, pid: string, id: BuildingId, to: number): { gift: number; jeton: number; ses: number; oz: number } {
+  const c = buildCost2(id, to);
+  const p = app.player(pid);
+  if ((p.ses_tasi ?? 0) < c.sesTasi) fail('YETERSIZ', `Bu yükseltme için ${c.sesTasi} Ses Taşı gerekli (sende ${p.ses_tasi ?? 0}).`);
+  if ((p.isik_ozu ?? 0) < c.isikOzu) fail('YETERSIZ', `Bu yükseltme için ${c.isikOzu} Işık Özü gerekli (sende ${p.isik_ozu ?? 0}).`);
+  const gift = app.spend(pid, 'jeton', c.jeton);
+  app.spend(pid, 'ses_tasi', c.sesTasi); app.spend(pid, 'isik_ozu', c.isikOzu);
+  return { gift, jeton: c.jeton, ses: c.sesTasi, oz: c.isikOzu };
+}
 
 export function campState(app: App, pid: string): CampState {
   const p = app.player(pid);
@@ -42,6 +59,10 @@ export function campState(app: App, pid: string): CampState {
   // inşaat sırası yalnız onu anlayan istemciye (campV ≥ 3); eski istemci alanı hiç görmez
   if (v >= CAMP_V_SIRA) out.queued = queuedOf(app, pid);
   out.usta = ustaState(app, pid);
+  if (v >= CAMP_V_USTA2) {
+    out.usta2Until = p.usta2_until ?? 0; out.ustaSayisi = ustaLimit(app, pid);
+    out.guc = kampGucu(Object.fromEntries(buildings.map((b) => [b.id, b.level])));
+  }
   return out;
 }
 onCampChanged((app, pid) => app.emit(pid, 'camp.updated', { camp: campState(app, pid) }));
@@ -101,11 +122,15 @@ export function grantCampUnlocks(app: App, pid: string): string[] {
 
 // ------------------------------------------------------------------ inşaat sırası (docs/14-kamp.md "İnşaat sırası")
 /** gift_jeton (göç 9): sıraya alınırken harcanan satın alma hediyesi jetonu; geri verilince yine hediye jetonu sayılır */
-interface QRow { player_id: string; id: BuildingId; to_level: number; jeton: number; gift_jeton: number; at: number }
+interface QRow { player_id: string; id: BuildingId; to_level: number; jeton: number; gift_jeton: number; at: number; ses: number; oz: number }
 const qRow = (app: App, pid: string) => app.db.get<QRow>('SELECT * FROM camp_queue WHERE player_id = ?', pid);
 export function queuedOf(app: App, pid: string): QueuedBuild | null {
   const q = qRow(app, pid);
-  return q ? { id: q.id, toLevel: q.to_level, jeton: q.jeton, at: q.at } : null;
+  return q ? { id: q.id, toLevel: q.to_level, jeton: q.jeton, at: q.at, ...(q.ses ? { sesTasi: q.ses } : {}), ...(q.oz ? { isikOzu: q.oz } : {}) } : null;
+}
+/** sıradaki inşaatın bedelini geri ver (jeton hediye ayrımıyla, malzemeler) */
+function siraIade(app: App, pid: string, q: QRow): void {
+  app.addJeton(pid, q.jeton, q.gift_jeton); app.addCurrency(pid, 'ses_tasi', q.ses ?? 0); app.addCurrency(pid, 'isik_ozu', q.oz ?? 0);
 }
 /** sıradaki inşaat kendiliğinden başladı bildirimi (camp-quests.ts kurar: "inşaat başlat" sayacı) */
 let queuedStarted: (app: App, pid: string, id: BuildingId) => void = () => undefined;
@@ -149,11 +174,11 @@ function queueTarget(all: BRow[], app: App, pid: string, id: BuildingId): number
 function startQueued(app: App, pid: string, at: number): void {
   const q = qRow(app, pid); if (!q) return;
   const all = rows(app, pid);
-  if (all.some((x) => x.upgrading_to)) return; // hâlâ süren bir inşaat var
+  if (surenSayisi(all) >= ustaLimit(app, pid)) return; // boş usta yok
   app.db.run('DELETE FROM camp_queue WHERE player_id = ?', pid);
   const r = all.find((x) => x.id === q.id); const def = BUILDINGS.find((b) => b.id === q.id);
-  if (!r || !def || r.level + 1 !== q.to_level || q.to_level > def.maxLevel) {
-    app.addJeton(pid, q.jeton, q.gift_jeton); app.walletChanged(pid);
+  if (!r || !def || r.upgrading_to || r.level + 1 !== q.to_level || q.to_level > def.maxLevel) {
+    siraIade(app, pid, q); app.walletChanged(pid);
     return;
   }
   startBuild(app, pid, q.id, q.to_level, at);
@@ -184,7 +209,7 @@ export function completeDue(app: App, pid?: string): void {
     }
   }
   // boşta kalmış sıra (süren inşaat dışarıdan silindiyse, ör. yönetici ayarı): şimdi başlar
-  if (pid && !owners.has(pid) && qRow(app, pid) && !rows(app, pid).some((x) => x.upgrading_to)) { startQueued(app, pid, now); owners.add(pid); }
+  if (pid && !owners.has(pid) && qRow(app, pid) && surenSayisi(rows(app, pid)) < ustaLimit(app, pid)) { startQueued(app, pid, now); owners.add(pid); }
   for (const o of owners) { grantCampUnlocks(app, o); app.emit(o, 'camp.updated', { camp: campState(app, o) }); }
   for (const t of teams) broadcastHelpNeeded(app, t);
 }
@@ -254,35 +279,36 @@ export const campHandlers: Handlers = {
   'camp.upgrade': (app, s, { id }) => {
     completeDue(app, s.pid);
     const all = rows(app, s.pid);
-    if (all.some((r) => r.upgrading_to)) fail('MESGUL', 'Aynı anda yalnızca bir inşaat yapılabilir; bir sonrakini sıraya alabilirsin.');
+    const limit = ustaLimit(app, s.pid);
+    if (surenSayisi(all) >= limit) fail('MESGUL', limit > 1 ? 'İki usta da çalışıyor; bir sonrakini sıraya alabilirsin.' : 'Aynı anda yalnızca bir inşaat yapılabilir; bir sonrakini sıraya alabilirsin.');
     const r = all.find((x) => x.id === id);
     const def = BUILDINGS.find((b) => b.id === id)!;
     if (!r) return fail('YOK', 'Bina bulunamadı.');
     const to = r.level + 1;
+    if (r.upgrading_to) fail('MESGUL', `${def.name} zaten yapılıyor; bitince yeniden yükseltebilirsin.`);
     if (to > def.maxLevel) fail('MAKS', `${def.name} en yüksek seviyede.`);
     const merkez = all.find((x) => x.id === 'merkez')?.level ?? 1;
     if (def.campLevel && !buildingOpen(id, campLevelOf(app, s.pid))) fail('SART', `${def.name} için Kamp Seviyesi ${def.campLevel} gerekli.`);
     if (id !== 'merkez' && to > merkez) fail('SART', `Önce Odyoloji Merkezi'ni ${to}. seviyeye yükseltmelisin.`);
-    app.spend(s.pid, 'jeton', buildCost(id, to).jeton);
+    bedelOde(app, s.pid, id, to);
     startBuild(app, s.pid, id, to, app.now());
     return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid) };
   },
   'camp.queue': (app, s, { id }) => {
     completeDue(app, s.pid);
     const all = rows(app, s.pid);
-    // süren inşaat yoksa sıra beklemez: hemen başlar (aynı kurallar, aynı bedel)
-    if (!all.some((r) => r.upgrading_to)) {
+    // boş usta varsa sıra beklemez: hemen başlar (aynı kurallar, aynı bedel)
+    if (surenSayisi(all) < ustaLimit(app, s.pid)) {
       const to = queueTarget(all, app, s.pid, id);
-      app.spend(s.pid, 'jeton', buildCost(id, to).jeton);
+      bedelOde(app, s.pid, id, to);
       startBuild(app, s.pid, id, to, app.now());
       queuedStarted(app, s.pid, id);
       return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid), started: true };
     }
     if (qRow(app, s.pid)) fail('DOLU', 'Sırada zaten bir inşaat var; önce onu sıradan çıkar.');
     const to = queueTarget(all, app, s.pid, id);
-    const jeton = buildCost(id, to).jeton;
-    const gift = app.spend(s.pid, 'jeton', jeton);
-    app.db.run('INSERT INTO camp_queue(player_id, id, to_level, jeton, gift_jeton, at) VALUES(?, ?, ?, ?, ?, ?)', s.pid, id, to, jeton, gift, app.now());
+    const b = bedelOde(app, s.pid, id, to);
+    app.db.run('INSERT INTO camp_queue(player_id, id, to_level, jeton, gift_jeton, at, ses, oz) VALUES(?, ?, ?, ?, ?, ?, ?, ?)', s.pid, id, to, b.jeton, b.gift, app.now(), b.ses, b.oz);
     return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid), started: false };
   },
   'camp.unqueue': (app, s) => {
@@ -290,7 +316,7 @@ export const campHandlers: Handlers = {
     const q = qRow(app, s.pid);
     if (!q) return fail('YOK', 'Sırada bir inşaat yok.');
     app.db.run('DELETE FROM camp_queue WHERE player_id = ?', s.pid);
-    app.addJeton(s.pid, q.jeton, q.gift_jeton);
+    siraIade(app, s.pid, q);
     return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid), refunded: q.jeton };
   },
   'camp.speedup': (app, s, { id, item, count }) => {
@@ -319,19 +345,24 @@ export const campHandlers: Handlers = {
     const p = app.player(s.pid);
     const level = row(app, s.pid, 'depo').level;
     const now = app.now();
-    let collected = 0;
+    let collected = 0; let tasAl = 0; let ozAl = 0;
     if (level <= 0) app.db.run('UPDATE players SET depot_at = ? WHERE id = ?', now, s.pid);
     else {
-      const rate = level * DEPOT_PER_LEVEL_HOUR; // jeton/saat
+      const rate = binaEtki.depoJeton(level); // jeton/saat (2.0: Sv ≤ 15 1.3 ile aynı)
       const capMs = depotCapH(app, s.pid) * HOUR_MS;
       const elapsed = Math.max(0, now - p.depot_at);
       collected = Math.floor((Math.min(elapsed, capMs) / HOUR_MS) * rate);
       const nextAt = elapsed >= capMs ? now : p.depot_at + Math.round((collected / rate) * HOUR_MS);
-      app.db.run('UPDATE players SET depot_at = ?, jeton = jeton + ? WHERE id = ?', nextAt, collected, s.pid);
+      // 2.0 malzemeleri: jetonla aynı süre üzerinden; kesir bir sonraki toplamaya kalır (az üretim kaybolmasın)
+      const saat = Math.max(0, nextAt - p.depot_at) / HOUR_MS;
+      const tas = (p.tas_kalan ?? 0) + binaEtki.depoTas(level) * saat; const oz = (p.oz_kalan ?? 0) + binaEtki.depoOz(level) * saat;
+      tasAl = Math.floor(tas); ozAl = Math.floor(oz);
+      app.db.run('UPDATE players SET depot_at = ?, jeton = jeton + ?, ses_tasi = ses_tasi + ?, isik_ozu = isik_ozu + ?, tas_kalan = ?, oz_kalan = ? WHERE id = ?',
+        nextAt, collected, tasAl, ozAl, tas - tasAl, oz - ozAl, s.pid);
       const xp = Math.min(CAMP_XP.depotMax, Math.floor(collected / CAMP_XP.depotPer));
       if (xp > 0) grantCampXp(app, s.pid, xp, 'Kulak Deposu', undefined, { silent: true });
     }
-    return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid), collected };
+    return { camp: campState(app, s.pid), wallet: app.walletChanged(s.pid), collected, ...(tasAl ? { sesTasi: tasAl } : {}), ...(ozAl ? { isikOzu: ozAl } : {}) };
   },
   'camp.help.request': (app, s, { id }) => {
     completeDue(app, s.pid);

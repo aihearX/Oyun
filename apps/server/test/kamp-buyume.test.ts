@@ -167,7 +167,7 @@ describe('Yeni bina etkileri', () => {
     expect(r.xp).toBe(12);
     expect((await a.call('camp.lib.collect', {})).xp).toBe(0);
   });
-  it('Vestibüler Laboratuvar depo dolma süresini uzatır; bina gücü Sv 15te tavan yapar', async () => {
+  it('Vestibüler Laboratuvar depo dolma süresini uzatır; 2.0: bina gücü Sv 15 sonrası da artar (tavan yok)', async () => {
     env = await setup();
     const a = await env.connect('Ayşe'); const pid = a.me!.id;
     setLevels(env, pid, { depo: 1, denge: 4 });
@@ -177,8 +177,9 @@ describe('Yeni bina etkileri', () => {
     expect(c.collected).toBe(20 * depotCapHours(4));
     setLevels(env, pid, { laboratuvar: 25, atolye: 20, revir: 16, kule: 25 });
     const b = await a.call('me.bonuses', {});
-    // Kule kişisel jeton verir (karar 29): 15 × 3 + 15 × 2; savaş/baskın yüzdesi binadan gelmez
-    expect(b).toMatchObject({ coinPct: 75, shieldChancePct: 60, firstHitIgnorePct: 45, warPct: 0, raidPct: 0 });
+    // 2.0 (kamp2.ts binaEtki): Sv 1-15 1.3 ile aynı, sonrası küçük adımlarla: Odyometri 25 → 45 + 2·10, Kule 25 → 30 + 1,5·10,
+    // Atölye 20 → 60 + 5, Klinik 16 → 45 + 1,5. Savaş/baskın yüzdesi henüz binadan gelmez (aşama E)
+    expect(b).toMatchObject({ coinPct: 65 + 45, shieldChancePct: 65, firstHitIgnorePct: 46.5, warPct: 0, raidPct: 0 });
   });
 });
 

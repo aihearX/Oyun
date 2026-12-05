@@ -75,6 +75,9 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  * 22: 1.3.0 anlık bildirimler: cihazların Expo bildirim anahtarları (`push_tokens`) ve oyuncunun bildirim türleri (`push_settings`;
  *    push-schema.ts). Yeni tablolar boş başlar: satırı olmayan oyuncu varsayılanları kullanır, anahtar cihaz bağlanınca yazılır.
  * 23: yönetici duyurusu bildirimi (30.11.2026): `push_settings.duyuru` (varsayılan açık).
+ * 24: 2.0 kamp ekonomisi (docs/surum-2/plan.md §1): malzemeler (`players.ses_tasi`, `isik_ozu`), depodaki malzeme kesirleri (`tas_kalan`,
+ *    `oz_kalan`), ikinci usta (`players.usta2_until`, ms; 0 yok) ve sıradaki inşaatın ödenen malzemeleri (`camp_queue.ses`, `oz`). Var olan
+ *    oyuncular 0 ile başlar; seviyeleri ve binaları değişmez.
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -138,6 +141,15 @@ export const MIGRATIONS: Migration[] = [
   } },
   { name: 'anlik-bildirim', up: (db) => { db.exec(PUSH_SCHEMA); } },
   { name: 'duyuru-bildirimi', up: (db) => { addColumn(db, 'push_settings', 'duyuru', 'INTEGER NOT NULL DEFAULT 1'); } },
+  { name: 'kamp-2-ekonomi', up: (db) => {
+    addColumn(db, 'players', 'ses_tasi', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'isik_ozu', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'tas_kalan', 'REAL NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'oz_kalan', 'REAL NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'usta2_until', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'camp_queue', 'ses', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'camp_queue', 'oz', 'INTEGER NOT NULL DEFAULT 0');
+  } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

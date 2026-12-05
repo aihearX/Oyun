@@ -3,6 +3,7 @@
  * Taşıma: tek WebSocket. İstemci → sunucu: Req. Sunucu → istemci: Res (isteğe yanıt) veya Evt (itme).
  * Dürüstlük kuralları: sahte oyuncu/bot üye yok, gizli olasılık yok, savaş/lig puanı parayla alınamaz.
  */
+import { KAMP2, buildCost2 } from './kamp2';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -298,6 +299,8 @@ export interface ProgressAck { highest: number; stars: number; warPoints: number
   jetonBonus?: JetonBonusPart[];
   /** Usta Sandığı: bu koşuyla geçilen haftalık lig puanı eşikleri (hızlandırıcılar çantaya girdi). Eski sunucu göndermez. */
   usta?: UstaEsik[];
+  /** 2.0: bu bitirişin verdiği malzemeler (kamp2.ts TEKRAR_TAS, GUNLUK_OZ). Eski sunucu göndermez. */
+  sesTasi?: number; isikOzu?: number;
   /** bölüm rekoru Kamp XP'si (Akustik Kabin dahil). Eski sunucu göndermez. */
   rekorXp?: number }
 /** bölüm jetonu bonusunun bir kaynağı: `seviye` binanın (ya da takım teknolojisinin) seviyesi, `pct` uygulanan yüzde, `jeton` payı */
@@ -311,6 +314,8 @@ export interface JetonBonusPart { kaynak: 'laboratuvar' | 'kule' | 'takim' | 'yu
 /** Para birimleri: jeton (oynayarak), kristal (az miktarda oynayarak + satın alarak). */
 export interface Wallet {
   jeton: number; kristal: number; hizlandirici: { m5: number; m60: number; s8: number };
+  /** 2.0 malzemeleri (kamp2.ts): Ses Taşı ve Işık Özü. Eski sunucu göndermez (0 say). */
+  sesTasi?: number; isikOzu?: number;
   /**
    * `jeton`un içindeki satın alma hediyesi jetonu (gerçek parayla alınan paketin takıma düşen hediyesi): kampta ve yeteneklerde
    * harcanır, takım teknolojisine bağışlanamaz (pay-to-win yok, karar 29 / YN-065). Yalnız 0'dan büyükse gönderilir.
@@ -329,19 +334,19 @@ export interface BuildingDef {
   campLevel?: number;
 }
 export const BUILDINGS: BuildingDef[] = [
-  { id: 'merkez', name: 'Odyoloji Merkezi', short: 'Merkez', emoji: '🏕️', desc: 'Kampın kalbi: diğer binaların en yüksek seviyesini belirler.', maxLevel: 25 },
-  { id: 'laboratuvar', name: 'Odyometri Odası', short: 'Odyometri', emoji: '🔬', desc: 'Ölçtükçe daha çok öğrenirsin: bölüm jetonu +%3/seviye.', maxLevel: 25 },
-  { id: 'atolye', name: 'İşitme Cihazı Atölyesi', short: 'Atölye', emoji: '🛠️', desc: 'Ayarlı cihaz zor anda destek olur: bölüm başında kalkan şansı +%4/seviye. Kalkan canını korur ama karşıladığı vuruş hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: 25 },
-  { id: 'depo', name: 'Kulak Deposu', short: 'Depo', emoji: '📦', desc: 'Kulak kiri gibi kendiliğinden birikir: saatte seviye × 20 jeton, 8 saatte dolar.', maxLevel: 25 },
-  { id: 'kule', name: 'Timpanometri Kulesi', short: 'Kule', emoji: '🗼', desc: 'Kanaldaki basıncı değiştirip zarın ne kadar rahat hareket ettiğini ölçer; ölçtükçe kazanırsın: bölüm jetonu +%2/seviye.', maxLevel: 25 },
-  { id: 'revir', name: 'Odyoloji Kliniği', short: 'Klinik', emoji: '💚', desc: 'Erken fark edilen sorun kolay atlatılır: bölümde ilk vuruşta canını koruma şansı +%3/seviye. Korunan vuruş yine hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: 25 },
-  { id: 'tedavi', name: 'Tedavi Odası', short: 'Tedavi', emoji: '🩹', desc: 'Koruma ve tedavi malzemesi hazırlar; bölüme yanında götürür, uygun engeli bir kez aşarsın.', maxLevel: 25 },
+  { id: 'merkez', name: 'Odyoloji Merkezi', short: 'Merkez', emoji: '🏕️', desc: 'Kampın kalbi: diğer binaların en yüksek seviyesini belirler.', maxLevel: KAMP2.maxLevel },
+  { id: 'laboratuvar', name: 'Odyometri Odası', short: 'Odyometri', emoji: '🔬', desc: 'Ölçtükçe daha çok öğrenirsin: bölüm jetonu +%3/seviye.', maxLevel: KAMP2.maxLevel },
+  { id: 'atolye', name: 'İşitme Cihazı Atölyesi', short: 'Atölye', emoji: '🛠️', desc: 'Ayarlı cihaz zor anda destek olur: bölüm başında kalkan şansı +%4/seviye. Kalkan canını korur ama karşıladığı vuruş hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
+  { id: 'depo', name: 'Kulak Deposu', short: 'Depo', emoji: '📦', desc: 'Kulak kiri gibi kendiliğinden birikir: saatte seviye × 20 jeton, 8 saatte dolar.', maxLevel: KAMP2.maxLevel },
+  { id: 'kule', name: 'Timpanometri Kulesi', short: 'Kule', emoji: '🗼', desc: 'Kanaldaki basıncı değiştirip zarın ne kadar rahat hareket ettiğini ölçer; ölçtükçe kazanırsın: bölüm jetonu +%2/seviye.', maxLevel: KAMP2.maxLevel },
+  { id: 'revir', name: 'Odyoloji Kliniği', short: 'Klinik', emoji: '💚', desc: 'Erken fark edilen sorun kolay atlatılır: bölümde ilk vuruşta canını koruma şansı +%3/seviye. Korunan vuruş yine hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
+  { id: 'tedavi', name: 'Tedavi Odası', short: 'Tedavi', emoji: '🩹', desc: 'Koruma ve tedavi malzemesi hazırlar; bölüme yanında götürür, uygun engeli bir kez aşarsın.', maxLevel: KAMP2.maxLevel },
   // ---- Kamp Seviyesiyle açılan bölgeler (docs/14-kamp.md §8–9): etkiler ekonomi, üretim, bilgi ve süs üzerinedir; bölüm gücü değil
-  { id: 'kabin', name: 'Akustik Kabin', short: 'Kabin', emoji: '🎧', desc: 'Sessizlikte en hafif ses duyulur: kazandığın Kamp XP +%3/seviye.', maxLevel: 20, campLevel: 3 },
-  { id: 'tarama', name: 'Yenidoğan İşitme Tarama Birimi', short: 'Tarama', emoji: '👶', desc: 'Erken tanı, erken destek: Tedavi Odası hazırlık süresi −%2/seviye.', maxLevel: 20, campLevel: 6 },
-  { id: 'park', name: 'İşitsel Rehabilitasyon Parkı', short: 'Park', emoji: '🌳', desc: 'Dinleyerek öğrenilen park: kampa +2 süs yeri/seviye ve gezen yardımcılar.', maxLevel: 20, campLevel: 9 },
-  { id: 'denge', name: 'Vestibüler Laboratuvar', short: 'Denge', emoji: '🌀', desc: 'Denge sistemini ölçer; kamp da dengede kalır: depo dolma süresi +30 dk/seviye.', maxLevel: 20, campLevel: 12 },
-  { id: 'kutuphane', name: 'Odyoloji Kütüphanesi', short: 'Kütüphane', emoji: '📚', desc: 'Okudukça kamp büyür: okuma köşesinde saatte seviye × 2 Kamp XP birikir.', maxLevel: 20, campLevel: 16 },
+  { id: 'kabin', name: 'Akustik Kabin', short: 'Kabin', emoji: '🎧', desc: 'Sessizlikte en hafif ses duyulur: kazandığın Kamp XP +%3/seviye.', maxLevel: KAMP2.maxLevel, campLevel: 3 },
+  { id: 'tarama', name: 'Yenidoğan İşitme Tarama Birimi', short: 'Tarama', emoji: '👶', desc: 'Erken tanı, erken destek: Tedavi Odası hazırlık süresi −%2/seviye.', maxLevel: KAMP2.maxLevel, campLevel: 6 },
+  { id: 'park', name: 'İşitsel Rehabilitasyon Parkı', short: 'Park', emoji: '🌳', desc: 'Dinleyerek öğrenilen park: kampa +2 süs yeri/seviye ve gezen yardımcılar.', maxLevel: KAMP2.maxLevel, campLevel: 9 },
+  { id: 'denge', name: 'Vestibüler Laboratuvar', short: 'Denge', emoji: '🌀', desc: 'Denge sistemini ölçer; kamp da dengede kalır: depo dolma süresi +30 dk/seviye.', maxLevel: KAMP2.maxLevel, campLevel: 12 },
+  { id: 'kutuphane', name: 'Odyoloji Kütüphanesi', short: 'Kütüphane', emoji: '📚', desc: 'Okudukça kamp büyür: okuma köşesinde saatte seviye × 2 Kamp XP birikir.', maxLevel: KAMP2.maxLevel, campLevel: 16 },
 ];
 /** binanın kurma cümlesindeki adı ("Odyometri Odası’nı kur"): ilk kurulum penceresi ve görev kilidi aynı yazar */
 export const BINA_KUR: Record<BuildingId, string> = { merkez: 'Odyoloji Merkezi’ni', laboratuvar: 'Odyometri Odası’nı', atolye: 'İşitme Cihazı Atölyesi’ni', depo: 'Kulak Deposu’nu', kule: 'Timpanometri Kulesi’ni', revir: 'Odyoloji Kliniği’ni', tedavi: 'Tedavi Odası’nı',
@@ -352,20 +357,28 @@ export const LEGACY_BUILDINGS: BuildingId[] = ['merkez', 'laboratuvar', 'atolye'
  * istemcinin anladığı kamp sürümü: hello.campV. 2: yeni binalar, Kamp Seviyesi, süsler, ziyaret (CAMP_V_BOLGE).
  * 3: inşaat sırası (`CampState.queued`, `camp.queue` / `camp.unqueue`; CAMP_V_SIRA). Eski istemci eksik alanları almaz.
  */
-export const CAMP_V = 3;
+export const CAMP_V = 4;
 /** bu sürümden küçük istemciye yalnız eski binalar (LEGACY_BUILDINGS) gider */
 export const CAMP_V_BOLGE = 2;
 /** bu sürümden küçük istemciye `CampState.queued` gönderilmez (sıradaki inşaat yine sunucuda kendiliğinden başlar) */
 export const CAMP_V_SIRA = 3;
-/** bina gücü (jeton/kalkan/ilk hasar/savaş yüzdeleri) bu seviyede tavan yapar; ötesi görünüm, bilgi ve süs (zorluk eğrisi korunur) */
+/**
+ * 2.0 (campV 4): ikinci usta (aynı anda iki inşaat), malzemeler (Ses Taşı, Işık Özü), `CampState.usta2Until` ve `guc`. Eski istemci
+ * (campV < 4) tek inşaat yapar; malzeme isteyen seviyede sunucu Türkçe hata döndürür.
+ */
+export const CAMP_V_USTA2 = 4;
+/**
+ * 1.3'te bina gücü bu seviyede tavan yapıyordu. 2.0'da tavan yok (kamp2.ts `binaEtki`); ad eski belgeler için durur, yeni kodda
+ * kullanılmaz.
+ */
 export const CAMP_POWER_LEVEL = 15;
-/** inşaat maliyeti ve süresi (sn): seviyeyle üstel büyür; şeffaf formül */
+/**
+ * inşaat maliyeti ve süresi (sn): 2.0 eğrisi (kamp2.ts `buildCost2`; Sv 1-10 1.3 ile aynı, sonrası üstel). Malzemeler için `buildCost2`.
+ * Şeffaf formül: oyuncuya önceden gösterilir.
+ */
 export function buildCost(id: BuildingId, toLevel: number): { jeton: number; seconds: number } {
-  const base = id === 'merkez' ? 1.4 : 1;
-  // Sv 15'e kadar eski formül (değişmedi); sonrası yumuşak doğrusal: her seviye Sv 15 maliyetinin +%5'i (30.11.2026'ya kadar +%15; bina
-  // gücü Sv 15'te tavan, Sv 16-25 yalnız görünüm: docs/yonetim/bitirme-olcum.md), süresinin +%10'u (en uzun ~13 sa, merkez ~18 sa)
-  if (toLevel > 15) { const k = toLevel - 15; return { jeton: Math.round(80 * base * Math.pow(15, 1.9) * (1 + 0.05 * k)), seconds: Math.round(60 * base * Math.pow(15, 2.2) * (1 + 0.1 * k)) }; }
-  return { jeton: Math.round(80 * base * Math.pow(toLevel, 1.9)), seconds: Math.round(60 * base * Math.pow(toLevel, 2.2)) };
+  const c = buildCost2(id, toLevel);
+  return { jeton: c.jeton, seconds: c.seconds };
 }
 export interface BuildingState { id: BuildingId; level: number; upgradingTo: number | null; startedAt: number | null; endsAt: number | null; helpsReceived: number }
 /** Tedavi Odası üretimi ve çanta (sunucu yetkili; kurallar @odi/content remedies.ts) */
@@ -379,7 +392,8 @@ export interface RemedyState {
  * sıraya alınmış inşaat (docs/14-kamp.md "İnşaat sırası"): bedeli sıraya alınırken ödendi (`jeton`); süren inşaat bitince sunucu
  * kendiliğinden başlatır. Tek yer. Sıradan çıkarılınca `jeton` tamamen geri verilir.
  */
-export interface QueuedBuild { id: BuildingId; toLevel: number; /** ödenen bedel (geri verilecek tutar) */ jeton: number; /** sıraya alındığı an */ at: number }
+export interface QueuedBuild { id: BuildingId; toLevel: number; /** ödenen bedel (geri verilecek tutar) */ jeton: number; /** sıraya alındığı an */ at: number;
+  /** 2.0: ödenen malzemeler (geri verilecek) */ sesTasi?: number; isikOzu?: number }
 export interface CampState {
   /** sıradaki inşaat (campV ≥ 3; yoksa null; eski sunucu/istemcide alan yok) */ queued?: QueuedBuild | null;
   buildings: BuildingState[]; depotStoredAt: number; serverTime: number; /** Tedavi Odası (eski sunucularda yok) */ remedy?: RemedyState;
@@ -388,6 +402,10 @@ export interface CampState {
   /** Kütüphane okuma köşesi sayacının başladığı an (Kamp XP birikir) */ libAt?: number;
   /** bugüne dek alınan alkış sayısı (ziyaretçilerden) */ cheers?: number;
   /** Usta Sandığı ve lig kademesi inşaat indirimi (1.3.0; eski sunucu göndermez) */ usta?: UstaState;
+  /** 2.0 (campV ≥ 4): ikinci ustanın bitiş anı (ms; 0 yok; KALICI_USTA kalıcı) ve aynı anda yapılabilecek inşaat sayısı */
+  usta2Until?: number; ustaSayisi?: number;
+  /** 2.0 (campV ≥ 4): kamp gücü (binaların toplamı; kamp2.ts `kampGucu`) */
+  guc?: number;
 }
 /** Kamp Seviyesi: total toplam XP; into bu seviyede biriken; need sonraki seviye için gereken (en yüksek seviyede 0) */
 export interface CampXpState { level: number; total: number; into: number; need: number }
@@ -586,7 +604,7 @@ export interface OpMap {
   /** sıradaki inşaatı çıkar: ödenen bedel tamamen geri verilir */
   'camp.unqueue': { req: Record<string, never>; res: { camp: CampState; wallet: Wallet; refunded: number } };
   'camp.speedup': { req: { id: BuildingId; item: 'm5' | 'm60' | 's8' | 'kristal'; count?: number }; res: { camp: CampState; wallet: Wallet } };
-  'camp.collect': { req: Record<string, never>; res: { camp: CampState; wallet: Wallet; collected: number } };
+  'camp.collect': { req: Record<string, never>; res: { camp: CampState; wallet: Wallet; collected: number; /** 2.0: depodan gelen malzemeler */ sesTasi?: number; isikOzu?: number } };
   'camp.help.request': { req: { id: BuildingId }; res: { camp: CampState } };
   'team.camp.help': { req: { playerId: string; building: BuildingId }; res: { given: number } };
   'team.camp.helpAll': { req: Record<string, never>; res: { given: number } };

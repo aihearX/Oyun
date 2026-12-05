@@ -38,7 +38,7 @@ import { startNet, submitRun, useSocial } from './net';
 import type { ShieldGift } from './kalkan';
 import { runSkills, startLines } from './screens/bolum-basi';
 import { useNet } from '@odi/net/store';
-import { BUILDINGS, buildCost } from '@odi/shared';
+import { BUILDINGS, bedelYeterMi } from '@odi/shared';
 import { RaceInviteBanner } from './race/useRaceInvites';
 import { raceSpec } from './race/common';
 import { TeamProfileHost } from './screens/team/TeamProfile';
@@ -497,9 +497,9 @@ function useSocialBadges(coins: number) {
   const mentions = useComm((s) => mentionCount(s, team ? `takim:${team.id}` : null));
   const apps = useTeamApply((s) => s.pending?.length ?? 0); // lider/yardımcı: bekleyen başvurular
   let campBadge = 0;
-  if (camp && !camp.buildings.some((b) => b.upgradingTo)) {
+  if (camp && camp.buildings.filter((b) => b.upgradingTo).length < (camp.ustaSayisi ?? 1)) {
     const merkez = camp.buildings.find((b) => b.id === 'merkez')?.level ?? 1;
-    campBadge = camp.buildings.some((b) => { const d = BUILDINGS.find((x) => x.id === b.id)!; const to = b.level + 1; return to <= d.maxLevel && (!d.campLevel || (camp.xp?.level ?? 1) >= d.campLevel) && (b.id === 'merkez' || to <= merkez) && buildCost(b.id, to).jeton <= coins; }) ? 1 : 0;
+    campBadge = camp.buildings.some((b) => { const d = BUILDINGS.find((x) => x.id === b.id)!; const to = b.level + 1; return to <= d.maxLevel && (!d.campLevel || (camp.xp?.level ?? 1) >= d.campLevel) && (b.id === 'merkez' || to <= merkez) && bedelYeterMi({ ...useNet.getState().wallet, jeton: coins }, b.id, to); }) ? 1 : 0;
   }
   return { camp: campBadge, team: team ? unread + gifts + help + mentions + apps : 0 };
 }

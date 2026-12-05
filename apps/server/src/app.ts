@@ -84,6 +84,9 @@ export interface Conn {
 
 export interface Session { conn: Conn; pid: string }
 
+/** cüzdan sütunları (players): jeton, kristal, hızlandırıcılar ve 2.0 malzemeleri */
+export type Para = 'jeton' | 'kristal' | 'm5' | 'm60' | 's8' | 'ses_tasi' | 'isik_ozu';
+const PARA_ADI: Record<Para, string> = { jeton: 'jeton', kristal: 'kristal', m5: 'hızlandırıcı', m60: 'hızlandırıcı', s8: 'hızlandırıcı', ses_tasi: 'Ses Taşı', isik_ozu: 'Işık Özü' };
 export interface PlayerRow {
   id: string; token_hash: string; name: string; color: number; hat: string; friend_code: string; xp: number; highest: number; stars: number;
   team_id: string | null; team_role: TeamRole | null; team_joined_at: number | null; league_tier: LeagueTier;
@@ -94,6 +97,8 @@ export interface PlayerRow {
   spend_chosen: number; pass_start: number; pass_days: number; pass_paid: number; created_at: number; last_seen: number;
   /** göç 9 (YN-065): `jeton`un içindeki satın alma hediyesi jetonu; takım teknolojisine bağışlanamaz (her zaman ≤ jeton) */
   gift_jeton: number;
+  /** 2.0 (göç 24): malzemeler, depodaki malzeme kesirleri ve ikinci usta (ms) */
+  ses_tasi: number; isik_ozu: number; tas_kalan: number; oz_kalan: number; usta2_until: number;
   /** göç 13 (YN-148): liderlik kendiliğinden bu oyuncuya geçti, "Artık lider sensin" kartı henüz görülmedi (0/1) */
   lead_notice: number;
   /** göç 16 (karar 54, YN-270): günlük yerel ödül sınırını aşan, sonraki günlerde sınır içinde hesaba geçecek jeton (wallet.ts bekleyenAktar) */
@@ -219,7 +224,8 @@ export class App {
   wallet(pid: string): Wallet {
     const p = this.player(pid);
     const gift = Math.min(p.gift_jeton, p.jeton);
-    return { jeton: p.jeton, kristal: p.kristal, hizlandirici: { m5: p.m5, m60: p.m60, s8: p.s8 }, ...(gift > 0 ? { bagislanamaz: gift } : {}) };
+    return { jeton: p.jeton, kristal: p.kristal, hizlandirici: { m5: p.m5, m60: p.m60, s8: p.s8 }, ...(gift > 0 ? { bagislanamaz: gift } : {}),
+      sesTasi: p.ses_tasi ?? 0, isikOzu: p.isik_ozu ?? 0 };
   }
   walletChanged(pid: string): Wallet { const w = this.wallet(pid); this.emit(pid, 'wallet.updated', { wallet: w }); return w; }
 
@@ -228,7 +234,7 @@ export class App {
    * dönen değer bu harcamada kullanılan hediye jetonudur (geri verilirse aynı ayrımla geri verilsin: `addJeton`).
    * Takım teknolojisine bağış bu yolu değil `spendDonatable`ı kullanır.
    */
-  spend(pid: string, col: 'jeton' | 'kristal' | 'm5' | 'm60' | 's8', amount: number): number {
+  spend(pid: string, col: Para, amount: number): number {
     if (amount <= 0) return 0;
     if (col === 'jeton') {
       const p = this.player(pid);
@@ -238,7 +244,7 @@ export class App {
       return gift;
     }
     const n = this.db.run(`UPDATE players SET ${col} = ${col} - ? WHERE id = ? AND ${col} >= ?`, amount, pid, amount);
-    if (n === 0) fail('YETERSIZ', `Yeterli ${col === 'kristal' ? 'kristal' : 'hızlandırıcı'} yok.`);
+    if (n === 0) fail('YETERSIZ', `Yeterli ${PARA_ADI[col]} yok.`);
     return 0;
   }
   /**
@@ -262,7 +268,7 @@ export class App {
     if (amount <= 0) return;
     this.db.run('UPDATE players SET jeton = jeton + ?, gift_jeton = MIN(jeton + ?, MIN(gift_jeton, jeton) + ?) WHERE id = ?', amount, amount, Math.max(0, Math.min(gift, amount)), pid);
   }
-  addCurrency(pid: string, col: 'jeton' | 'kristal' | 'm5' | 'm60' | 's8', amount: number): void {
+  addCurrency(pid: string, col: Para, amount: number): void {
     if (amount) this.db.run(`UPDATE players SET ${col} = ${col} + ? WHERE id = ?`, amount, pid);
   }
 
@@ -306,8 +312,8 @@ export class App {
 
   /** günlük sayaç (İstanbul günü) */
   dailyCount(pid: string, day: string, kind: string): number { return this.db.get<{ n: number }>('SELECT n FROM daily WHERE player_id = ? AND day = ? AND kind = ?', pid, day, kind)?.n ?? 0; }
-  dailyInc(pid: string, day: string, kind: string): number {
-    this.db.run('INSERT INTO daily(player_id, day, kind, n) VALUES(?, ?, ?, 1) ON CONFLICT(player_id, day, kind) DO UPDATE SET n = n + 1', pid, day, kind);
+  dailyInc(pid: string, day: string, kind: string, by = 1): number {
+    this.db.run('INSERT INTO daily(player_id, day, kind, n) VALUES(?, ?, ?, ?) ON CONFLICT(player_id, day, kind) DO UPDATE SET n = n + excluded.n', pid, day, kind, by);
     return this.dailyCount(pid, day, kind);
   }
 

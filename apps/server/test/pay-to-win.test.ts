@@ -128,6 +128,6 @@ describe('satın alma hediyesi jetonu takım teknolojisine gitmez', () => {
     expect((await b.call('team.donate', { tech: 'savas', jeton: 100 })).wallet.jeton).toBe(200 - cost('laboratuvar'));
     // hediye jetonu bitince alan cüzdanda görünmez
     e.srv.app.spend(b.me!.id, 'jeton', 200 - cost('laboratuvar'));
-    expect(e.srv.app.wallet(b.me!.id)).toEqual({ jeton: 0, kristal: 100, hizlandirici: { m5: 0, m60: 0, s8: 0 } });
+    expect(e.srv.app.wallet(b.me!.id)).toEqual({ jeton: 0, kristal: 100, hizlandirici: { m5: 0, m60: 0, s8: 0 }, sesTasi: 0, isikOzu: 0 });
   });
 });

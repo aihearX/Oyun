@@ -3,7 +3,7 @@
  */
 import { create } from 'zustand';
 import { useNet } from '@odi/net/store';
-import { BUILDINGS, CAMP_POWER_LEVEL, buildCost, type CampDecorState, type BuildingDef, type BuildingId, type BuildingState, type CampState, type Wallet } from '@odi/shared';
+import { BUILDINGS, binaEtki, buildCost2, gucArtisi, type CampDecorState, type BuildingDef, type BuildingId, type BuildingState, type CampState, type Wallet } from '@odi/shared';
 import { CAMP_TIER_NAMES, DEPOT_CAP_H, DEPOT_RATE, tierOf } from '@odi/game-core/lite';
 import { audio } from '@odi/audio';
 import { BUILDING_INFO, CAMP_TERMS, districtOfBuilding, LIB_CAP_HOURS, LIB_XP_PER_LEVEL_HOUR, campUnlocksAt, cosmeticById, depotCapHours, kabinXpPct, levelLineId, parkDecorSlots, remediesAt, remedyById, remedyShelfCap, taramaFactor, type CampUnlock } from '@odi/content';
@@ -24,19 +24,19 @@ export function sureTam(sec: number): string {
 /** kristalle bitirme notu (bedel kuralı sunucuda: crystalsToFinish) */
 export const KRISTAL_KURAL = 'Kristal: kalan her başlamış dakika için 1';
 const fmtH = (h: number) => (Number.isInteger(h) ? String(h) : h.toLocaleString('tr-TR', { maximumFractionDigits: 1 }));
-/** bina gücü Sv 15'te tavan yapar (sunucu ile aynı) */
-const P = (l: number) => Math.min(CAMP_POWER_LEVEL, l);
+/** yüzde gösterimi (2.0'da Sv 16+ adımları yarım olabilir: %52,5) */
+const pc = (x: number) => x.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 /** gücü olan (yüzde veren) binalar */
 export const POWER_BUILDINGS: BuildingId[] = ['laboratuvar', 'atolye', 'kule', 'revir'];
 export const defOf = (id: BuildingId): BuildingDef => BUILDINGS.find((b) => b.id === id)!;
 export function effect(id: BuildingId, l: number): string {
   switch (id) {
     case 'merkez': return l ? `Diğer binalar en çok Sv ${l}` : 'Kamp kurulmadı';
-    case 'laboratuvar': return `Bölüm jetonu +%${P(l) * 3}`;
-    case 'atolye': return `Bölüm başında kalkan şansı %${P(l) * 4}`;
-    case 'depo': return l ? `${l * DEPOT_RATE} jeton/saat (${DEPOT_CAP_H} saatte dolar)` : 'Pasif jeton üretimi yok';
-    case 'kule': return `Bölüm jetonu +%${P(l) * 2}`;
-    case 'revir': return `İlk vuruşta canını koruma şansı %${P(l) * 3}`;
+    case 'laboratuvar': return `Bölüm jetonu +%${pc(binaEtki.laboratuvar(l))}`;
+    case 'atolye': return `Bölüm başında kalkan şansı %${pc(binaEtki.atolye(l))}`;
+    case 'depo': return l ? depoEtki(l) : 'Pasif jeton üretimi yok';
+    case 'kule': return `Bölüm jetonu +%${pc(binaEtki.kule(l))}`;
+    case 'revir': return `İlk vuruşta canını koruma şansı %${pc(binaEtki.revir(l))}`;
     case 'tedavi': return l ? `${remediesAt(l).length} tarif · rafta en çok ${remedyShelfCap(l)}` : 'Malzeme hazırlanmıyor';
     case 'kabin': return l ? `Kamp XP +%${kabinXpPct(l)}` : 'Kamp XP bonusu yok';
     case 'tarama': return l ? `Tedavi Odası hazırlık süresi −%${Math.round((1 - taramaFactor(l)) * 100)}` : 'Hazırlık süresi bonusu yok';
@@ -44,6 +44,13 @@ export function effect(id: BuildingId, l: number): string {
     case 'denge': return `Depo ${fmtH(depotCapHours(l))} saatte dolar`;
     case 'kutuphane': return l ? `Saatte ${l * LIB_XP_PER_LEVEL_HOUR} Kamp XP (${LIB_CAP_HOURS} saatte dolar)` : 'Okuma köşesi yok';
   }
+}
+/** Kulak Deposu etkisi (2.0): saatte jeton ve Sv 10'dan Ses Taşı, Sv 20'den Işık Özü */
+function depoEtki(l: number): string {
+  const parts = [`${binaEtki.depoJeton(l)} jeton/saat`];
+  if (binaEtki.depoTas(l) > 0) parts.push(`${pc(binaEtki.depoTas(l))} Ses Taşı/saat`);
+  if (binaEtki.depoOz(l) > 0) parts.push(`${pc(binaEtki.depoOz(l))} Işık Özü/saat`);
+  return `${parts.join(', ')} (${DEPOT_CAP_H} saatte dolar)`;
 }
 /** binanın gerçek hayattaki karşılığı (sade + "Daha fazla") */
 export const infoOf = (id: BuildingId) => BUILDING_INFO[id];
@@ -98,17 +105,28 @@ export type Verdict = { ok: true } | { ok: false; reason: string; short: string 
 export function canUpgrade(camp: CampState, wallet: Wallet, id: BuildingId): Verdict {
   const d = defOf(id); const b = camp.buildings.find((x) => x.id === id)!; const to = b.level + 1;
   const merkez = camp.buildings.find((x) => x.id === 'merkez')?.level ?? 1;
-  const busy = camp.buildings.find((x) => x.upgradingTo && x.endsAt);
+  const suren = surenler(camp); const busy = suren[0];
   if (to > d.maxLevel) return { ok: false, reason: 'En yüksek seviyede.', short: 'En yüksek' };
   if (d.campLevel && (camp.xp?.level ?? 1) < d.campLevel) return { ok: false, reason: `Kamp Seviyesi ${d.campLevel} gerekli: ${districtOfBuilding(id)?.name ?? 'bölge'} açılınca kurulur.`, short: `Kamp Sv ${d.campLevel}` };
-  if (busy) return { ok: false, reason: busy.id === id ? 'İnşaat sürüyor.' : `İnşaatçı meşgul: ${defOf(busy.id).name} yapılıyor. Aynı anda bir inşaat yapılır${queueSupported(camp) ? '; bir sonrakini sıraya alabilirsin' : ''}.`, short: busy.id === id ? 'Yapılıyor' : 'İnşaatçı meşgul' };
+  if (b.upgradingTo) return { ok: false, reason: 'İnşaat sürüyor.', short: 'Yapılıyor' };
+  if (busy && suren.length >= ustaOf(camp)) return { ok: false, reason: ustaOf(camp) > 1 ? `İki usta da çalışıyor. Bir sonrakini sıraya alabilirsin.` : `İnşaatçı meşgul: ${defOf(busy.id).name} yapılıyor. Aynı anda bir inşaat yapılır${queueSupported(camp) ? '; bir sonrakini sıraya alabilirsin' : ''}.`, short: 'İnşaatçı meşgul' };
   if (id !== 'merkez' && to > merkez) return { ok: false, reason: `Önce Odyoloji Merkezi'ni Sv ${to} yap.`, short: `Merkez Sv ${to}` };
-  const cost = buildCost(id, to).jeton;
-  if (wallet.jeton < cost) return { ok: false, reason: `Jeton yetersiz: ${Math.round(cost - wallet.jeton).toLocaleString('tr-TR')} jeton daha gerekli. Bölüm oyna, görev bitir.`, short: 'Jeton yetersiz' };
+  return bedelYeter(wallet, id, to, 'Bölüm oyna, görev bitir.');
+}
+/** 2.0: aynı anda kaç usta çalışır (eski sunucu: 1) */
+export const ustaOf = (camp: CampState) => camp.ustaSayisi ?? 1;
+/** süren inşaatlar (2.0'da ikinci usta ile iki tane olabilir) */
+export const surenler = (camp: CampState) => camp.buildings.filter((x) => x.upgradingTo && x.endsAt);
+/** bedel (jeton + 2.0 malzemeleri) cüzdana yetiyor mu; yetmiyorsa eksik olan söylenir */
+export function bedelYeter(wallet: Wallet, id: BuildingId, to: number, ipucu = ''): Verdict {
+  const c = buildCost2(id, to); const n = (x: number) => Math.round(x).toLocaleString('tr-TR');
+  if (wallet.jeton < c.jeton) return { ok: false, reason: `Jeton yetersiz: ${n(c.jeton - wallet.jeton)} jeton daha gerekli.${ipucu ? ` ${ipucu}` : ''}`, short: 'Jeton yetersiz' };
+  if ((wallet.sesTasi ?? 0) < c.sesTasi) return { ok: false, reason: `Ses Taşı yetersiz: ${n(c.sesTasi - (wallet.sesTasi ?? 0))} daha gerekli. Kulak Deposu'ndan topla, bölüm oyna.`, short: 'Ses Taşı yetersiz' };
+  if ((wallet.isikOzu ?? 0) < c.isikOzu) return { ok: false, reason: `Işık Özü yetersiz: ${n(c.isikOzu - (wallet.isikOzu ?? 0))} daha gerekli. Kulak Deposu'ndan topla, günün ilk bölümünü bitir.`, short: 'Işık Özü yetersiz' };
   return { ok: true };
 }
 
-/** süren inşaat (yoksa undefined) */
+/** süren inşaat (yoksa undefined; iki usta varken ilki) */
 export const activeOf = (camp: CampState) => camp.buildings.find((x) => x.upgradingTo && x.endsAt);
 /** sunucu inşaat sırasını biliyor mu (eski sunucuda `queued` alanı hiç yok) */
 export const queueSupported = (camp: CampState) => camp.queued !== undefined;
@@ -119,17 +137,16 @@ export const queueSupported = (camp: CampState) => camp.queued !== undefined;
 export function canQueue(camp: CampState, wallet: Wallet, id: BuildingId): Verdict {
   const d = defOf(id); const b = camp.buildings.find((x) => x.id === id)!; const to = b.level + 1;
   const busy = activeOf(camp);
-  if (!queueSupported(camp) || !busy) return { ok: false, reason: '', short: '' };
-  if (busy.id === id) return { ok: false, reason: 'İnşaat sürüyor.', short: 'Yapılıyor' };
+  // boş usta varken sıra yok: doğrudan Yükselt (sunucu da öyle başlatır)
+  if (!queueSupported(camp) || !busy || surenler(camp).length < ustaOf(camp)) return { ok: false, reason: '', short: '' };
+  if (b.upgradingTo) return { ok: false, reason: 'İnşaat sürüyor.', short: 'Yapılıyor' };
   if (camp.queued) return camp.queued.id === id ? { ok: false, reason: 'Sırada.', short: 'Sırada' } : { ok: false, reason: `Sırada zaten ${defOf(camp.queued.id).name} var. Sıraya tek bina alınır.`, short: 'Sıra dolu' };
   if (to > d.maxLevel) return { ok: false, reason: 'En yüksek seviyede.', short: 'En yüksek' };
   if (d.campLevel && (camp.xp?.level ?? 1) < d.campLevel) return { ok: false, reason: `Kamp Seviyesi ${d.campLevel} gerekli: ${districtOfBuilding(id)?.name ?? 'bölge'} açılınca kurulur.`, short: `Kamp Sv ${d.campLevel}` };
   const m = camp.buildings.find((x) => x.id === 'merkez');
   const merkez = m?.upgradingTo ?? m?.level ?? 1;
   if (id !== 'merkez' && to > merkez) return { ok: false, reason: `Önce Odyoloji Merkezi'ni Sv ${to} yap.`, short: `Merkez Sv ${to}` };
-  const cost = buildCost(id, to).jeton;
-  if (wallet.jeton < cost) return { ok: false, reason: `Jeton yetersiz: ${Math.round(cost - wallet.jeton).toLocaleString('tr-TR')} jeton daha gerekli.`, short: 'Jeton yetersiz' };
-  return { ok: true };
+  return bedelYeter(wallet, id, to);
 }
 
 /**
@@ -175,13 +192,15 @@ export interface CampActions {
 export function celebrateBuilt(id: BuildingId, level: number, bigTier: boolean): void {
   const d = defOf(id); platform().haptic('success');
   const unlocks = campUnlocksAt(id, level).map(unlockLabel);
+  // 2.0: her yükseltme görünür güç kazandırır
+  const guc = `+${gucArtisi(id, level).toLocaleString('tr-TR')} Güç`;
   sayDede(levelLineId(id, level), `${d.name} · Sv ${level}`, level === 1 ? BUILDING_INFO[id].tech : undefined);
   if (bigTier) {
-    void celebrate.levelUp({ level, unlocks: [`${d.name}: ${CAMP_TIER_NAMES[tierOf(level)]} görünüm`, effect(id, level), ...unlocks] });
+    void celebrate.levelUp({ level, unlocks: [guc, `${d.name}: ${CAMP_TIER_NAMES[tierOf(level)]} görünüm`, effect(id, level), ...unlocks] });
     return;
   }
   audio.play('fanfare');
-  const body = [level === 1 ? `Kuruldu · ${effect(id, level)}` : effect(id, level), ...unlocks].join(' · ');
+  const body = [guc, level === 1 ? `Kuruldu · ${effect(id, level)}` : effect(id, level), ...unlocks].join(' · ');
   celebrate.banner({ icon: d.emoji, title: `${d.name} Sv ${level}!`, body, tone: 'green' });
 }
 

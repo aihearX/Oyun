@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { BINA_KUR, BUILDINGS, buildCost, crystalsToFinish, type BuildingDef, type BuildingState, type CampState, type QueuedBuild, type Wallet } from '@odi/shared';
+import { BINA_KUR, BUILDINGS, bedelYeterMi, buildCost, crystalsToFinish, type BuildingDef, type BuildingState, type CampState, type QueuedBuild, type Wallet } from '@odi/shared';
 import { depotStored } from '@odi/game-core/lite';
 import { depotCapHours } from '@odi/content';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
 import { UstaKart } from './Usta';
 import { Bar, prefersReducedMotion } from '../ui/bits';
 import { FloatBurst, Sheet, fmtDur, fmtNum, fmtSaat } from '../ui/social';
-import { BEKLEYEN_INSAAT, BONUS_KURAL, DEPOT_RATE, ITEMS, KRISTAL_KURAL, askedHelp, bonusArtisi, buildKey, canQueue, effect, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, useBekleyenInsaat, type CampActions, type CampBonuses } from './model';
+import { BEKLEYEN_INSAAT, BONUS_KURAL, DEPOT_RATE, ITEMS, KRISTAL_KURAL, askedHelp, bonusArtisi, buildKey, canQueue, effect, insaatIstegi, kurulumYazisi, queueSupported, shortOf, surenler, sureTam, useBekleyenInsaat, ustaOf, type CampActions, type CampBonuses } from './model';
 import { useKg } from './gorev/state';
 import { BinaIcon, KgIcon } from './gorev/art';
 import { hikayeBinasi } from './hikaye-bina';
@@ -59,7 +59,7 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
       {camp.usta && <UstaKart usta={camp.usta} />}
       {active && <Construction b={active} sNow={sNow} wallet={wallet} team={team} actions={actions} queued={camp.queued ?? null} />}
       {qOn && <SiraIpucu on={BUILDINGS.some((d) => canQueue(camp, wallet, d.id).ok)} className="dede-list" />}
-      {!active && (() => { const can = BUILDINGS.some((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; return to <= d.maxLevel && (d.id === 'merkez' || to <= merkez) && buildCost(d.id, to).jeton <= wallet.jeton; }); return (
+      {!active && (() => { const can = BUILDINGS.some((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; return to <= d.maxLevel && (d.id === 'merkez' || to <= merkez) && bedelYeterMi(wallet, d.id, to); }); return (
         <div className="card idle-card"><span aria-hidden><Art e="👷" size="1.15em" className="art-inline" /></span><div className="grow min0"><b>İnşaatçı boşta</b><div className="muted">{can ? 'Bir bina seç ve yükselt. Aynı anda bir inşaat yapılır.' : 'Yükseltme için jeton biriktir: bölüm oyna, görevleri bitir, takım hediyelerini al.'}</div></div></div>); })()}
 
       {depot > 0 && (
@@ -84,7 +84,7 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
         </div>)}
 
       {BUILDINGS.map((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; const cost = buildCost(d.id, to); const max = b.level >= d.maxLevel;
-        const blocked = d.id !== 'merkez' && to > merkez; const busy = !!active || !!bekleyen; const poor = wallet.jeton < cost.jeton; const locked = !!d.campLevel && (camp.xp?.level ?? 1) < d.campLevel;
+        const blocked = d.id !== 'merkez' && to > merkez; const busy = !!b.upgradingTo || surenler(camp).length >= ustaOf(camp) || !!bekleyen; const poor = !bedelYeterMi(wallet, d.id, to); const locked = !!d.campLevel && (camp.xp?.level ?? 1) < d.campLevel;
         const inQueue = camp.queued?.id === d.id; const qv = qOn && !b.upgradingTo ? canQueue(camp, wallet, d.id) : null;
         return (
           <div className={`card building${b.upgradingTo ? ' building-now' : ''}${inQueue ? ' building-queued' : ''}`} key={d.id} data-bina={d.id}>

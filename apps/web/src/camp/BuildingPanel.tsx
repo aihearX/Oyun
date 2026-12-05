@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CAMP_POWER_LEVEL, buildCost, crystalsToFinish, type BuildingId, type CampState, type Wallet } from '@odi/shared';
+import { buildCost, crystalsToFinish, type BuildingId, type CampState, type Wallet } from '@odi/shared';
 import { CAMP_TIER_NAMES, buildingCanvas, depotStored, tierOf } from '@odi/game-core/lite';
 import { audio } from '@odi/audio';
 import { fmtNum, fmtSaat } from '../ui/social';
-import { BEKLEYEN_INSAAT, DEPOT_RATE, ITEMS, KRISTAL_KURAL, POWER_BUILDINGS, activeOf, askedHelp, buildKey, canQueue, canUpgrade, defOf, effect, infoOf, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, unlockLabel, useBekleyenInsaat, type CampActions } from './model';
+import { BEKLEYEN_INSAAT, DEPOT_RATE, ITEMS, KRISTAL_KURAL, activeOf, askedHelp, buildKey, canQueue, canUpgrade, defOf, effect, infoOf, insaatIstegi, kurulumYazisi, queueSupported, shortOf, sureTam, unlockLabel, useBekleyenInsaat, type CampActions } from './model';
 import { depotCapHours, libStored, nextCampUnlock, campUnlocksAt, type CampUnlock } from '@odi/content';
 import { MoreLine } from '../ftue/Notes';
 import { TedaviPanel } from './TedaviPanel';
@@ -131,7 +131,6 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
             <SiraIpucu on={queueMode && !inQueue} className="bp-sira-ipucu" />
             <div className="chips"><span className="chip"><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(cost.jeton)}</span><span className="chip"><Art e="⏱" size="1.15em" className="art-inline" /> {sureTam(seconds)}</span>{fast > 0 && <span className="chip"><Art e="🏗️" size="1.15em" className="art-inline" /> takım −%{fast}</span>}{lig > 0 && <span className="chip" data-testid="lig-indirim"><Art e="🏅" size="1.15em" className="art-inline" /> lig −%{lig}</span>}</div>
             <div className="bp-next" data-testid="sonraki-gorunum"><BuildingThumb id={id} level={to} size={58} /><span><b>Sv {to}: {tierNext ? 'yeni görünüm!' : 'yeni bir ekleme'}</b><br />{tierNext ? `${CAMP_TIER_NAMES[tierOf(to)]} ${b.level === 0 ? 'yapı kurulur' : 'malzemeyle büyür'}` : id === 'merkez' ? 'Merkez her seviyede yeni bir parça kazanır' : 'Binanın çevresi süslenir'}</span></div>
-            {POWER_BUILDINGS.includes(id) && to > CAMP_POWER_LEVEL && <div className="bp-note">Bina gücü Sv {CAMP_POWER_LEVEL}’te tavan yapar; sonraki seviyeler yeni görünüm ve Kamp XP’si verir.</div>}
             {inQueue ? (
               <div className="bp-queued" data-testid="sirada">
                 <div className="row between"><b><Art name="hourglass" size={18} className="art-inline" /> Sırada · Sv {camp.queued!.toLevel}</b><span className="qn"><Art name="coin" size={16} className="art-inline" /> {fmtNum(camp.queued!.jeton)} ödendi</span></div>

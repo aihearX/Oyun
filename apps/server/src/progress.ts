@@ -1,4 +1,4 @@
-import { CAMP_POWER_LEVEL, RAHAT, USTA, leaguePointsFor, raidDamageFor, warPointsFor, xpForRun, type JetonBonusPart, type ProgressSubmit, type RunResult } from '@odi/shared';
+import { GUNLUK_OZ, RAHAT, TEKRAR_TAS, USTA, binaEtki, leaguePointsFor, raidDamageFor, warPointsFor, xpForRun, type JetonBonusPart, type ProgressSubmit, type RunResult } from '@odi/shared';
 import { fail, parseJson, type App, type Handlers } from './app';
 import { isAdmin, isAdminOn } from './codes';
 import { levelCap } from './kilit';
@@ -15,7 +15,7 @@ export const MAX_LEVEL = 40;
 export const MAX_COINS = 400;
 export const MAX_SCORE = 50_000;
 export const MIN_TIME_SEC = 5;
-/** bina etkileri (BUILDINGS açıklamalarıyla aynı) */
+/** 1.3 bina etkileri (Sv 1-15). 2.0 değerleri kamp2.ts `binaEtki` (Sv 1-15 bunlarla aynı, sonrası küçük adımlarla sürer) */
 export const LAB_PCT_PER_LEVEL = 3;
 export const ATOLYE_PCT_PER_LEVEL = 4;
 export const REVIR_PCT_PER_LEVEL = 3;
@@ -32,12 +32,12 @@ export interface Bonuses { coinPct: number; shieldChancePct: number; firstHitIgn
 export function bonusesFor(app: App, pid: string): Bonuses {
   const teamId = app.player(pid).team_id;
   const bld = new Map(app.db.all<{ id: string; level: number }>('SELECT id, level FROM buildings WHERE player_id = ?', pid).map((b) => [b.id, b.level]));
-  // bina gücü Sv 15'te tavan yapar (Sv 16–25: görünüm, bilgi, süs; zorluk eğrisi korunur)
-  const lv = (id: string) => Math.min(CAMP_POWER_LEVEL, bld.get(id) ?? 0);
+  // 2.0: tavan yok (kamp2.ts binaEtki; Sv 1-15 1.3 ile aynı)
+  const lv = (id: string) => bld.get(id) ?? 0;
   return {
-    coinPct: lv('laboratuvar') * LAB_PCT_PER_LEVEL + lv('kule') * KULE_PCT_PER_LEVEL + techBonus(app, teamId, 'jeton'),
-    shieldChancePct: lv('atolye') * ATOLYE_PCT_PER_LEVEL + techBonus(app, teamId, 'kalkan'),
-    firstHitIgnorePct: lv('revir') * REVIR_PCT_PER_LEVEL,
+    coinPct: binaEtki.laboratuvar(lv('laboratuvar')) + binaEtki.kule(lv('kule')) + techBonus(app, teamId, 'jeton'),
+    shieldChancePct: binaEtki.atolye(lv('atolye')) + techBonus(app, teamId, 'kalkan'),
+    firstHitIgnorePct: binaEtki.revir(lv('revir')),
     warPct: techBonus(app, teamId, 'savas'),
     raidPct: techBonus(app, teamId, 'baskin'),
   };
@@ -51,16 +51,35 @@ export function bonusesFor(app: App, pid: string): Bonuses {
 export function jetonBonusParts(app: App, pid: string, base: number, jeton: number): JetonBonusPart[] {
   const teamId = app.player(pid).team_id;
   const bld = new Map(app.db.all<{ id: string; level: number }>('SELECT id, level FROM buildings WHERE player_id = ?', pid).map((b) => [b.id, b.level]));
-  const lv = (id: string) => Math.min(CAMP_POWER_LEVEL, bld.get(id) ?? 0);
+  const lv = (id: string) => bld.get(id) ?? 0;
   const src: Omit<JetonBonusPart, 'jeton'>[] = [
-    { kaynak: 'laboratuvar', seviye: bld.get('laboratuvar') ?? 0, pct: lv('laboratuvar') * LAB_PCT_PER_LEVEL },
-    { kaynak: 'kule', seviye: bld.get('kule') ?? 0, pct: lv('kule') * KULE_PCT_PER_LEVEL },
+    { kaynak: 'laboratuvar', seviye: lv('laboratuvar'), pct: binaEtki.laboratuvar(lv('laboratuvar')) },
+    { kaynak: 'kule', seviye: lv('kule'), pct: binaEtki.kule(lv('kule')) },
     { kaynak: 'takim', seviye: techLevel(app, teamId, 'jeton'), pct: techBonus(app, teamId, 'jeton') },
   ];
   const out: JetonBonusPart[] = src.filter((x) => x.pct > 0).map((x) => ({ ...x, jeton: Math.round((base * x.pct) / 100) }));
   const fark = jeton - base - out.reduce((a, x) => a + x.jeton, 0);
   if (fark) out.push({ kaynak: 'yuvarlama', pct: 0, jeton: fark });
   return out;
+}
+
+/**
+ * 2.0 malzemeleri bölümden (kamp2.ts TEKRAR_TAS, GUNLUK_OZ): bir bina Sv 10 olunca her bitiriş Ses Taşı verir (günlük sınırlı); bir
+ * bina Sv 20 olunca günün ilk bitirişi Işık Özü verir. Kazanç küçük ve sınırlı: asıl kaynak Kulak Deposu ve etkinlikler.
+ */
+export function bolumMalzemesi(app: App, pid: string): { sesTasi: number; isikOzu: number } {
+  const enYuksek = app.db.get<{ m: number | null }>('SELECT MAX(level) AS m FROM buildings WHERE player_id = ?', pid)?.m ?? 0;
+  const day = dayKey(app.now());
+  let sesTasi = 0; let isikOzu = 0;
+  if (enYuksek >= TEKRAR_TAS.esik) {
+    const once = app.dailyCount(pid, day, 'tas_bolum');
+    sesTasi = Math.max(0, Math.min(TEKRAR_TAS.adet, TEKRAR_TAS.gunluk - once));
+    if (sesTasi > 0) { app.dailyInc(pid, day, 'tas_bolum', sesTasi); app.addCurrency(pid, 'ses_tasi', sesTasi); }
+  }
+  if (enYuksek >= GUNLUK_OZ.esik && app.dailyCount(pid, day, 'oz_bolum') === 0) {
+    app.dailyInc(pid, day, 'oz_bolum'); isikOzu = GUNLUK_OZ.adet; app.addCurrency(pid, 'isik_ozu', isikOzu);
+  }
+  return { sesTasi, isikOzu };
 }
 
 /** aynı runId için kayıtlı yanıt (idempotent gönderim) */
@@ -100,6 +119,7 @@ export const progressHandlers: Handlers = {
     const jeton = Math.round(base * coinMul);
     app.addCurrency(s.pid, 'jeton', jeton);
     const jetonBonus = jetonBonusParts(app, s.pid, base, jeton);
+    const malzeme = d.completed && !rahat ? bolumMalzemesi(app, s.pid) : { sesTasi: 0, isikOzu: 0 };
 
     // en iyi skor / yıldız
     const best = app.db.get<{ stars: number; score: number }>('SELECT stars, score FROM level_best WHERE player_id = ? AND level = ?', s.pid, d.level);
@@ -164,6 +184,7 @@ export const progressHandlers: Handlers = {
       highest: after.highest, stars: after.stars, warPoints, raidDamage, leaguePoints, ...(lig.replay ? { leagueReplay: true } : {}), ...(rahat ? { rahat: true } : {}),
       newInbox: app.unclaimedInbox(s.pid), jeton, jetonBonus, wallet: app.walletChanged(s.pid),
       ...(usta.length ? { usta } : {}), ...(rekorXp > 0 ? { rekorXp } : {}),
+      ...(malzeme.sesTasi ? { sesTasi: malzeme.sesTasi } : {}), ...(malzeme.isikOzu ? { isikOzu: malzeme.isikOzu } : {}),
     };
     app.db.run('INSERT INTO progress_runs(player_id, run_id, ack, at) VALUES(?, ?, ?, ?)', s.pid, d.runId, JSON.stringify(ack), app.now());
     return ack;
