@@ -35,7 +35,7 @@ Ayarlar: exaggeration 0.8, cfg_weight 0.3, temperature 0.8. "Dede" efekti yok (p
 yok); yalnız sessizlik kırpma, uzun duraksamaları ≤ 400 ms'ye kısaltma, 5.2 hece/sn altındaysa en çok
 ×1.2 hızlandırma, 60 Hz altı temizlik, −16 LUFS, mono 56k MP3. Yedek motor: `--engine coqui` (Coqui TTS, Fatih Akademi, MIT).
 
-## Satırlar (208)
+## Satırlar (254)
 
 | id | metin | bağlam | duygu |
 |---|---|---|---|
@@ -158,6 +158,52 @@ yok); yalnız sessizlik kırpma, uzun duraksamaları ≤ 400 ms'ye kısaltma, 5.
 | `kg-h9-son` | Kokleanın sırlarını öğrendin! Az kaldı, büyük kamp seni bekliyor. | Kampın Hikâyesi 9. bölüm tamamlandı | hayran (wonder) |
 | `kg-h10-giris` | Son bölüm: Büyük Kamp! Merkezini ve kliniğini en ileri seviyelere taşı. | Kampın Hikâyesi 10. bölüm: Büyük Kamp | coşkulu (rousing) |
 | `kg-h10-son` | Başardın! Bu kamp artık bütün kulak yolculuğunun kalbi. Seninle gurur duyuyorum. | Kampın Hikâyesi 10. bölüm tamamlandı (son) | duygulu, gururlu (touched, proud) |
+| `kg-h11-giris` | Büyük Sessizlik geri dönüyor! Kulağın kıyılarında toplanıyor. Bütün oyuncular birlikte vuruyor; sen de katıl! | Kampın Hikâyesi 11. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h11-son` | İlk darbeyi vurdun! Sessizlik geriledi ama pes etmedi. Kampımız artık bir kale. | Kampın Hikâyesi 11. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h12-giris` | Güçlü olmak için bilgi gerekir. Odyometri Odası’nda araştırmalara başla: her araştırma kampa kalıcı bir güç katar. | Kampın Hikâyesi 12. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h12-son` | Harika! Bilgi, ışığın en sağlam hâlidir. Gücün artıyor. | Kampın Hikâyesi 12. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h13-giris` | Yalnız değilsin. Fısıltı, Çınlama, Bas ve diğer ses yoldaşları yardıma hazır. Parçalarını topla, onlara yıldız ver. | Kampın Hikâyesi 13. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h13-son` | İlk yoldaşın uyandı! Birlikte daha uzağa gideriz. | Kampın Hikâyesi 13. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h14-giris` | Gürültü Bekçisi yaklaşıyor. Çok yüksek ses tüy hücrelerini yorar; kulağı korumak hepimizin işi. Hadi, Sessizlik’e karşı daha çok vur! | Kampın Hikâyesi 14. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h14-son` | Gürültü Bekçisi geri çekildi. Kliniğimiz de güçlendi; kulakları korumaya hazırız. | Kampın Hikâyesi 14. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h15-giris` | Takımlar birlikte bir Işık Kulesi yükseltebilir. Kule büyüdükçe herkesin deposu dolar, inşaatlar hızlanır. | Kampın Hikâyesi 15. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h15-son` | Kule yükseldi, ışığı bütün kampa vuruyor. Bilgi de çoğaldı. | Kampın Hikâyesi 15. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h16-giris` | Yeni bir yol açıldı: Zor Yol. Aynı bölümler, daha sert engeller. Normal yolda üç yıldız aldığın bölüm orada seni bekliyor. | Kampın Hikâyesi 16. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h16-son` | Zor Yol’da ilk yıldızlar senin! Usta işi bir koşuydu. | Kampın Hikâyesi 16. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h17-giris` | Çınlama Bekçisi kulakları rahatsız ediyor. Çınlama geçmiyorsa bir hekime görünmek gerekir; biz de Sessizlik’e karşı daha güçlü vuralım. | Kampın Hikâyesi 17. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h17-son` | Çınlama dindi! Yoldaşların parlıyor, merkezin büyüyor. | Kampın Hikâyesi 17. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h18-giris` | Derinlerde daha çok bilgi var. Araştırmaları ilerlet, Tedavi Odası’nı güçlendir. Kampın bir şehir gibi büyüyor. | Kampın Hikâyesi 18. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h18-son` | Ne kadar çok şey öğrendin! Kamp Seviyen de yükseldi. Gurur duyuyorum. | Kampın Hikâyesi 18. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h19-giris` | Ses Taşları titreşimi saklar. Binalarını yükselt, Zor Yol’da yıldız topla; taşlar şarkı söylemeye başlasın. | Kampın Hikâyesi 19. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h19-son` | Taşlar şarkı söylüyor! Kampın her köşesi ses dolu. | Kampın Hikâyesi 19. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h20-giris` | Yolun yarısındayız. Gücünü büyüt, Merkez’i yükselt ve Sessizlik’e daha çok vur. Asıl macera şimdi başlıyor. | Kampın Hikâyesi 20. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h20-son` | Yarı yolu geçtin! Sessizlik artık seni tanıyor ve senden çekiniyor. | Kampın Hikâyesi 20. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h21-giris` | Işık Özü, Sessizlik’ten geri aldığımız ışıktır. Kulak Deposu’nu güçlendir; o da bu ışığı biriktirsin. | Kampın Hikâyesi 21. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h21-son` | Depon ışık topluyor. Yoldaşların da yanında; hiçbir şey bizi durduramaz. | Kampın Hikâyesi 21. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h22-giris` | Yankı Bekçisi, sesleri karıştırıp konuşmayı zorlaştırır. Yumuşak yüzeyler yankıyı azaltır; biz de bilgiyle ve güçle karşı koyalım. | Kampın Hikâyesi 22. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h22-son` | Yankı dağıldı, sesler yeniden net. Kliniğimiz artık bir uzmanlık merkezi. | Kampın Hikâyesi 22. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h23-giris` | Kampın kristal gibi parlamaya başladı. Takımınla Işık Kulesi’ni daha da yükseltin, binalarını birlikte büyütün. | Kampın Hikâyesi 23. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h23-son` | Kristal Kamp tamam! Takımının ışığı uzaklardan görünüyor. | Kampın Hikâyesi 23. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h24-giris` | Basınç Bekçisi kulakları tıkıyor. Uçakta yutkunmak ya da esnemek kulağı rahatlatır. Vestibüler Laboratuvar’ı güçlendir, Zor Yol’da ilerle. | Kampın Hikâyesi 24. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h24-son` | Denge sağlandı! Zor Yol’da da gerçek bir usta oldun. | Kampın Hikâyesi 24. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h25-giris` | Efsane yolu seni çağırıyor. Merkez’i yükselt, araştırmaları derinleştir, yoldaşlarını parlat. | Kampın Hikâyesi 25. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h25-son` | Efsaneler böyle yazılır. Senin hikâyen artık bütün kulağın hikâyesi. | Kampın Hikâyesi 25. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h26-giris` | İlaç Bekçisi geldi. Bazı ilaçlar işitmeyi etkileyebilir; sorun olursa hekime danışılır. Sessizlik’e en büyük darbeyi vur! | Kampın Hikâyesi 26. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h26-son` | Son bekçilerden biri daha düştü. Tedavi Odan kampın şifa kaynağı oldu. | Kampın Hikâyesi 26. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h27-giris` | Işık kademesi açıldı. Binaların artık ışıkla parlıyor. Gücünü büyütmeye devam et. | Kampın Hikâyesi 27. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h27-son` | Kampın ışıl ışıl! Sessizlik bu ışığa yaklaşamıyor. | Kampın Hikâyesi 27. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h28-giris` | Bütün yoldaşların bir araya geliyor. Onlara yıldız ver, araştırmalarını tamamla. | Kampın Hikâyesi 28. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h28-son` | Yoldaşların şarkı söylüyor; hepsi senin yanında. | Kampın Hikâyesi 28. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h29-giris` | Son hazırlık. Merkez’i neredeyse tamamladın. Zor Yol’da ve Sessizlik’e karşı son gücünü topla. | Kampın Hikâyesi 29. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h29-son` | Hazırsın. Bütün kulak senin için çalışıyor. | Kampın Hikâyesi 29. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `kg-h30-giris` | Son bölüm: Sessizliğin Sonu. Merkez’i en yüksek seviyeye çıkar, bütün binaları tamamla, gücünü zirveye taşı. | Kampın Hikâyesi 30. bölüm (Perde 2) | sıcak, macera dolu (warm, adventurous) |
+| `kg-h30-son` | Başardın! Büyük Sessizlik dağıldı, kulağın bütün ışıkları yanıyor. Bu kamp senin eserin. Seninle çok gurur duyuyorum. | Kampın Hikâyesi 30. bölüm tamamlandı (Perde 2) | gururlu (proud) |
+| `final-01` | Başardın! Annenin ninnisi beyne ulaştı. Kulak sesi taşıdı, beyin onu anlama dönüştürdü. | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | gururlu, sıcak (proud, warm) |
+| `final-02` | İşitme korteksi ışıl ışıl yandı. Ninni artık yalnız bir ses değil, bir anı. | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | duygulu (touched) |
+| `final-03` | Ama dikkat et: Büyük Sessizlik dağılmadı. Kulağın kıyılarında, gölgelerde toplanıyor. | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | ciddi, alçak sesle (serious, low) |
+| `final-04` | Bekçilerini gönderiyor: gürültü, çınlama, kulak kiri, yankı. Her biri kulağın bir derdini taşıyor. | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | ciddi (serious) |
+| `final-05` | Kampımız bizim kalemiz. Her bina, her araştırma, her yoldaş bizi daha güçlü yapıyor. | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | kararlı (determined) |
+| `final-06` | Takımınla birlikte Büyük Sessizlik’e karşı dur. Zor Yol da seni bekliyor. Yolculuk yeni başlıyor! | Final sahnesi: ninni beyne ulaştı, Büyük Sessizlik geri dönüyor (40. bölümden sonra) | coşkulu (rousing) |
 | `kamp-seviye-01` | Kampındaki her emek Kamp Seviyeni yükseltir. Her seviyede yeni bir ödül var: arazi, bina, süs, kostüm. | Kamp: Kamp Seviyesi göstergesi ilk kez görünür | gururlu, sıcak (proud, warm) |
 | `kamp-seviye-up` | Kamp Seviyen yükseldi! Ödülüne bak; belki yeni bir süs, belki yepyeni bir arazi seni bekliyor. | Kamp: Kamp Seviyesi atladı (ödül afişiyle) | coşkulu (celebratory) |
 | `kamp-bolge-koru` | Sessiz Koru açıldı! Ağaçlar sesi yutar; en hafif sesi ancak sessizlikte duyarız. Akustik Kabin’i burada kur. | Kamp: Sessiz Koru bölgesi açıldı | hayranlık, sakin (wonder, calm) |

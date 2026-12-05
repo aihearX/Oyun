@@ -719,6 +719,282 @@
    "src": "eb83454c",
    "ms": 5136
   },
+  "kg-h11-giris": {
+   "file": "kg-h11-giris.mp3",
+   "hash": "8a3787f3",
+   "src": "8a3787f3",
+   "ms": 6260
+  },
+  "kg-h11-son": {
+   "file": "kg-h11-son.mp3",
+   "hash": "1c9c9e9b",
+   "src": "1c9c9e9b",
+   "ms": 4520
+  },
+  "kg-h12-giris": {
+   "file": "kg-h12-giris.mp3",
+   "hash": "f43ab201",
+   "src": "20fdf07b",
+   "ms": 6820
+  },
+  "kg-h12-son": {
+   "file": "kg-h12-son.mp3",
+   "hash": "d0e63c8e",
+   "src": "d0e63c8e",
+   "ms": 3730
+  },
+  "kg-h13-giris": {
+   "file": "kg-h13-giris.mp3",
+   "hash": "64c34e95",
+   "src": "64c34e95",
+   "ms": 7400
+  },
+  "kg-h13-son": {
+   "file": "kg-h13-son.mp3",
+   "hash": "f837699c",
+   "src": "f837699c",
+   "ms": 3050
+  },
+  "kg-h14-giris": {
+   "file": "kg-h14-giris.mp3",
+   "hash": "8946b672",
+   "src": "fabe5ab4",
+   "ms": 8190
+  },
+  "kg-h14-son": {
+   "file": "kg-h14-son.mp3",
+   "hash": "5912bf4b",
+   "src": "5912bf4b",
+   "ms": 5090
+  },
+  "kg-h15-giris": {
+   "file": "kg-h15-giris.mp3",
+   "hash": "809a0121",
+   "src": "809a0121",
+   "ms": 5990
+  },
+  "kg-h15-son": {
+   "file": "kg-h15-son.mp3",
+   "hash": "d89a2461",
+   "src": "d89a2461",
+   "ms": 3680
+  },
+  "kg-h16-giris": {
+   "file": "kg-h16-giris.mp3",
+   "hash": "419c3159",
+   "src": "419c3159",
+   "ms": 7780
+  },
+  "kg-h16-son": {
+   "file": "kg-h16-son.mp3",
+   "hash": "24cd26c5",
+   "src": "46188233",
+   "ms": 3340
+  },
+  "kg-h17-giris": {
+   "file": "kg-h17-giris.mp3",
+   "hash": "3af31de7",
+   "src": "762e4121",
+   "ms": 8110
+  },
+  "kg-h17-son": {
+   "file": "kg-h17-son.mp3",
+   "hash": "668e6949",
+   "src": "668e6949",
+   "ms": 3420
+  },
+  "kg-h18-giris": {
+   "file": "kg-h18-giris.mp3",
+   "hash": "f66da64c",
+   "src": "ed4cb1d2",
+   "ms": 7440
+  },
+  "kg-h18-son": {
+   "file": "kg-h18-son.mp3",
+   "hash": "c681a89b",
+   "src": "c681a89b",
+   "ms": 4050
+  },
+  "kg-h19-giris": {
+   "file": "kg-h19-giris.mp3",
+   "hash": "dea157b9",
+   "src": "d38817a3",
+   "ms": 6830
+  },
+  "kg-h19-son": {
+   "file": "kg-h19-son.mp3",
+   "hash": "e7340e6e",
+   "src": "e7340e6e",
+   "ms": 3150
+  },
+  "kg-h20-giris": {
+   "file": "kg-h20-giris.mp3",
+   "hash": "a874d414",
+   "src": "8c13b5f8",
+   "ms": 6020
+  },
+  "kg-h20-son": {
+   "file": "kg-h20-son.mp3",
+   "hash": "5816e414",
+   "src": "5816e414",
+   "ms": 4320
+  },
+  "kg-h21-giris": {
+   "file": "kg-h21-giris.mp3",
+   "hash": "b9e0d2af",
+   "src": "b6023af3",
+   "ms": 6660
+  },
+  "kg-h21-son": {
+   "file": "kg-h21-son.mp3",
+   "hash": "7f39ac24",
+   "src": "7f39ac24",
+   "ms": 4670
+  },
+  "kg-h22-giris": {
+   "file": "kg-h22-giris.mp3",
+   "hash": "c343ca35",
+   "src": "c343ca35",
+   "ms": 8180
+  },
+  "kg-h22-son": {
+   "file": "kg-h22-son.mp3",
+   "hash": "c387860f",
+   "src": "c387860f",
+   "ms": 4700
+  },
+  "kg-h23-giris": {
+   "file": "kg-h23-giris.mp3",
+   "hash": "c0748759",
+   "src": "17952fc7",
+   "ms": 6710
+  },
+  "kg-h23-son": {
+   "file": "kg-h23-son.mp3",
+   "hash": "655fd93e",
+   "src": "655fd93e",
+   "ms": 3820
+  },
+  "kg-h24-giris": {
+   "file": "kg-h24-giris.mp3",
+   "hash": "b2ec9985",
+   "src": "daacdcb9",
+   "ms": 8080
+  },
+  "kg-h24-son": {
+   "file": "kg-h24-son.mp3",
+   "hash": "3bdd36ed",
+   "src": "8b5fc61f",
+   "ms": 3150
+  },
+  "kg-h25-giris": {
+   "file": "kg-h25-giris.mp3",
+   "hash": "d77894f6",
+   "src": "961e925c",
+   "ms": 6220
+  },
+  "kg-h25-son": {
+   "file": "kg-h25-son.mp3",
+   "hash": "f13d4fe1",
+   "src": "f13d4fe1",
+   "ms": 3970
+  },
+  "kg-h26-giris": {
+   "file": "kg-h26-giris.mp3",
+   "hash": "286cb2bf",
+   "src": "fd650c99",
+   "ms": 8210
+  },
+  "kg-h26-son": {
+   "file": "kg-h26-son.mp3",
+   "hash": "78e652fc",
+   "src": "78e652fc",
+   "ms": 4890
+  },
+  "kg-h27-giris": {
+   "file": "kg-h27-giris.mp3",
+   "hash": "1c7e1f85",
+   "src": "1c7e1f85",
+   "ms": 5580
+  },
+  "kg-h27-son": {
+   "file": "kg-h27-son.mp3",
+   "hash": "143a11cd",
+   "src": "143a11cd",
+   "ms": 3440
+  },
+  "kg-h28-giris": {
+   "file": "kg-h28-giris.mp3",
+   "hash": "cac002ca",
+   "src": "cac002ca",
+   "ms": 4950
+  },
+  "kg-h28-son": {
+   "file": "kg-h28-son.mp3",
+   "hash": "d8ec2318",
+   "src": "d8ec2318",
+   "ms": 3110
+  },
+  "kg-h29-giris": {
+   "file": "kg-h29-giris.mp3",
+   "hash": "b34a9548",
+   "src": "cd0cce6a",
+   "ms": 6040
+  },
+  "kg-h29-son": {
+   "file": "kg-h29-son.mp3",
+   "hash": "bff32e6c",
+   "src": "bff32e6c",
+   "ms": 2820
+  },
+  "kg-h30-giris": {
+   "file": "kg-h30-giris.mp3",
+   "hash": "75fdfe8e",
+   "src": "0e5c1f80",
+   "ms": 6590
+  },
+  "kg-h30-son": {
+   "file": "kg-h30-son.mp3",
+   "hash": "dd6d48c7",
+   "src": "dd6d48c7",
+   "ms": 7190
+  },
+  "final-01": {
+   "file": "final-01.mp3",
+   "hash": "8b73a74c",
+   "src": "8b73a74c",
+   "ms": 5730
+  },
+  "final-02": {
+   "file": "final-02.mp3",
+   "hash": "b14c63b8",
+   "src": "b14c63b8",
+   "ms": 4840
+  },
+  "final-03": {
+   "file": "final-03.mp3",
+   "hash": "28874828",
+   "src": "28874828",
+   "ms": 5780
+  },
+  "final-04": {
+   "file": "final-04.mp3",
+   "hash": "7f7df5b7",
+   "src": "7f7df5b7",
+   "ms": 6340
+  },
+  "final-05": {
+   "file": "final-05.mp3",
+   "hash": "6457b783",
+   "src": "6457b783",
+   "ms": 5370
+  },
+  "final-06": {
+   "file": "final-06.mp3",
+   "hash": "23135f7a",
+   "src": "b5d79f94",
+   "ms": 6240
+  },
   "kamp-seviye-01": {
    "file": "kamp-seviye-01.mp3",
    "hash": "8e0a8f42",

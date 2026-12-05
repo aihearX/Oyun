@@ -128,7 +128,14 @@ function post(wav, mp3, style) {
   const ln = `loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
   execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', wav, '-af', `${chain},${ln},alimiter=limit=0.8:attack=2:release=40:level=false`, '-ac', '1', '-ar', '24000', '-c:a', 'libmp3lame', '-b:a', BITRATE, mp3]);
 }
-const durMs = (f) => Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim()) * 1000);
+/** süre (ms): ffprobe; yoksa (ör. yalnız ffmpeg.exe olan Windows) ffmpeg'in çözdüğü son zaman damgası */
+const durMs = (f) => {
+  try { return Math.round(Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()) * 1000); } catch { /* ffprobe yok */ }
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', f, '-f', 'null', '-'], { encoding: 'utf8' });
+  const t = [...(r.stderr ?? '').matchAll(/time=(\d+):(\d+):(\d+(?:\.\d+)?)/g)].pop();
+  if (!t) throw new Error(`süre okunamadı: ${f}`);
+  return Math.round((Number(t[1]) * 3600 + Number(t[2]) * 60 + Number(t[3])) * 1000);
+};
 
 const COQUI_DOC = () => { const cs = STYLES[STYLE] ? STYLE : 'dede-dogal'; return `- Üretim: **Coqui TTS** (MPL-2.0 kitaplık; yalnız geliştirici makinesinde çalışır, uygulamaya girmez).
 - Model: \`tts_models/tr/common-voice/glow-tts\` + \`vocoder_models/tr/common-voice/hifigan\` — yazar **Fatih Akademi**, lisans **MIT**;

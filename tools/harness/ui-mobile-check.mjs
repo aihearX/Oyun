@@ -943,7 +943,7 @@ async function suite(browserName, target, [W, H]) {
           if (yanlis.length) { fail(yanlis.length > 2 ? r2 : r1, `geri yükleme: ${yanlis.join(', ')}`); console.log(`  ✗ ${name} · magaza-geri-yukle — ${yanlis.join(', ')}`); }
           await page.evaluate(() => scrollTo(0, 0)); await sleep(200);
         }
-        // üstte tek kısa cümle; ayrıntı "Neler satılmaz?" açılınca (OT-ilk-kez-oyun-28)
+        // üstte tek kısa cümle; ayrıntı "Nasıl adil kalır?" açılınca (OT-ilk-kez-oyun-28)
         await page.locator('[data-testid="magaza-ilke"] summary').click(); await sleep(200);
         await check('magaza-ilke-acik', { scroll: false });
         await back(); if (!(await page.locator('.menu-tile').count())) await tab('Profil'); }
