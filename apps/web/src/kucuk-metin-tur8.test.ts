@@ -75,7 +75,7 @@ describe('Kamp: inşaat rozeti ve etkiler (YN-153)', () => {
     expect(card.querySelector('[data-testid="etki-artisi"]')!.textContent).toBe('Artırmak için yükselt: Atölye (kalkan), Klinik (klinik). Savaş ve baskın bir takıma katılınca takım teknolojisiyle artar.');
     expect(card.querySelector('[data-testid="etki-kurali"]')).toBeNull();
     await act(async () => { (card.querySelector('.bonus-kural-btn') as HTMLElement).click(); });
-    expect(card.querySelector('[data-testid="etki-kurali"]')!.textContent).toContain('kamp binaları takım puanlarına eklenmez');
+    expect(card.querySelector('[data-testid="etki-kurali"]')!.textContent).toContain('kampının toplam gücü');
     useNet.setState({ status: 'kapalı' });
   });
   it('hepsi sıfırdan büyükse artış satırı yok', async () => {

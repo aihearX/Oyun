@@ -392,7 +392,7 @@ export function tourFor(id: string, route: string, goster = false): Tour | null 
 const TAB_ROUTES = ['map', 'today', 'camp', 'team', 'profile'];
 /** Mağaza turunda Ödül kutusu simgesi ve Mağaza girişi (kayıtlı ses yok; yazı) */
 export const ODUL_KUTUSU_YERI = 'Ödül kutun burada: etkinlik ve sıralama ödüllerin, arkadaş hediyelerin buraya gelir.';
-export const MAGAZA_YERI = 'Mağaza burada. Bölüm geçirten ya da sıralamada öne geçiren bir şey satılmaz.';
+export const MAGAZA_YERI = 'Mağaza burada. Bölüm geçirten bir şey satılmaz; buradaki her şey oynayarak da kazanılır.';
 /** Takım Akışı kartları (sohbette eskiden yeniye) */
 const akisKartlari = () => [...document.querySelectorAll('[data-testid="akis-karti"]')];
 const sonKart = (): Element | null => akisKartlari().pop() ?? null;

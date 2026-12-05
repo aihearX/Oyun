@@ -90,7 +90,7 @@ export function UstaPanel({ usta, onClose }: { usta: UstaState; onClose: () => v
           <b>3. Bölüm rekoru Kamp XP verir</b>
           <span className="muted small-note">Bir bölümde kendi en iyi puanını geçersen +{USTA.rekorXp} Kamp XP. Günde en çok {USTA.rekorGunluk} rekor sayılır (bugün {Math.min(usta.rekorBugun, USTA.rekorGunluk)}/{USTA.rekorGunluk}).</span>
         </div>
-        <p className="muted small-note" data-testid="usta-tek-yon">Rahat deneme lig puanı yazmadığı için bu ödülleri vermez. Kamp binaları lige, sıralamaya ve takım puanlarına hiçbir şey eklemez.</p>
+        <p className="muted small-note" data-testid="usta-tek-yon">Rahat deneme lig puanı yazmadığı için bu ödülleri vermez. Lig puanı yalnız bölümlerden gelir; kampının gücü güç sıralamasında, savaşta ve baskında sayılır.</p>
       </div>
     </Sheet>
   );

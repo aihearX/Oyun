@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNet } from '@odi/net/store';
-import { MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, TEAM_GIFT_ANON, type OpMap, type ShopProduct } from '@odi/shared';
+import { GELISIM_KARTI, MAGAZA_HEDIYE, PASS_DAILY_KRISTAL, PASS_DAYS, PASS_TOTAL_KRISTAL, SHOP, isRestorable, TEAM_GIFT_ANON, type OpMap, type ShopProduct } from '@odi/shared';
 import { errText, getNet, odemeIslendi, odemeKuyrugu, odemeRetMetni, toast } from '../net';
 import type { BekleyenOdeme } from '../odeme-kuyrugu';
 import { platform } from '../platform';
@@ -14,18 +14,20 @@ import { Art, TeamEmblem, type ArtName } from '../ui/art';
 import { BEST_VALUE_LABEL, bestValue, fmtPerTry, listPriceNote, loadStorePrices, payLine, priceLabel, type ShopMode, type StorePriceMap } from '../shopPrice';
 
 type Product = ShopProduct & { bought: number };
-/** mağaza kümeleri (1.3.0): yalnız kristal → Kristal; yalnız hızlandırıcı → Hızlandırıcılar; öteki her şey (paket, sezon kartı) → Paketler */
-export type MagazaKumesi = 'paket' | 'kristal' | 'jeton' | 'hiz';
+/** mağaza kümeleri (1.3.0): yalnız kristal → Kristal; yalnız hızlandırıcı → Hızlandırıcılar; 2.0: malzeme / yoldaş parçası → Malzeme ve Yoldaş;
+ *  öteki her şey (paket, sezon kartı, Gelişim Kartı) → Paketler */
+export type MagazaKumesi = 'paket' | 'malzeme' | 'kristal' | 'jeton' | 'hiz';
 export function magazaKumesi(p: Pick<ShopProduct, 'contents'>): MagazaKumesi {
   if (p.contents.length && p.contents.every((c) => c.kind === 'kristal')) return 'kristal';
   if (p.contents.length && p.contents.every((c) => c.kind === 'jeton')) return 'jeton';
   if (p.contents.length && p.contents.every((c) => c.kind === 'm5' || c.kind === 'm60' || c.kind === 's8')) return 'hiz';
+  if (p.contents.some((c) => c.kind === 'sesTasi' || c.kind === 'isikOzu' || c.kind === 'parca')) return 'malzeme';
   return 'paket';
 }
-const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', kristal: 'Kristal', jeton: 'Jeton', hiz: 'Hızlandırıcılar' };
-const KUMELER: MagazaKumesi[] = ['paket', 'jeton', 'kristal', 'hiz'];
-const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', kristal: 'crystal', jeton: 'coin', hiz: 'booster' };
-const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Tek seferlik, en avantajlı', kristal: 'Kamp inşaatını hemen bitir', jeton: 'Kamp binalarını ve yetenekleri yükselt', hiz: 'İnşaat süresini kısalt' };
+const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', malzeme: 'Malzeme ve Yoldaş', kristal: 'Kristal', jeton: 'Jeton', hiz: 'Hızlandırıcılar' };
+const KUMELER: MagazaKumesi[] = ['paket', 'malzeme', 'jeton', 'kristal', 'hiz'];
+const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', malzeme: 'sestasi', kristal: 'crystal', jeton: 'coin', hiz: 'booster' };
+const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Kartlar ve en avantajlı paketler', malzeme: 'Yüksek kamp seviyeleri ve yoldaş yıldızları için', kristal: 'Kamp inşaatını hemen bitir', jeton: 'Kamp binalarını ve yetenekleri yükselt', hiz: 'İnşaat süresini kısalt' };
 const PAKET_ART: Record<string, ArtName> = { 'odi.baslangic': 'gift', 'odi.kamp': 'chest', 'odi.pass': 'crown', 'odi.gelisim': 'bolt', 'odi.malzeme.1': 'sestasi', 'odi.malzeme.2': 'isikozu', 'odi.yoldas': 'sound' };
 /** kristal (ya da jeton) yığını: paket büyüdükçe sayı artar (1-5) */
 function KristalYigin({ n, art = 'crystal' }: { n: number; art?: ArtName }) {
@@ -93,6 +95,7 @@ function Shop() {
         <ItemChips items={p.contents} small />
         {p.teamGift && p.teamGiftContents && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> Takımındaki herkese: <GiftParts items={p.teamGiftContents} />{!team && <span className="muted"> (bir takımdaysan)</span>}</div>}
         {p.id === 'odi.pass' && <><PassPath /><details className="pass-detay"><summary>Sezon Kartı nasıl işler?</summary><PassTerms /></details></>}
+        {p.id === 'odi.gelisim' && <details className="pass-detay"><summary>Gelişim Kartı nasıl işler?</summary><GelisimTerms /></details>}
         <div className="row between prod-foot">
           <span className="muted small-note">{p.limit > 0 ? `Kişi başı ${p.limit} · alındı ${p.bought}/${p.limit}` : p.bought ? `${p.bought} kez alındı` : ''}</span>
           <button className="btn small" disabled={soldOut} onClick={tap}>{soldOut ? 'Alındı' : priceLabel(p, prices).text}</button>
@@ -177,10 +180,10 @@ function Shop() {
       {data.gunluk && <GunlukHediye gunluk={data.gunluk} />}
       {/* yeni oyuncu üstte tek kısa cümle okur; oyun kelimeleriyle ayrıntı açılır bölümde, içerik aynı (OT-ilk-kez-oyun-28) */}
       <div className="magaza-ilke" data-testid="magaza-ilke">
-        <b>Burada bölüm geçirten ya da sıralamada öne geçiren bir şey satılmaz.</b>
+        <b>Burada bölüm geçirten bir şey satılmaz. Satın aldıkların kampını daha hızlı büyütür; aynı şeyler oynayarak da kazanılır.</b>
         <details className="ilke-detay">
-          <summary>Neler satılmaz?</summary>
-          <div className="muted small-note">Mağazada savaş, baskın, yarış ya da lig puanı satılmaz. Hızlandırıcılar yalnız kamp inşaatını kısaltır; jeton kamp binalarında ve yeteneklerde harcanır. Kamp binaları takım puanlarına ve lige hiç eklenmez. Atölye kalkanı ve Klinik seni bölümde korur ama korunan vuruş da hasar sayılır: “Hiç hasar alma” ve hasara bağlı yıldızlar bu yolla gelmez. Satın aldığın jeton ve takım hediyesindeki jeton takım teknolojisine bağışlanamaz. İçerikler önceden yazılı, şans yok.</div>
+          <summary>Nasıl adil kalır?</summary>
+          <div className="muted small-note">Bölümler, yıldızlar ve lig puanı yalnız oynayarak kazanılır; savaş, baskın ya da yarış puanı satılmaz. Kampının gücü (binalar, araştırma, yoldaşlar) savaşta, baskında ve Büyük Sessizlik'te vuruşunu büyütür ve güç sıralamasında sayılır; malzeme, jeton ve hızlandırıcılar bu büyümeyi hızlandırır. Güç etkisi yumuşaktır: en güçlü kamp bile vuruşu en çok yaklaşık 1,7 katına çıkarır. Düello rakipleri takım gücüne göre eşleşir. Takım Puanı ve Takım Mağazası parayla alınmaz. Atölye kalkanı ve Klinik seni bölümde korur ama korunan vuruş da hasar sayılır: “Hiç hasar alma” ve hasara bağlı yıldızlar bu yolla gelmez. Satın aldığın jeton ve takım hediyesindeki jeton takım teknolojisine bağışlanamaz. İçerikler önceden yazılı, şans yok.</div>
         </details>
       </div>
       {mode !== 'closed' && !prices && <div className="muted small-note" data-testid="fiyat-notu">{listPriceNote(mode)}</div>}
@@ -191,7 +194,7 @@ function Shop() {
         return (
           <section key={kume} className={`magaza-bolum mb-${kume}`}>
             <h3 className="magaza-kume" data-testid={`kume-${kume}`}><Art name={KUME_ART[kume]} size="1.25em" className="art-inline" /> {KUME_ADI[kume]}<small>{KUME_ALT[kume]}</small></h3>
-            {kume === 'paket' ? list.map(paketKarti) : <div className="magaza-izgara">{list.map((p, i) => kutu(p, i))}</div>}
+            {kume === 'paket' || kume === 'malzeme' ? list.map(paketKarti) : <div className="magaza-izgara">{list.map((p, i) => kutu(p, i))}</div>}
             {kume === 'kristal' && best && <div className="muted small-note" data-testid="en-iyi-deger-hesap">TL liste fiyatıyla lira başına {fmtPerTry(best.perTry)} kristal: kristal paketleri arasında en çok. Sezon Kartı kristalini 28 güne yayar, bu karşılaştırmada yok.</div>}
           </section>
         );
@@ -210,7 +213,7 @@ function Shop() {
         <Sheet title={sel.name} onClose={() => setSel(null)}>
           <div className="confirm-price" data-testid="onay-fiyat">{priceLabel(sel, prices).text}</div>
           <div className="muted">İçerik:</div><ItemChips items={sel.contents} />
-          {sel.id === 'odi.pass' && <PassTerms />}
+          {sel.id === 'odi.pass' && <PassTerms />}{sel.id === 'odi.gelisim' && <GelisimTerms />}
           {sel.teamGift && sel.teamGiftContents && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> Takımındaki herkese: <GiftParts items={sel.teamGiftContents} /></div>}
           <button className="btn" disabled data-testid="yakinda">Satın alma yakında açılacak</button>
           <button className="btn ghost" onClick={() => setSel(null)}>Kapat</button>
@@ -221,7 +224,7 @@ function Shop() {
           <div className="confirm-price" data-testid="onay-fiyat">{pl.text}</div>
           <div className="muted small-note" data-testid="odenecek-tutar">{payLine(mode, sel, prices)}</div>
           <div className="muted">İçerik:</div><ItemChips items={sel.contents} />
-          {sel.id === 'odi.pass' && <PassTerms />}
+          {sel.id === 'odi.pass' && <PassTerms />}{sel.id === 'odi.gelisim' && <GelisimTerms />}
           {sel.teamGift && sel.teamGiftContents && team && <div className="team-gift-line"><Art name="gift" size="1.2em" className="art-inline" /> <TeamEmblem e={team.emblem} size="1.1em" className="art-inline" /> {team.name} takımındaki diğer {team.members - 1} kişiye: <GiftParts items={sel.teamGiftContents} /></div>}
           {sel.teamGift && team && <div className="muted small-note" data-testid="adsiz-hediye">{TEAM_GIFT_ANON.shopNote}</div>}
           <button className="btn" disabled={busy} onClick={() => void buy(sel)}>{busy ? 'İşleniyor…' : mode === 'test' ? 'Test satın alması yap' : pl.store ? `${pl.text} öde` : 'Mağazada satın al'}</button>
@@ -363,6 +366,20 @@ function PassTerms() {
       <li>Oyuna girmediğin günlerin kristali kaybolmaz: birikir, bir sonraki girişinde ödül kutuna toplu gelir. Toplam {fmtNum(PASS_TOTAL_KRISTAL)} kristal; {PASS_DAYS}. günden sonra kristal gelmez.</li>
       <li>Altın Koklea kostümü satın alır almaz dolabında.</li>
       <li>Kendiliğinden yenilenmez, yeniden ücret alınmaz (App Store bunu “yenilenmeyen abonelik” diye gösterir). Hesap başına bir kez; kart bu oyun hesabına bağlıdır.</li>
+    </ul>
+  );
+}
+
+/** 2.0 Gelişim Kartı koşulları (gelisim.ts): Sezon Kartı gibi birikir, yeniden alınca günler eklenir */
+function GelisimTerms() {
+  const k = GELISIM_KARTI;
+  return (
+    <ul className="pass-terms" data-testid="gelisim-kosullari">
+      <li>Satın aldığın andan başlayarak {k.gun} gün sürer; satın aldığın gün 1. gün sayılır.</li>
+      <li>Süre boyunca ikinci inşaat ustası açılır: aynı anda iki bina yükseltirsin. Süren inşaat kart bitince de tamamlanır.</li>
+      <li>Her güne {k.kristalGun} kristal, {k.tasGun} Ses Taşı ve {k.ozGun} Işık Özü düşer; girmediğin günlerinki birikir, ilk girişinde ödül kutuna toplu gelir.</li>
+      <li>Süre boyunca Kulak Deposu +%{k.depoPct}, bölüm jetonu +%{k.bolumPct}, inşaat süresi %{k.insaatPct} kısa.</li>
+      <li>Kendiliğinden yenilenmez, yeniden ücret alınmaz (App Store bunu “yenilenmeyen abonelik” diye gösterir). Yeniden alırsan {k.gun} gün eklenir; kart bu oyun hesabına bağlıdır.</li>
     </ul>
   );
 }

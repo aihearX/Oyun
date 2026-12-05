@@ -58,7 +58,7 @@ export function InfoScreen({ onBack }: { onBack: () => void }) {
         <div className="info-cal">{USTA.esikler.map((e) => <div key={e.need} className="row"><b className="w3">{tr(e.need)} puan</b><span>{ustaOdulMetni(e)}</span></div>)}</div>
         <p><b>Lig kademesi:</b> inşaatlar Gümüş Ligi'nde %{USTA.ligIndirim.gumus}, Altın'da %{USTA.ligIndirim.altin}, Koklea'da %{USTA.ligIndirim.koklea} kısa sürer (Bronz'da indirim yok). İndirim inşaat başlarken o anki ligine göre uygulanır, takımının Hızlı İnşaat teknolojisine eklenir.</p>
         <p><b>Bölüm rekoru:</b> bir bölümde kendi en iyi puanını geçersen +{USTA.rekorXp} Kamp XP (günde en çok {USTA.rekorGunluk} rekor).</p>
-        <p className="muted">Tek yön: puanlar kampa yardım eder, kamp binaları lige, sıralamaya ve takım puanlarına hiçbir şey eklemez. Rahat deneme lig puanı yazmadığı için bu ödülleri vermez.</p>
+        <p className="muted">Puanlar kampa yardım eder. Lig puanı yalnız bölümlerden gelir; kampının gücü (binalar, araştırma, yoldaşlar) güç sıralamasında, savaşta, baskında ve Büyük Sessizlik'te sayılır. Rahat deneme lig puanı yazmadığı için bu ödülleri vermez.</p>
       </div>
       <div className="card info">
         <h2><Glyph e="🏆" size="1.1em" /> Başarımlar</h2>

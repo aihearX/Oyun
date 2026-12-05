@@ -85,8 +85,10 @@ export function itemLabel(kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass' | '
     case 'kilit': return `🔑 ${kilitOzeti(amount, kilitRefOku(ref ?? ''))}`;
   }
 }
+/** 2.0 malzemeler ve kartlar: etikette emoji yok, simge ayrıca */
+const CHIP_ART: Partial<Record<string, ArtName>> = { sesTasi: 'sestasi', isikOzu: 'isikozu', gelisim: 'bolt', parca: 'sound' };
 export function ItemChips({ items, small }: { items: { kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass' | 'gelisim' | 'parca'; amount: number; ref?: string }[]; small?: boolean }) {
-  return <span className={`chips${small ? ' small' : ''}`}>{items.map((it, i) => <span className="chip" key={i}>{it.kind === 'kozmetik' ? <CosmeticChip id={it.ref} fallback={itemLabel(it.kind, it.amount, it.ref)} /> : rich(itemLabel(it.kind, it.amount, it.ref))}</span>)}</span>;
+  return <span className={`chips${small ? ' small' : ''}`}>{items.map((it, i) => <span className="chip" key={i}>{it.kind === 'kozmetik' ? <CosmeticChip id={it.ref} fallback={itemLabel(it.kind, it.amount, it.ref)} /> : <>{CHIP_ART[it.kind] && <Art name={CHIP_ART[it.kind]!} size="1.15em" className="art-inline" />}{rich(itemLabel(it.kind, it.amount, it.ref))}</>}</span>)}</span>;
 }
 
 /** bağlantı noktası: yeşil bağlı, sarı bağlanıyor, gri çevrimdışı */

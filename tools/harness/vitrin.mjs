@@ -617,14 +617,23 @@ await step('magaza', async () => {
     // ilk satın almadan önce aylık sınır seçimi (karar 28): önerilen 100 TL seçili gelir
     const card = (id) => page.locator('.card.product').filter({ has: page.locator('b', { hasText: new RegExp(`^${id.name}$`) }) });
     const products = (await net(page, 'shop.list', {})).products;
-    await card(products[0]).locator('.btn.small').click(); await page.getByTestId('ilk-sinir').waitFor({ timeout: 10_000 }); await sleep(500);
-    await shootOne(page, 'iap-inceleme', 'harcama-siniri');
-    // inceleme görüntüleri için en yüksek ilk seçim (500 TL): en pahalı ürün de sınırın altında kalır, pencerede "aşıyor" uyarısı çıkmaz
-    await page.getByTestId('ilk-sinir-500').click(); await page.getByTestId('ilk-sinir-kaydet').click();
-    await page.getByTestId('onay-fiyat').waitFor({ timeout: 10_000 }); await sleep(400); await toastGone(page);
+    // 1.3.0'dan beri aylık sınır seçimi yok (30.11.2026); eski derlemelerde varsa önce o çekilir
+    await card(products[0]).locator('.btn.small').click();
+    await page.getByTestId('ilk-sinir').or(page.getByTestId('onay-fiyat')).first().waitFor({ timeout: 10_000 }); await sleep(500);
+    if (await page.getByTestId('ilk-sinir').count()) {
+      await shootOne(page, 'iap-inceleme', 'harcama-siniri');
+      // inceleme görüntüleri için en yüksek ilk seçim (500 TL): en pahalı ürün de sınırın altında kalır, pencerede "aşıyor" uyarısı çıkmaz
+      await page.getByTestId('ilk-sinir-500').click(); await page.getByTestId('ilk-sinir-kaydet').click();
+      await page.getByTestId('onay-fiyat').waitFor({ timeout: 10_000 }); await sleep(400);
+    }
+    await toastGone(page);
     await page.locator('.sheet').getByRole('button', { name: 'Vazgeç' }).click(); await sleep(400);
     for (const p of products) {
-      await card(p).scrollIntoViewIfNeeded(); await card(p).locator('.btn.small').click();
+      // 1.3.0: paketler kart (.btn.small), kristal/jeton/hızlandırıcı kutunun kendisi düğme
+      const el = page.locator(`[data-urun="${p.id}"]`);
+      if (!(await el.count())) throw new Error(`${p.id}: ürün yok`);
+      await el.scrollIntoViewIfNeeded();
+      if (await el.locator('.btn.small').count() && !(await el.evaluate((x) => x.tagName === 'BUTTON'))) await el.locator('.btn.small').click(); else await el.click();
       await page.getByTestId('onay-fiyat').waitFor({ timeout: 10_000 }); await sleep(500);
       const sheet = await page.locator('.sheet').innerText();
       if (!sheet.includes(p.name) || /aşıyor/.test(sheet)) throw new Error(`${p.id}: satın alma penceresi beklenen gibi değil`);

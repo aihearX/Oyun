@@ -93,8 +93,8 @@ export function bonusArtisi(b: CampBonuses, team: boolean): string | null {
   ].filter(Boolean);
   return parts.length ? parts.join(' ') : null;
 }
-/** etkilerin kaynağı (dokununca): karar 29, binalar takım rekabetine girmez */
-export const BONUS_KURAL = 'Jeton ve kalkan: kamp binaları ve takım teknolojisi; klinik: yalnız kamp binası. Savaş ve baskın yüzdesi yalnız takım teknolojisinden gelir; kamp binaları takım puanlarına eklenmez.';
+/** etkilerin kaynağı (dokununca): 2.0 karar 56, kamp gücü savaşta, baskında ve Büyük Sessizlik'te sayılır */
+export const BONUS_KURAL = 'Jeton ve kalkan: kamp binaları ve takım teknolojisi; klinik: yalnız kamp binası. Savaş ve baskın yüzdesi takım teknolojisinden gelir; kampının toplam gücü bunun üstüne savaşta, baskında ve Büyük Sessizlik’te vuruşunu büyütür.';
 
 /** bu oturumda yardım istenen inşaatlar (sunucu "istendi" bilgisini döndürmüyor) */
 export const askedHelp = new Set<string>();

@@ -546,6 +546,11 @@ export const SHOP: ShopProduct[] = [
   { id: 'odi.baslangic', name: 'Başlangıç Paketi', desc: '25.000 jeton, 1.000 kristal, 10 adet 60 dk, 20 adet 5 dk hızlandırıcı, Kâşif Şapkası', priceTry: 49.99, contents: [{ kind: 'jeton', amount: 25000 }, { kind: 'kristal', amount: 1000 }, { kind: 'm60', amount: 10 }, { kind: 'm5', amount: 20 }, { kind: 'kozmetik', amount: 1, ref: 'sapka-kasif' }], teamGift: true, limit: 1, tag: 'baslangic', storeType: 'non-consumable' },
   { id: 'odi.kamp', name: 'Kamp Kurucu Paketi', desc: '75.000 jeton, 2.500 kristal, 2 adet 8 saat, 20 adet 60 dk, 30 adet 5 dk hızlandırıcı', priceTry: 119.99, contents: [{ kind: 'jeton', amount: 75000 }, { kind: 'kristal', amount: 2500 }, { kind: 's8', amount: 2 }, { kind: 'm60', amount: 20 }, { kind: 'm5', amount: 30 }], teamGift: true, limit: 1, storeType: 'non-consumable' },
   { id: 'odi.pass', name: 'Odi Sezon Kartı', desc: `28 gün boyunca her gün ${PASS_DAILY_KRISTAL} kristal, toplam ${PASS_TOTAL_KRISTAL.toLocaleString('tr-TR')} (girmediğin günlerin kristali birikir, girince alırsın) + hemen 50.000 jeton + Altın Koklea kostümü`, priceTry: 99.99, contents: [{ kind: 'pass', amount: PASS_DAYS }, { kind: 'jeton', amount: 50000 }, { kind: 'kozmetik', amount: 1, ref: 'kostum-altin' }], teamGift: true, limit: 1, storeType: 'non-renewing' },
+  // ---- 2.0 (docs/surum-2/plan.md §5; ölçüm docs/surum-2/ekonomi.md): Gelişim Kartı ve malzeme / yoldaş paketleri
+  { id: 'odi.gelisim', name: 'Gelişim Kartı', desc: `30 gün: ikinci usta (aynı anda iki inşaat), her gün ${GELISIM_KARTI.kristalGun} kristal, ${GELISIM_KARTI.tasGun} Ses Taşı ve ${GELISIM_KARTI.ozGun} Işık Özü (girmediğin günler birikir); Kulak Deposu +%${GELISIM_KARTI.depoPct}, bölüm jetonu +%${GELISIM_KARTI.bolumPct}, inşaat süresi −%${GELISIM_KARTI.insaatPct}`, priceTry: 149.99, contents: [{ kind: 'gelisim', amount: GELISIM_KARTI.gun }], teamGift: true, limit: 0, storeType: 'non-renewing' },
+  { id: 'odi.malzeme.1', name: 'Malzeme Kesesi', desc: '1.000 Ses Taşı, 60 Işık Özü', priceTry: 49.99, contents: [{ kind: 'sesTasi', amount: 1000 }, { kind: 'isikOzu', amount: 60 }], teamGift: false, limit: 0, storeType: 'consumable' },
+  { id: 'odi.malzeme.2', name: 'Malzeme Sandığı', desc: '2.500 Ses Taşı, 100 Işık Özü, 10 adet 60 dk hızlandırıcı', priceTry: 99.99, contents: [{ kind: 'sesTasi', amount: 2500 }, { kind: 'isikOzu', amount: 100 }, { kind: 'm60', amount: 10 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  { id: 'odi.yoldas', name: 'Yoldaş Paketi', desc: 'Altı yoldaşın her birine 10 parça (toplam 60)', priceTry: 79.99, contents: [{ kind: 'parca', amount: 10 }], teamGift: false, limit: 0, storeType: 'consumable' },
   { id: 'odi.kristal.0', name: 'Tutam Kristal', desc: '200 kristal', priceTry: 14.99, contents: [{ kind: 'kristal', amount: 200 }], teamGift: false, limit: 0, storeType: 'consumable' },
   { id: 'odi.kristal.1', name: 'Avuç Kristal', desc: '400 kristal', priceTry: 29.99, contents: [{ kind: 'kristal', amount: 400 }], teamGift: false, limit: 0, storeType: 'consumable' },
   { id: 'odi.kristal.2', name: 'Kese Kristal', desc: '2.400 kristal (+%20)', priceTry: 149.99, contents: [{ kind: 'kristal', amount: 2400 }], teamGift: true, limit: 0, storeType: 'consumable' },
@@ -556,11 +561,6 @@ export const SHOP: ShopProduct[] = [
   { id: 'odi.jeton.2', name: 'Sandık Jeton', desc: '180.000 jeton (+%20)', priceTry: 149.99, contents: [{ kind: 'jeton', amount: 180000 }], teamGift: true, limit: 0, storeType: 'consumable' },
   { id: 'odi.jeton.3', name: 'Hazine Jeton', desc: '650.000 jeton (+%30)', priceTry: 499.99, contents: [{ kind: 'jeton', amount: 650000 }], teamGift: true, limit: 0, storeType: 'consumable' },
   { id: 'odi.hiz.1', name: 'İnşaatçı Paketi', desc: '30 × 60 dk, 50 × 5 dk hızlandırıcı', priceTry: 79.99, contents: [{ kind: 'm60', amount: 30 }, { kind: 'm5', amount: 50 }], teamGift: true, limit: 0, storeType: 'consumable' },
-  // ---- 2.0 (docs/surum-2/plan.md §5; ölçüm docs/surum-2/ekonomi.md): Gelişim Kartı ve malzeme / yoldaş paketleri
-  { id: 'odi.gelisim', name: 'Gelişim Kartı', desc: `30 gün: ikinci usta (aynı anda iki inşaat), her gün ${GELISIM_KARTI.kristalGun} kristal, ${GELISIM_KARTI.tasGun} Ses Taşı ve ${GELISIM_KARTI.ozGun} Işık Özü (girmediğin günler birikir); Kulak Deposu +%${GELISIM_KARTI.depoPct}, bölüm jetonu +%${GELISIM_KARTI.bolumPct}, inşaat süresi −%${GELISIM_KARTI.insaatPct}`, priceTry: 149.99, contents: [{ kind: 'gelisim', amount: GELISIM_KARTI.gun }], teamGift: true, limit: 0, storeType: 'non-renewing' },
-  { id: 'odi.malzeme.1', name: 'Malzeme Kesesi', desc: '1.000 Ses Taşı, 60 Işık Özü', priceTry: 49.99, contents: [{ kind: 'sesTasi', amount: 1000 }, { kind: 'isikOzu', amount: 60 }], teamGift: false, limit: 0, storeType: 'consumable' },
-  { id: 'odi.malzeme.2', name: 'Malzeme Sandığı', desc: '2.500 Ses Taşı, 100 Işık Özü, 10 adet 60 dk hızlandırıcı', priceTry: 99.99, contents: [{ kind: 'sesTasi', amount: 2500 }, { kind: 'isikOzu', amount: 100 }, { kind: 'm60', amount: 10 }], teamGift: true, limit: 0, storeType: 'consumable' },
-  { id: 'odi.yoldas', name: 'Yoldaş Paketi', desc: 'Altı yoldaşın her birine 10 parça (toplam 60)', priceTry: 79.99, contents: [{ kind: 'parca', amount: 10 }], teamGift: false, limit: 0, storeType: 'consumable' },
   { id: 'odi.hiz.2', name: 'Usta İnşaatçı', desc: '15 × 8 saat, 60 × 60 dk hızlandırıcı', priceTry: 199.99, contents: [{ kind: 's8', amount: 15 }, { kind: 'm60', amount: 60 }], teamGift: true, limit: 0, storeType: 'consumable' },
 ];
 /**
@@ -786,7 +786,7 @@ export function leagueRunPoints(full: number, completed: boolean, fullRunsBefore
  *  1. Usta Sandığı: bu haftanın lig puanı eşikleri geçtikçe çantaya ücretsiz hızlandırıcı (her eşik haftada bir kez, kendiliğinden).
  *  2. Lig kademesi: inşaat başlarken süre kademeye göre kısalır (takımın Hızlı İnşaat teknolojisine eklenir).
  *  3. Bölüm rekoru: bir bölümde kendi en iyi puanını geçmek Kamp XP verir (günde en çok rekorGunluk kez).
- * Tek yön (karar 29 korunur): kamp, lig, sıralama ya da takım puanlarına geri hiçbir şey eklemez. Rahat deneme ve yönetici koşusu
+ * Tek yön: kamp lig puanına geri hiçbir şey eklemez (2.0 karar 56: kamp gücü savaş, baskın, Sessizlik ve güç sıralamasında sayılır). Rahat deneme ve yönetici koşusu
  * lig puanı yazmadığı için bunlara katkı vermez.
  */
 export interface UstaEsik { need: number; m5: number; m60: number }
