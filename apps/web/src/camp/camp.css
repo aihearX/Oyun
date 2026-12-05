@@ -279,3 +279,15 @@ button.bag-row { box-shadow:inset 0 0 0 1.5px rgba(46,170,180,.45); background:r
 @media (prefers-reduced-motion: reduce) { .hud-chip.guc.artti, .hud-chip.guc .guc-artis { animation:none; } .hud-chip.guc .guc-artis { opacity:1; top:-14px; } }
 .chip.guc-onizleme { border-color:rgba(255,201,60,.7); color:#ffe066; font-weight:900; }
 .chip.eksik { border-color:rgba(255,92,138,.8); color:#ffb3c6; }
+/* 2.0 Güç paneli (Arastirma.tsx) */
+.guc-ozet { display:flex; flex-direction:column; align-items:center; gap:2px; margin:4px 0 10px; }
+.guc-toplam { display:flex; align-items:center; gap:6px; font-size:1.6rem; font-weight:900; color:var(--gold,#ffc93c); }
+.guc-dokum { font-size:0.8rem; text-align:center; }
+.arastirma-dugum.kilitli, .yoldas:not(.acik) { opacity:.82; }
+.arastirma-dugum, .yoldas { margin-top:8px; }
+.arastirma-suren .bar, .yoldas .bar { height:8px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; margin:6px 0; }
+.arastirma-suren .bar i, .yoldas .bar i { display:block; height:100%; background:linear-gradient(90deg,#2ee6d6,#8b6bff); }
+.yildizlar { display:inline-flex; align-items:center; gap:2px; }
+.yildizlar .sonuk { opacity:.25; filter:grayscale(1); }
+.guc-nasil ul { margin:6px 0 6px 18px; }
+.gap6 { gap:6px; }

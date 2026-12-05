@@ -409,6 +409,8 @@ export function earnLines(s: { grants: { reason: string; items: RewardItem[]; ek
 /** bonus kaynağının satırı, oyuncunun kampta gördüğü adla: "Odyometri Odası Sv 1: notaların %3'ü +3", "Ortak Kazanç (takım) Sv 2: …" */
 function bonusLine(p: JetonBonusPart): EarnLine {
   if (p.kaynak === 'yuvarlama') return { label: 'Yuvarlama', jeton: p.jeton, note: 'Bonus toplamı tek seferde yuvarlanır, kaynak satırları ayrı ayrı.', kisa: 'yuvarlama' };
+  // 2.0: araştırma (Nota Avcısı) ve yoldaş (Fısıltı) toplamı
+  if (p.kaynak === 'arastirma') return { label: `Araştırma ve yoldaşlar: notaların %${p.pct}'${yuzdeIyelik(p.pct)}`, jeton: p.jeton, kisa: 'araştırma' };
   const b = p.kaynak === 'takim' ? null : BUILDINGS.find((x) => x.id === p.kaynak);
   const ad = b ? b.name : `${TEAM_TECH.find((t) => t.id === 'jeton')!.name} (takım)`;
   const sv = p.seviye ? ` Sv ${p.seviye}` : '';

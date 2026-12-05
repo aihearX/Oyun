@@ -4,6 +4,7 @@
  * Dürüstlük kuralları: sahte oyuncu/bot üye yok, gizli olasılık yok, savaş/lig puanı parayla alınamaz.
  */
 import { KAMP2, buildCost2 } from './kamp2';
+import type { ArastirmaEtki, ArastirmaState, YoldasEtki, YoldasState } from './arastirma';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -301,10 +302,12 @@ export interface ProgressAck { highest: number; stars: number; warPoints: number
   usta?: UstaEsik[];
   /** 2.0: bu bitirişin verdiği malzemeler (kamp2.ts TEKRAR_TAS, GUNLUK_OZ). Eski sunucu göndermez. */
   sesTasi?: number; isikOzu?: number;
+  /** 2.0: günün ilk bitirişinin yoldaş parçası (arastirma.ts gununYoldasi). Eski sunucu göndermez. */
+  yoldasParca?: { id: string; parca: number };
   /** bölüm rekoru Kamp XP'si (Akustik Kabin dahil). Eski sunucu göndermez. */
   rekorXp?: number }
 /** bölüm jetonu bonusunun bir kaynağı: `seviye` binanın (ya da takım teknolojisinin) seviyesi, `pct` uygulanan yüzde, `jeton` payı */
-export interface JetonBonusPart { kaynak: 'laboratuvar' | 'kule' | 'takim' | 'yuvarlama'; seviye?: number; pct: number; jeton: number }
+export interface JetonBonusPart { kaynak: 'laboratuvar' | 'kule' | 'takim' | 'yuvarlama' | 'arastirma'; seviye?: number; pct: number; jeton: number }
 
 
 // =====================================================================
@@ -404,8 +407,19 @@ export interface CampState {
   /** Usta Sandığı ve lig kademesi inşaat indirimi (1.3.0; eski sunucu göndermez) */ usta?: UstaState;
   /** 2.0 (campV ≥ 4): ikinci ustanın bitiş anı (ms; 0 yok; KALICI_USTA kalıcı) ve aynı anda yapılabilecek inşaat sayısı */
   usta2Until?: number; ustaSayisi?: number;
-  /** 2.0 (campV ≥ 4): kamp gücü (binaların toplamı; kamp2.ts `kampGucu`) */
-  guc?: number;
+  /** 2.0 (campV ≥ 4): toplam güç (binalar + araştırma + yoldaşlar) ve dökümü */
+  guc?: number; gucDokumu?: { bina: number; arastirma: number; yoldas: number };
+  /** 2.0 (campV ≥ 4): araştırma ve yoldaşların etkileri (yüzde; arastirma.ts) — istemci gösterimi sunucuyla aynı hesaplasın */
+  etkiler?: Partial<Record<ArastirmaEtki | YoldasEtki, number>>;
+}
+/** 2.0 araştırma ve yoldaş ekranının durumu */
+export interface ArastirmaDurum { arastirma: ArastirmaState; yoldaslar: YoldasState[]; etkiler: Partial<Record<ArastirmaEtki | YoldasEtki, number>>;
+  /** güç payları (binalar CampState.gucDokumu'nda) */ guc: { arastirma: number; yoldas: number }; serverTime: number }
+export interface OpMap {
+  'arastirma.durum': { req: Record<string, never>; res: ArastirmaDurum };
+  'arastirma.baslat': { req: { id: string }; res: ArastirmaDurum & { wallet: Wallet } };
+  'arastirma.hizlandir': { req: { item: 'm5' | 'm60' | 's8' | 'kristal'; count?: number }; res: ArastirmaDurum & { wallet: Wallet } };
+  'yoldas.yildiz': { req: { id: string }; res: ArastirmaDurum };
 }
 /** Kamp Seviyesi: total toplam XP; into bu seviyede biriken; need sonraki seviye için gereken (en yüksek seviyede 0) */
 export interface CampXpState { level: number; total: number; into: number; need: number }

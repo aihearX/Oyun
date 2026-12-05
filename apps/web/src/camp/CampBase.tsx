@@ -25,6 +25,7 @@ import { GorevChips, GorevHost } from './gorev/Kanca';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
 import { UstaChip } from './Usta';
 import { GucChip, MalzemeChips, UstaChips } from './Guc';
+import { GucPaneli } from './Arastirma';
 import { SusPanel, type SusSel } from './SusPanel';
 
 /** Görevler › Git'in gösterdiği binanın halkası bu kadar görünür (oyuncu dokununca da kalkar) */
@@ -85,6 +86,7 @@ export function CampBase(p: CampBaseProps) {
   // sahne parçası bağlantı yokken yüklenemedi: dürüst durum + bağlanınca (ya da Tekrar dene ile) yeniden (YN-047)
   const [agYok, setAgYok] = useState(false); const [deneme, setDeneme] = useState(0);
   const [levelPanel, setLevelPanel] = useState(false);
+  const [gucPanel, setGucPanel] = useState(false);
   const [edit, setEdit] = useState(false);
   const [susSel, setSusSel] = useState<SusSel>(null);
   const susRef = useRef<SusSel>(null); susRef.current = susSel;
@@ -264,7 +266,7 @@ export function CampBase(p: CampBaseProps) {
           : <TopBar title="Kamp" />}
         <div className="camp-hud" aria-label="Kaynaklar">
           {p.camp.xp && <CampLevelChip xp={p.camp.xp} onOpen={() => { audio.play('tap'); if (!visit) setLevelPanel(true); }} />}
-          {!visit && p.camp.guc != null && <GucChip guc={p.camp.guc} />}
+          {!visit && p.camp.guc != null && <GucChip guc={p.camp.guc} onOpen={p.demo ? undefined : () => { audio.play('tap'); setGucPanel(true); }} />}
           {!visit && <UstaChips camp={p.camp} sNow={sNow} onSel={(b) => setSel(b.id)} />}
           {!visit && <MalzemeChips wallet={p.wallet} camp={p.camp} />}
           {!visit && !p.demo && p.camp.usta && <UstaChip usta={p.camp.usta} />}
@@ -308,6 +310,7 @@ export function CampBase(p: CampBaseProps) {
       {!p.demo && !visit && <GorevHost />}
       {sel && !visit && <BuildingPanel id={sel} camp={p.camp} wallet={p.wallet} team={!!p.team} fast={p.fast} sNow={sNow} actions={actions} onClose={() => { audio.play('tap'); setSel(null); }} />}
       {levelPanel && <CampLevelPanel camp={p.camp} onClose={() => { audio.play('tap'); setLevelPanel(false); }} />}
+      {gucPanel && !p.demo && <GucPaneli camp={p.camp} wallet={p.wallet} onClose={() => { audio.play('tap'); setGucPanel(false); }} />}
     </div>
   );
 }

@@ -5,6 +5,7 @@
  * Kurallar: yalnızca sona ekle, var olan göçü değiştirme ya da silme; her göç tekrar çalışsa da güvenli olsun (addColumn gibi).
  */
 import type { DatabaseSync } from 'node:sqlite';
+import { ARASTIRMA_SCHEMA } from './arastirma';
 import { silinmisArtiklariTemizle } from './account-veri';
 import { CRASH_SCHEMA } from './hata';
 import { FEEDBACK_SCHEMA } from './geribildirim';
@@ -78,6 +79,7 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  * 24: 2.0 kamp ekonomisi (docs/surum-2/plan.md §1): malzemeler (`players.ses_tasi`, `isik_ozu`), depodaki malzeme kesirleri (`tas_kalan`,
  *    `oz_kalan`), ikinci usta (`players.usta2_until`, ms; 0 yok) ve sıradaki inşaatın ödenen malzemeleri (`camp_queue.ses`, `oz`). Var olan
  *    oyuncular 0 ile başlar; seviyeleri ve binaları değişmez.
+ * 25: 2.0 araştırma ve yoldaşlar (arastirma.ts): `arastirma` (seviyeler), `arastirma_q` (tek kuyruk), `yoldas` (parça, yıldız). Boş başlar.
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -150,6 +152,7 @@ export const MIGRATIONS: Migration[] = [
     addColumn(db, 'camp_queue', 'ses', 'INTEGER NOT NULL DEFAULT 0');
     addColumn(db, 'camp_queue', 'oz', 'INTEGER NOT NULL DEFAULT 0');
   } },
+  { name: 'arastirma-yoldas', up: (db) => { db.exec(ARASTIRMA_SCHEMA); } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

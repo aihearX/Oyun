@@ -8,6 +8,7 @@ import { BEKLEYEN_INSAAT, DEPOT_RATE, ITEMS, KRISTAL_KURAL, activeOf, askedHelp,
 import { depotCapHours, libStored, nextCampUnlock, campUnlocksAt, type CampUnlock } from '@odi/content';
 import { MoreLine } from '../ftue/Notes';
 import { TedaviPanel } from './TedaviPanel';
+import { GucPaneli } from './Arastirma';
 import { SiraIpucu } from './SiraIpucu';
 import { RemedyIcon } from './remedyArt';
 import { Art, rich } from '../ui/art';
@@ -64,6 +65,7 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
   const crystals = crystalsToFinish(Math.ceil(left / 1000));
   const [asked, setAsked] = useState(() => askedHelp.has(buildKey(b)));
   const [busy, setBusy] = useState(false);
+  const [arastirma, setArastirma] = useState(false);
   // bağlantı yokken basılan yükseltme (bu ya da başka bir bina): bağlanınca bir kez gider, o arada düğmeler kilitli
   const bekleyen = useBekleyenInsaat((st) => st.id);
   useEffect(() => { setAsked(askedHelp.has(buildKey(b))); }, [b.upgradingTo, b.startedAt]);
@@ -152,6 +154,8 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
 
         {/* Tedavi Odası üretimi ve odyolojik bilgi: birincil eylemin (Kur/Yükselt) altında kalsın ki küçük ekranda düğme görünür olsun */}
         {id === 'tedavi' && b.level > 0 && <TedaviPanel camp={camp} sNow={sNow} actions={actions} />}
+        {id === 'laboratuvar' && b.level > 0 && camp.guc != null && <button className="btn wide" data-testid="arastirma-ac" onClick={() => { audio.play('tap'); setArastirma(true); }}><Art name="flask" size={18} className="art-inline" /> Araştırma</button>}
+        {arastirma && <GucPaneli camp={camp} wallet={wallet} ilk="arastirma" onClose={() => { audio.play('tap'); setArastirma(false); }} />}
         {b.level > 0 && <KgBinaKanca id={id} onClose={onClose} />}
         {id === 'revir' && b.level === 0 && <KlinikVakaSatiri level={0} />}
         {id !== 'revir' && b.level === 0 && <KgOyunGiris id={id} />}

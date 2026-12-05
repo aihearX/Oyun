@@ -147,6 +147,10 @@ export const VERI_SINIFI: Record<string, Tablo> = {
   camp_unlocks: { oyuncu: { player_id: SIL } },
   camp_xp: { oyuncu: { player_id: SIL } },
   camp_xp_log: { oyuncu: { player_id: SIL } },
+  // 2.0 araştırma ve yoldaşlar (göç 25)
+  arastirma: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
+  arastirma_q: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
+  yoldas: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id yoldaşın kimliğidir (içerik), kişi değil.' },
   camp_cheers: { oyuncu: { from_id: SIL, to_id: SIL } },
   decor_inv: { oyuncu: { player_id: SIL }, degil: ['id'] },
   decor_placed: { oyuncu: { player_id: SIL }, degil: ['id'] },

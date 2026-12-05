@@ -6,6 +6,8 @@ import { CampLevelChip, CampLevelPanel } from './KampSeviye';
 import { UstaKart } from './Usta';
 import { Bar, prefersReducedMotion } from '../ui/bits';
 import { FloatBurst, Sheet, fmtDur, fmtNum, fmtSaat } from '../ui/social';
+import { GucChip, MalzemeChips } from './Guc';
+import { GucPaneli } from './Arastirma';
 import { BEKLEYEN_INSAAT, BONUS_KURAL, DEPOT_RATE, ITEMS, KRISTAL_KURAL, askedHelp, bonusArtisi, buildKey, canQueue, effect, insaatIstegi, kurulumYazisi, queueSupported, shortOf, surenler, sureTam, useBekleyenInsaat, ustaOf, type CampActions, type CampBonuses } from './model';
 import { useKg } from './gorev/state';
 import { BinaIcon, KgIcon } from './gorev/art';
@@ -27,6 +29,9 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
   const lig = camp.usta?.indirimPct ?? 0;
   const dur = (sec: number) => Math.max(1, Math.round(sec * (1 - (fast + lig) / 100)));
   const active = camp.buildings.find((b) => b.upgradingTo && b.endsAt);
+  // 2.0: iki usta olabilir; boş usta varken yükseltme sıraya değil doğrudan başlar
+  const suren = surenler(camp); const bosUsta = suren.length < ustaOf(camp);
+  const [gucPanel, setGucPanel] = useState(false);
   const lv = (id: string) => camp.buildings.find((b) => b.id === id)?.level ?? 0;
   const merkez = lv('merkez'); const depot = lv('depo');
   const { stored, max: depotMax } = depotStored(depot, camp.depotStoredAt, sNow, depotCapHours(lv('denge')));
@@ -34,8 +39,8 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
   const [bonusKural, setBonusKural] = useState(false);
   // bağlantı yokken basılan yükseltme bağlanınca bir kez gider; o arada kart bekliyor der, düğmeler kilitli (model.ts insaatIstegi)
   const bekleyen = useBekleyenInsaat((st) => st.id);
-  const upgrade = async (d: BuildingDef) => { setConfirm(null); await insaatIstegi(d.id, () => (active && queueSupported(camp) ? actions.queue(d.id) : actions.upgrade(d.id))); };
-  const qOn = !!active && queueSupported(camp);
+  const upgrade = async (d: BuildingDef) => { setConfirm(null); await insaatIstegi(d.id, () => (!bosUsta && queueSupported(camp) ? actions.queue(d.id) : actions.upgrade(d.id))); };
+  const qOn = !bosUsta && queueSupported(camp);
   const story = hikayeBinasi(useKg((st) => st.kg)); // hikâyenin istediği bina (MK-016)
   const collect = async () => { const n = await actions.collect(); if (n) setBurst(`+${fmtNum(n)} 🪙`); };
   // Görevler › Git (camp/istek.ts kampGoster): binanın kartına (depo için Topla'lı depo kartına) kaydırılır, kart bir süre parlar
@@ -55,12 +60,14 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
       <div className="kg-list-chips"><GorevChips /></div>
       <GorevHost />
       {camp.xp && <div className="card ks-card"><CampLevelChip xp={camp.xp} onOpen={() => setLevelPanel(true)} /></div>}
+      {camp.guc != null && <div className="camp-hud liste-hud" aria-label="Güç ve malzemeler"><GucChip guc={camp.guc} onOpen={() => setGucPanel(true)} /><MalzemeChips wallet={wallet} camp={camp} /></div>}
+      {gucPanel && <GucPaneli camp={camp} wallet={wallet} onClose={() => setGucPanel(false)} />}
       {levelPanel && <CampLevelPanel camp={camp} onClose={() => setLevelPanel(false)} />}
       {camp.usta && <UstaKart usta={camp.usta} />}
-      {active && <Construction b={active} sNow={sNow} wallet={wallet} team={team} actions={actions} queued={camp.queued ?? null} />}
+      {suren.map((b) => <Construction key={b.id} b={b} sNow={sNow} wallet={wallet} team={team} actions={actions} queued={camp.queued ?? null} />)}
       {qOn && <SiraIpucu on={BUILDINGS.some((d) => canQueue(camp, wallet, d.id).ok)} className="dede-list" />}
-      {!active && (() => { const can = BUILDINGS.some((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; return to <= d.maxLevel && (d.id === 'merkez' || to <= merkez) && bedelYeterMi(wallet, d.id, to); }); return (
-        <div className="card idle-card"><span aria-hidden><Art e="👷" size="1.15em" className="art-inline" /></span><div className="grow min0"><b>İnşaatçı boşta</b><div className="muted">{can ? 'Bir bina seç ve yükselt. Aynı anda bir inşaat yapılır.' : 'Yükseltme için jeton biriktir: bölüm oyna, görevleri bitir, takım hediyelerini al.'}</div></div></div>); })()}
+      {bosUsta && (() => { const can = BUILDINGS.some((d) => { const b = camp.buildings.find((x) => x.id === d.id)!; const to = b.level + 1; return to <= d.maxLevel && (d.id === 'merkez' || to <= merkez) && bedelYeterMi(wallet, d.id, to); }); return (
+        <div className="card idle-card"><span aria-hidden><Art e="👷" size="1.15em" className="art-inline" /></span><div className="grow min0"><b>{ustaOf(camp) > 1 ? `${ustaOf(camp) - suren.length} usta boşta` : 'İnşaatçı boşta'}</b><div className="muted">{can ? `Bir bina seç ve yükselt. Aynı anda ${ustaOf(camp)} inşaat yapılır.` : 'Yükseltme için jeton ve malzeme biriktir: bölüm oyna, depoyu topla, görevleri bitir.'}</div></div></div>); })()}
 
       {depot > 0 && (
         <div className="card depot">

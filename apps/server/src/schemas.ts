@@ -110,6 +110,11 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   'wallet.spend': z.object({ jeton: z.number().int().min(1).max(100_000), reason: z.string().min(1).max(60) }),
   'skills.list': empty,
   'progress.sync': z.object({ best: z.array(z.object({ level, stars: z.number().int().min(0).max(3), score: z.number().min(0).max(MAX_SCORE) })).max(MAX_LEVEL) }),
+  // 2.0 araştırma ve yoldaşlar (arastirma.ts)
+  'arastirma.durum': empty,
+  'arastirma.baslat': z.object({ id: remedyId }),
+  'arastirma.hizlandir': z.object({ item: z.enum(['m5', 'm60', 's8', 'kristal']), count: z.number().int().min(1).max(1000).optional() }),
+  'yoldas.yildiz': z.object({ id: remedyId }),
   ...EVENT_SCHEMAS,
   ...COMM_SCHEMAS,
   'rank.board': z.object({ board: z.enum(RANK_BOARDS.map((b) => b.id) as [string, ...string[]]), scope: z.enum(['herkes', 'arkadas', 'yakin']) }),

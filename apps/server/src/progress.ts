@@ -10,6 +10,7 @@ import { racePlaceFor } from './race';
 import { raidHit } from './raid';
 import { addContrib, addGoalProgress, addTeamXp, broadcastExtra, techBonus, techLevel } from './teamextra';
 import { addWarPoints } from './war';
+import { etkilerOf, gunlukParca } from './arastirma';
 
 export const MAX_LEVEL = 40;
 export const MAX_COINS = 400;
@@ -34,10 +35,12 @@ export function bonusesFor(app: App, pid: string): Bonuses {
   const bld = new Map(app.db.all<{ id: string; level: number }>('SELECT id, level FROM buildings WHERE player_id = ?', pid).map((b) => [b.id, b.level]));
   // 2.0: tavan yok (kamp2.ts binaEtki; Sv 1-15 1.3 ile aynı)
   const lv = (id: string) => bld.get(id) ?? 0;
+  const ek = etkilerOf(app, pid); // 2.0 araştırma ve yoldaşlar
   return {
-    coinPct: binaEtki.laboratuvar(lv('laboratuvar')) + binaEtki.kule(lv('kule')) + techBonus(app, teamId, 'jeton'),
-    shieldChancePct: binaEtki.atolye(lv('atolye')) + techBonus(app, teamId, 'kalkan'),
-    firstHitIgnorePct: binaEtki.revir(lv('revir')),
+    coinPct: binaEtki.laboratuvar(lv('laboratuvar')) + binaEtki.kule(lv('kule')) + techBonus(app, teamId, 'jeton') + ek.bolumJeton,
+    // kalkan ve ilk vuruş şansı en çok %95 (her bölüm biraz risk taşısın)
+    shieldChancePct: Math.min(95, binaEtki.atolye(lv('atolye')) + techBonus(app, teamId, 'kalkan') + ek.kalkan),
+    firstHitIgnorePct: Math.min(95, binaEtki.revir(lv('revir')) + ek.ilkVurus),
     warPct: techBonus(app, teamId, 'savas'),
     raidPct: techBonus(app, teamId, 'baskin'),
   };
@@ -56,6 +59,8 @@ export function jetonBonusParts(app: App, pid: string, base: number, jeton: numb
     { kaynak: 'laboratuvar', seviye: lv('laboratuvar'), pct: binaEtki.laboratuvar(lv('laboratuvar')) },
     { kaynak: 'kule', seviye: lv('kule'), pct: binaEtki.kule(lv('kule')) },
     { kaynak: 'takim', seviye: techLevel(app, teamId, 'jeton'), pct: techBonus(app, teamId, 'jeton') },
+    // 2.0: araştırma (Nota Avcısı) ve yoldaş (Fısıltı); seviye alanında toplam yüzde yazılmaz, 0
+    { kaynak: 'arastirma', seviye: 0, pct: etkilerOf(app, pid).bolumJeton },
   ];
   const out: JetonBonusPart[] = src.filter((x) => x.pct > 0).map((x) => ({ ...x, jeton: Math.round((base * x.pct) / 100) }));
   const fark = jeton - base - out.reduce((a, x) => a + x.jeton, 0);
@@ -120,6 +125,7 @@ export const progressHandlers: Handlers = {
     app.addCurrency(s.pid, 'jeton', jeton);
     const jetonBonus = jetonBonusParts(app, s.pid, base, jeton);
     const malzeme = d.completed && !rahat ? bolumMalzemesi(app, s.pid) : { sesTasi: 0, isikOzu: 0 };
+    const parca = d.completed && !rahat ? gunlukParca(app, s.pid, Math.max(p.highest - 1, d.level)) : null;
 
     // en iyi skor / yıldız
     const best = app.db.get<{ stars: number; score: number }>('SELECT stars, score FROM level_best WHERE player_id = ? AND level = ?', s.pid, d.level);
@@ -185,6 +191,7 @@ export const progressHandlers: Handlers = {
       newInbox: app.unclaimedInbox(s.pid), jeton, jetonBonus, wallet: app.walletChanged(s.pid),
       ...(usta.length ? { usta } : {}), ...(rekorXp > 0 ? { rekorXp } : {}),
       ...(malzeme.sesTasi ? { sesTasi: malzeme.sesTasi } : {}), ...(malzeme.isikOzu ? { isikOzu: malzeme.isikOzu } : {}),
+      ...(parca ? { yoldasParca: parca } : {}),
     };
     app.db.run('INSERT INTO progress_runs(player_id, run_id, ack, at) VALUES(?, ?, ?, ?)', s.pid, d.runId, JSON.stringify(ack), app.now());
     return ack;

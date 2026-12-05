@@ -7,6 +7,7 @@ import { addContrib, techBonus } from './teamextra';
 import { requireTeam } from './teams';
 import { ustaIndirim, ustaState } from './league';
 import { dayKey, HOUR_MS } from './time';
+import { arastirmaTamamla, ekGuc, etkilerOf } from './arastirma';
 
 export const SPEEDUP_SEC = { m5: 300, m60: 3600, s8: 28_800 } as const;
 export const CAMP_HELP_REWARD = 2;
@@ -36,7 +37,9 @@ export function ustaLimit(app: App, pid: string): number {
 const surenSayisi = (all: { upgrading_to: number | null }[]) => all.filter((r) => r.upgrading_to).length;
 /** inşaat bedelini öde (jeton + 2.0 malzemeleri); yetmezse Türkçe hata (işlem geri alınır). Dönüş: kullanılan hediye jetonu ve bedel */
 function bedelOde(app: App, pid: string, id: BuildingId, to: number): { gift: number; jeton: number; ses: number; oz: number } {
-  const c = buildCost2(id, to);
+  const c = { ...buildCost2(id, to) };
+  const ind = etkilerOf(app, pid).insaatJeton; // Tutumlu İnşaat araştırması
+  if (ind > 0) c.jeton = Math.round(c.jeton * (1 - ind / 100));
   const p = app.player(pid);
   if ((p.ses_tasi ?? 0) < c.sesTasi) fail('YETERSIZ', `Bu yükseltme için ${c.sesTasi} Ses Taşı gerekli (sende ${p.ses_tasi ?? 0}).`);
   if ((p.isik_ozu ?? 0) < c.isikOzu) fail('YETERSIZ', `Bu yükseltme için ${c.isikOzu} Işık Özü gerekli (sende ${p.isik_ozu ?? 0}).`);
@@ -61,7 +64,8 @@ export function campState(app: App, pid: string): CampState {
   out.usta = ustaState(app, pid);
   if (v >= CAMP_V_USTA2) {
     out.usta2Until = p.usta2_until ?? 0; out.ustaSayisi = ustaLimit(app, pid);
-    out.guc = kampGucu(Object.fromEntries(buildings.map((b) => [b.id, b.level])));
+    const bina = kampGucu(Object.fromEntries(buildings.map((b) => [b.id, b.level]))); const ek = ekGuc(app, pid);
+    out.guc = bina + ek.arastirma + ek.yoldas; out.gucDokumu = { bina, ...ek }; out.etkiler = etkilerOf(app, pid);
   }
   return out;
 }
@@ -88,7 +92,7 @@ export function collectRemedies(app: App, pid: string): { collected: number; lef
   const def = prod?.item ? remedyById(prod.item) : undefined;
   if (!prod || !def) return { collected: 0, left: 0 };
   const now = app.now(); const lv = levelOf(app, pid, 'tedavi');
-  const sh = remedyShelf(def, lv, prod.since, now, taramaFactor(levelOf(app, pid, 'tarama')));
+  const sh = remedyShelf(def, lv, prod.since, now, tedaviCarpani(app, pid));
   if (sh.ready <= 0) return { collected: 0, left: 0 };
   const take = Math.max(0, Math.min(sh.ready, remedyInvCap(campLevelOf(app, pid)) - invOf(app, pid, def.id)));
   const left = sh.ready - take;
@@ -97,6 +101,10 @@ export function collectRemedies(app: App, pid: string): { collected: number; lef
   app.db.run('UPDATE remedy_prod SET since = ? WHERE player_id = ?', sh.nextSince - left * sh.periodMs, pid);
   if (take > 0) grantCampXp(app, pid, take * CAMP_XP.remedy, 'Tedavi Odası', undefined, { silent: true });
   return { collected: take, left };
+}
+/** Tedavi Odası hazırlık çarpanı: Tarama Birimi × Hızlı Hazırlık araştırması (en az 0,4) */
+export function tedaviCarpani(app: App, pid: string): number {
+  return Math.max(0.4, taramaFactor(levelOf(app, pid, 'tarama')) * (1 - etkilerOf(app, pid).tedaviSure / 100));
 }
 /** bölümde kullanılan malzemeler envanterden düşer (koşu kimliğiyle bir kez; fazlası sıfırda durur) */
 export function useRemedies(app: App, pid: string, runId: string, used: { id: string; count: number }[] | undefined): void {
@@ -141,7 +149,7 @@ export function onQueuedStart(fn: (app: App, pid: string, id: BuildingId) => voi
  * anındaki kademeye göre; ikisi toplanır. Yardım sayaçları sıfırdan.
  */
 export function insaatSuresi(app: App, pid: string, id: BuildingId, to: number): number {
-  const pct = techBonus(app, app.player(pid).team_id, 'insaat') + ustaIndirim(app, pid);
+  const pct = techBonus(app, app.player(pid).team_id, 'insaat') + ustaIndirim(app, pid) + etkilerOf(app, pid).insaatSure;
   return Math.max(1, Math.round(buildCost(id, to).seconds * (1 - pct / 100)));
 }
 function startBuild(app: App, pid: string, id: BuildingId, to: number, at: number): void {
@@ -189,7 +197,7 @@ function startQueued(app: App, pid: string, at: number): void {
 export function completeDue(app: App, pid?: string): void {
   const now = app.now();
   const teams = new Set<string>();
-  const owners = new Set<string>();
+  const owners = new Set<string>(arastirmaTamamla(app, pid));
   // 2. tur: sıradan başlayan inşaatın süresi de dolduysa (uzun çevrimdışı, sunucu kapalıydı) o da aynı çağrıda biter
   for (let pass = 0; pass < 2; pass++) {
     const due = pid
@@ -244,7 +252,7 @@ function helpOnce(app: App, helperId: string, targetId: string, building: Buildi
   if (r.helps >= max) fail('DOLU', 'Bu inşaat en çok yardımı aldı.');
   if (app.db.get('SELECT 1 AS x FROM camp_helps WHERE player_id = ? AND building = ? AND to_level = ? AND helper_id = ?', targetId, building, r.upgrading_to, helperId)) fail('TEKRAR', 'Bu inşaata zaten yardım ettin.');
   const remainingSec = Math.ceil((r.ends_at - now) / 1000);
-  const seconds = Math.min(remainingSec, helpReductionSec(remainingSec));
+  const seconds = Math.min(remainingSec, Math.round(helpReductionSec(remainingSec) * (1 + etkilerOf(app, targetId).yardimDegeri / 100)));
   app.db.run('INSERT INTO camp_helps(player_id, building, to_level, helper_id, at) VALUES(?, ?, ?, ?, ?)', targetId, building, r.upgrading_to, helperId, now);
   app.db.run('UPDATE buildings SET ends_at = ends_at - ?, helps = helps + 1 WHERE player_id = ? AND id = ?', seconds * 1000, targetId, building);
   const day = dayKey(now);
@@ -348,14 +356,15 @@ export const campHandlers: Handlers = {
     let collected = 0; let tasAl = 0; let ozAl = 0;
     if (level <= 0) app.db.run('UPDATE players SET depot_at = ? WHERE id = ?', now, s.pid);
     else {
-      const rate = binaEtki.depoJeton(level); // jeton/saat (2.0: Sv ≤ 15 1.3 ile aynı)
+      const ek = etkilerOf(app, s.pid); // araştırma ve yoldaş üretim etkileri (yüzde)
+      const rate = binaEtki.depoJeton(level) * (1 + ek.depoJeton / 100); // jeton/saat (2.0: Sv ≤ 15 1.3 ile aynı)
       const capMs = depotCapH(app, s.pid) * HOUR_MS;
       const elapsed = Math.max(0, now - p.depot_at);
       collected = Math.floor((Math.min(elapsed, capMs) / HOUR_MS) * rate);
       const nextAt = elapsed >= capMs ? now : p.depot_at + Math.round((collected / rate) * HOUR_MS);
       // 2.0 malzemeleri: jetonla aynı süre üzerinden; kesir bir sonraki toplamaya kalır (az üretim kaybolmasın)
       const saat = Math.max(0, nextAt - p.depot_at) / HOUR_MS;
-      const tas = (p.tas_kalan ?? 0) + binaEtki.depoTas(level) * saat; const oz = (p.oz_kalan ?? 0) + binaEtki.depoOz(level) * saat;
+      const tas = (p.tas_kalan ?? 0) + binaEtki.depoTas(level) * (1 + ek.tasUretim / 100) * saat; const oz = (p.oz_kalan ?? 0) + binaEtki.depoOz(level) * (1 + ek.ozUretim / 100) * saat;
       tasAl = Math.floor(tas); ozAl = Math.floor(oz);
       app.db.run('UPDATE players SET depot_at = ?, jeton = jeton + ?, ses_tasi = ses_tasi + ?, isik_ozu = isik_ozu + ?, tas_kalan = ?, oz_kalan = ? WHERE id = ?',
         nextAt, collected, tasAl, ozAl, tas - tasAl, oz - ozAl, s.pid);
