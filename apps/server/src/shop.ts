@@ -8,6 +8,10 @@ import { PURCHASE_RETAIN_YEARS } from './account-veri';
 import { passDaily } from './players';
 import { createGift } from './teamextra';
 import { DAY_MS, dayKey, dayNumber, dayNumberStart, monthStart, nextMonthStart } from './time';
+import { campVOf } from './camp-xp';
+import { CAMP_V_USTA2 } from '@odi/shared';
+/** 2.0 içerik türleri: eski istemciye bu ürünler gösterilmez */
+const SURUM2_ICERIK = new Set<string>(['gelisim', 'sesTasi', 'isikOzu', 'parca']);
 
 /** günlük mağaza hediyesi: oyuncunun mağaza listesini son istediği an (bellekte; sunucu yeniden başlarsa oyuncu mağazayı yeniden açar) */
 const magazaZiyaret = new Map<string, number>();
@@ -181,7 +185,9 @@ export const shopHandlers: Handlers = {
   'shop.list': (app, s) => {
     magazaZiyaret.set(s.pid, app.now());
     return {
-      products: SHOP.map((p) => ({ ...p, contents: p.contents.map((c) => ({ ...c })), ...(p.teamGift ? { teamGiftContents: teamGiftFor(p.priceTry) } : {}), bought: boughtCount(app, s.pid, p.id) })),
+      // 2.0 ürünleri (Gelişim Kartı, malzeme, yoldaş) yalnız onları anlayan istemciye (campV ≥ 4): 1.3 istemcisi içeriği gösteremez,
+      // mağaza onayı da 2.0 sürümüyle gelir
+      products: SHOP.filter((p) => campVOf(app, s.pid) >= CAMP_V_USTA2 || !p.contents.some((c) => SURUM2_ICERIK.has(c.kind))).map((p) => ({ ...p, contents: p.contents.map((c) => ({ ...c })), ...(p.teamGift ? { teamGiftContents: teamGiftFor(p.priceTry) } : {}), bought: boughtCount(app, s.pid, p.id) })),
       spend: spendState(app, s.pid),
       testStore: app.cfg.testStore,
       realStore: !!app.cfg.revenueCatKey,

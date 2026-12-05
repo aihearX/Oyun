@@ -50,6 +50,70 @@
       }
     },
     {
+      "id": "odi.gelisim",
+      "tur": "non-renewing",
+      "fiyatTry": 149.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Gelişim Kartı",
+        "aciklama": "30 gün ikinci usta, günlük kristal, malzeme",
+        "uzun": "30 gün: ikinci inşaat ustası, her gün 80 kristal, 40 Ses Taşı ve 4 Işık Özü (girmediğin günler birikir); depo +%50, bölüm jetonu +%25, inşaat %25 kısa. Yenilenmez. Takıma hediye gider."
+      },
+      "en": {
+        "ad": "Growth Card",
+        "aciklama": "30 days: 2nd builder, daily crystals and more",
+        "uzun": "30 days: a second builder, 80 crystals, 40 Sound Stones and 4 Light Essence a day (missed days add up); storage +50%, level coins +25%, builds 25% faster. No renewal. Team gets a gift."
+      }
+    },
+    {
+      "id": "odi.malzeme.1",
+      "tur": "consumable",
+      "fiyatTry": 49.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Malzeme Kesesi",
+        "aciklama": "1.000 Ses Taşı ve 60 Işık Özü",
+        "uzun": "1.000 Ses Taşı ve 60 Işık Özü: kampın yüksek seviyelerindeki yükseltmeler için malzeme. İçerik sabit, şans yok."
+      },
+      "en": {
+        "ad": "Material Pouch",
+        "aciklama": "1,000 Sound Stones and 60 Light Essence",
+        "uzun": "1,000 Sound Stones and 60 Light Essence: materials for high-level camp upgrades. Fixed contents, no chance."
+      }
+    },
+    {
+      "id": "odi.malzeme.2",
+      "tur": "consumable",
+      "fiyatTry": 99.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Malzeme Sandığı",
+        "aciklama": "2.500 Ses Taşı, 100 Işık Özü, 10 hızlandırıcı",
+        "uzun": "2.500 Ses Taşı, 100 Işık Özü ve 10 adet 60 dakikalık hızlandırıcı. İçerik sabit, şans yok. Takıma hediye gider."
+      },
+      "en": {
+        "ad": "Material Chest",
+        "aciklama": "2,500 stones, 100 essence, 10 speed-ups",
+        "uzun": "2,500 Sound Stones, 100 Light Essence and ten 60-minute speed-ups. Fixed contents, no chance. Team gets a gift."
+      }
+    },
+    {
+      "id": "odi.yoldas",
+      "tur": "consumable",
+      "fiyatTry": 79.99,
+      "sinir": 0,
+      "tr": {
+        "ad": "Yoldaş Paketi",
+        "aciklama": "Altı yoldaşın her birine 10 parça",
+        "uzun": "Altı ses yoldaşının her birine 10 parça (toplam 60): yoldaşlarına yıldız ver, bölümdeki etkileri büyüsün. İçerik sabit, şans yok."
+      },
+      "en": {
+        "ad": "Companion Pack",
+        "aciklama": "10 shards for each of the six companions",
+        "uzun": "10 shards for each of the six sound companions (60 in total): give them stars to grow their effects. Fixed contents, no chance."
+      }
+    },
+    {
       "id": "odi.kristal.0",
       "tur": "consumable",
       "fiyatTry": 14.99,

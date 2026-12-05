@@ -51,4 +51,15 @@ describe('Gelişim Kartı', () => {
     const y = await a.call('arastirma.durum', {});
     for (const d of YOLDASLAR) expect(y.yoldaslar.find((x) => x.id === d.id)?.parca).toBe(10);
   });
+
+  it('2.0 ürünleri yalnız 2.0 istemcisine listelenir (1.3 istemcisi görmez)', async () => {
+    env = await setup();
+    const a = await env.connect('Ayşe');
+    const ids = (await a.call('shop.list', {})).products.map((p) => p.id);
+    expect(ids).toEqual(expect.arrayContaining(['odi.gelisim', 'odi.malzeme.1', 'odi.malzeme.2', 'odi.yoldas']));
+    env.srv.app.online.get(a.me!.id)!.campV = 3;
+    const eski = (await a.call('shop.list', {})).products.map((p) => p.id);
+    expect(eski.some((id) => ['odi.gelisim', 'odi.malzeme.1', 'odi.malzeme.2', 'odi.yoldas'].includes(id))).toBe(false);
+    expect(eski).toContain('odi.pass');
+  });
 });
