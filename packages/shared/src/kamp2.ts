@@ -99,6 +99,12 @@ export const TEKRAR_TAS = { esik: 10, adet: 3, gunluk: 18 } as const;
 /** günün ilk bitirişinden Işık Özü: en yüksek bina Sv ≥ esik iken */
 export const GUNLUK_OZ = { esik: 20, adet: 2 } as const;
 
+/**
+ * Gelişim Kartı (2.0, aylık; mağaza `odi.gelisim`): süre boyunca ikinci usta, günlük kristal/malzeme (Sezon Kartı gibi birikir) ve
+ * üretim etkileri. Ölçüm: düzenli ödeyen ~1,9× (docs/surum-2/ekonomi.md).
+ */
+export const GELISIM_KARTI = { gun: 30, kristalGun: 80, tasGun: 40, ozGun: 4, depoPct: 50, bolumPct: 25, insaatPct: 25 } as const;
+
 /** İkinci usta (2.0): aynı anda iki inşaat. until: bitiş anı (ms); KALICI_USTA kalıcı (Gelişim Kartı / sahip hediyesi) */
 export const KALICI_USTA = 8_640_000_000_000_000;
 export const ustaSayisi = (usta2Until: number, now: number) => (usta2Until > now ? 2 : 1);

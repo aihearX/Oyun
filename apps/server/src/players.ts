@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { gelisimDaily } from './gelisim';
 import { BUILDINGS, PASS_DAILY_KRISTAL, PROTOCOL_VERSION, SOCIAL_LIMITS, type InboxItem } from '@odi/shared';
 import { fail, randomCode, rid, sendJson, type App, type Conn, type Handlers, type PlayerRow } from './app';
 import { hasProfanity } from './profanity';
@@ -127,7 +128,7 @@ export const playerHandlers: Handlers = {
     }
     s.conn.campV = campV ?? 0;
     attach(app, s.conn, row.id);
-    passDaily(app, row.id);
+    passDaily(app, row.id); gelisimDaily(app, row.id);
     const me = app.myProfile(app.player(row.id));
     if (newToken) me.token = newToken;
     return { me, serverTime: app.now() };
@@ -155,7 +156,7 @@ export const playerHandlers: Handlers = {
     return { wallet, ...gunlukSinir(app, s.pid) };
   },
   'inbox.list': (app, s) => {
-    passDaily(app, s.pid);
+    passDaily(app, s.pid); gelisimDaily(app, s.pid);
     const items = app.db.all<InboxItem>('SELECT id, kind, amount, ref, reason, at FROM inbox WHERE player_id = ? AND claimed = 0 ORDER BY at DESC LIMIT 100', s.pid);
     return { items: items.map((r) => ({ ...r })) };
   },

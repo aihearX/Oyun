@@ -89,6 +89,7 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  *    `players.gorev_at`, Büyük Sessizlik tabloları (`sessizlik_hafta`, `sessizlik_oyuncu`, `sessizlik_takim`) ve günlük Bekçi (`bekci`).
  *    Var olan oyuncuların gücü bina seviyelerinden tohumlanır (araştırma ve yoldaş henüz yok).
  * 28: 2.0 Zor Yol (events/zor.ts): `zor_best` (bölüm başına en iyi yıldız ve skor), `zor_run` (koşu kimliği; bir kez sayılır). Boş başlar.
+ * 29: 2.0 Gelişim Kartı (gelisim.ts): `players.gelisim_start` (dayNumber), `gelisim_days`, `gelisim_paid` (Sezon Kartı gibi birikir).
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -182,6 +183,11 @@ export const MIGRATIONS: Migration[] = [
     for (const [pid, g] of top) up.run(g, pid);
   } },
   { name: 'zor-yol', up: (db) => { db.exec(ZOR_SCHEMA); } },
+  { name: 'gelisim-karti', up: (db) => {
+    addColumn(db, 'players', 'gelisim_start', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'gelisim_days', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'gelisim_paid', 'INTEGER NOT NULL DEFAULT 0');
+  } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

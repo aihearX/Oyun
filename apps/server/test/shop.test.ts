@@ -229,12 +229,12 @@ describe('mağaza: gerçek ödeme, geri yükleme (YN-285, Apple 3.1.1)', () => {
   const gercek = () => setup({ testStore: false, revenueCatKey: 'sk_test_ornek' });
   const kristal = async (c: TC) => (await c.call('wallet.get', {})).wallet.kristal;
 
-  it('ürün türleri: Başlangıç ve Kamp Kurucu tüketilmeyen, Sezon Kartı yenilenmeyen abonelik, öteki on biri tüketilebilir (1.3.0)', () => {
+  it('ürün türleri: Başlangıç ve Kamp Kurucu tüketilmeyen, Sezon Kartı ve Gelişim Kartı yenilenmeyen abonelik, ötekiler tüketilebilir (2.0.0)', () => {
     const tur = Object.fromEntries(SHOP.map((p) => [p.id, p.storeType]));
-    expect(tur).toEqual({ 'odi.baslangic': 'non-consumable', 'odi.kamp': 'non-consumable', 'odi.kristal.0': 'consumable', 'odi.kristal.1': 'consumable', 'odi.kristal.2': 'consumable', 'odi.kristal.3': 'consumable', 'odi.kristal.4': 'consumable', 'odi.jeton.0': 'consumable', 'odi.jeton.1': 'consumable', 'odi.jeton.2': 'consumable', 'odi.jeton.3': 'consumable', 'odi.hiz.1': 'consumable', 'odi.hiz.2': 'consumable', 'odi.pass': 'non-renewing' });
-    expect(SHOP.filter(isRestorable).map((p) => p.id)).toEqual(['odi.baslangic', 'odi.kamp', 'odi.pass']);
-    // kalıcı ürünler hesap başına bir kez (ikinci alımda "Alındı")
-    for (const p of SHOP.filter(isRestorable)) expect(p.limit).toBe(1);
+    expect(tur).toEqual({ 'odi.baslangic': 'non-consumable', 'odi.kamp': 'non-consumable', 'odi.kristal.0': 'consumable', 'odi.kristal.1': 'consumable', 'odi.kristal.2': 'consumable', 'odi.kristal.3': 'consumable', 'odi.kristal.4': 'consumable', 'odi.jeton.0': 'consumable', 'odi.jeton.1': 'consumable', 'odi.jeton.2': 'consumable', 'odi.jeton.3': 'consumable', 'odi.hiz.1': 'consumable', 'odi.hiz.2': 'consumable', 'odi.pass': 'non-renewing', 'odi.gelisim': 'non-renewing', 'odi.malzeme.1': 'consumable', 'odi.malzeme.2': 'consumable', 'odi.yoldas': 'consumable' });
+    expect(SHOP.filter(isRestorable).map((p) => p.id)).toEqual(['odi.baslangic', 'odi.kamp', 'odi.pass', 'odi.gelisim']);
+    // kalıcı ürünler hesap başına bir kez (ikinci alımda "Alındı"); Gelişim Kartı (2.0) her ay yeniden alınır, günler eklenir
+    for (const p of SHOP.filter(isRestorable)) expect(p.limit).toBe(p.id === 'odi.gelisim' ? 0 : 1);
   });
 
   it('aynı işlem bir kez işlenir: ikinci gönderim "zaten işlendi" başarısıdır, ikinci hesaba verilmez (BASKA_HESAP)', async () => {

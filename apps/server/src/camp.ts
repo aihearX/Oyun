@@ -1,4 +1,4 @@
-import { BUILDINGS, CAMP_V_BOLGE, CAMP_V_SIRA, CAMP_V_USTA2, LEGACY_BUILDINGS, binaEtki, kuleEtki, buildCost, buildCost2, crystalsToFinish, helpReductionSec, kampGucu, ustaSayisi, SOCIAL_LIMITS, type BuildingId, type BuildingState, type CampState, type EvtMap, type QueuedBuild, type RemedyState } from '@odi/shared';
+import { BUILDINGS, CAMP_V_BOLGE, CAMP_V_SIRA, CAMP_V_USTA2, GELISIM_KARTI, LEGACY_BUILDINGS, binaEtki, kuleEtki, buildCost, buildCost2, crystalsToFinish, helpReductionSec, kampGucu, ustaSayisi, SOCIAL_LIMITS, type BuildingId, type BuildingState, type CampState, type EvtMap, type QueuedBuild, type RemedyState } from '@odi/shared';
 import { CAMP_COSMETICS, CAMP_XP, buildingOpen, depotCapHours, remedyById, remedyInvCap, remedyShelf, taramaFactor } from '@odi/content';
 import { campLevelOf, campVOf, campXpOf, cheersOf, decorState, ensureCampXp, grantCampXp, libAtOf, onCampChanged, syncCampRewards } from './camp-xp';
 import { fail, type App, type Handlers } from './app';
@@ -10,6 +10,7 @@ import { dayKey, HOUR_MS } from './time';
 import { arastirmaTamamla, ekGuc, etkilerOf } from './arastirma';
 import { kuleSeviyesi, yardimPuani } from './takim2';
 import { bolgeDepoPct } from './war';
+import { gelisimAcik } from './gelisim';
 
 export const SPEEDUP_SEC = { m5: 300, m60: 3600, s8: 28_800 } as const;
 export const CAMP_HELP_REWARD = 2;
@@ -155,7 +156,7 @@ export const INSAAT_INDIRIM_MAX = 60;
 export function insaatSuresi(app: App, pid: string, id: BuildingId, to: number): number {
   const teamId = app.player(pid).team_id;
   // takım teknolojisi + lig indirimi + araştırma + Işık Kulesi; toplam indirim en çok %60 (en uzun inşaat bile birkaç saate inmesin)
-  const pct = Math.min(INSAAT_INDIRIM_MAX, techBonus(app, teamId, 'insaat') + ustaIndirim(app, pid) + etkilerOf(app, pid).insaatSure + kuleEtki(kuleSeviyesi(app, teamId)).insaat);
+  const pct = Math.min(INSAAT_INDIRIM_MAX, techBonus(app, teamId, 'insaat') + ustaIndirim(app, pid) + etkilerOf(app, pid).insaatSure + kuleEtki(kuleSeviyesi(app, teamId)).insaat + (gelisimAcik(app, pid) ? GELISIM_KARTI.insaatPct : 0));
   return Math.max(1, Math.round(buildCost(id, to).seconds * (1 - pct / 100)));
 }
 function startBuild(app: App, pid: string, id: BuildingId, to: number, at: number): void {
@@ -367,7 +368,7 @@ export const campHandlers: Handlers = {
     else {
       const ek = etkilerOf(app, s.pid); // araştırma ve yoldaş üretim etkileri (yüzde)
       const tid = p.team_id; // takım: Ortak Depo ve Taş Yolu teknolojileri, Işık Kulesi
-      const depoPct = ek.depoJeton + techBonus(app, tid, 'depo') + kuleEtki(kuleSeviyesi(app, tid)).depo + bolgeDepoPct(app, tid);
+      const depoPct = ek.depoJeton + techBonus(app, tid, 'depo') + kuleEtki(kuleSeviyesi(app, tid)).depo + bolgeDepoPct(app, tid) + (gelisimAcik(app, s.pid) ? GELISIM_KARTI.depoPct : 0);
       const rate = binaEtki.depoJeton(level) * (1 + depoPct / 100); // jeton/saat (2.0: Sv ≤ 15 1.3 ile aynı)
       const capMs = depotCapH(app, s.pid) * HOUR_MS;
       const elapsed = Math.max(0, now - p.depot_at);

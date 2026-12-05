@@ -66,11 +66,13 @@ export const fmtDate = (t: number) => new Date(t).toLocaleDateString('tr-TR', { 
 export const buildingDef = (id: string) => BUILDINGS.find((b) => b.id === id);
 
 /** sunucu ödül/ürün içerik etiketi */
-export function itemLabel(kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass', amount: number, ref?: string): string {
+export function itemLabel(kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass' | 'gelisim' | 'parca', amount: number, ref?: string): string {
   switch (kind) {
     case 'jeton': return `🪙 ${fmtNum(amount)}`;
     case 'kristal': return `💎 ${fmtNum(amount)}`;
     case 'sesTasi': return `${fmtNum(amount)} Ses Taşı`;
+    case 'gelisim': return `${amount} gün Gelişim Kartı`;
+    case 'parca': return `her yoldaşa ${amount} parça`;
     case 'isikOzu': return `${fmtNum(amount)} Işık Özü`;
     case 'kalkan': return `🛡️ ${amount} kalkan`;
     case 'kozmetik': { const c = cosmeticById(ref ?? ''); return `${c?.kind === 'renk' ? '🎨' : '🎩'} ${c?.name ?? 'Kozmetik'}`; }
@@ -83,7 +85,7 @@ export function itemLabel(kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass', am
     case 'kilit': return `🔑 ${kilitOzeti(amount, kilitRefOku(ref ?? ''))}`;
   }
 }
-export function ItemChips({ items, small }: { items: { kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass'; amount: number; ref?: string }[]; small?: boolean }) {
+export function ItemChips({ items, small }: { items: { kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass' | 'gelisim' | 'parca'; amount: number; ref?: string }[]; small?: boolean }) {
   return <span className={`chips${small ? ' small' : ''}`}>{items.map((it, i) => <span className="chip" key={i}>{it.kind === 'kozmetik' ? <CosmeticChip id={it.ref} fallback={itemLabel(it.kind, it.amount, it.ref)} /> : rich(itemLabel(it.kind, it.amount, it.ref))}</span>)}</span>;
 }
 

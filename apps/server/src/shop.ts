@@ -1,4 +1,7 @@
 import { MAGAZA_HEDIYE, PURCHASE_GIFT_REF, SHOP, isRestorable, SPEND_LIMIT_SUGGESTED_TRY, TEAM_GIFT_ANON, type PurchaseRecord, type ShopProduct, type SpendState } from '@odi/shared';
+import { gelisimSatinAl } from './gelisim';
+import { parcaEkle } from './arastirma';
+import { YOLDASLAR } from '@odi/shared';
 import { fail, rid, type App, type Grant, type Handlers } from './app';
 import { systemMessage, teamRoom } from './chat';
 import { PURCHASE_RETAIN_YEARS } from './account-veri';
@@ -128,6 +131,10 @@ function deliver(app: App, pid: string, prod: ShopProduct): void {
       case 'jeton': app.addJeton(pid, c.amount, c.amount); break;
       case 'kristal': case 'm5': case 'm60': case 's8': app.addCurrency(pid, c.kind, c.amount); break;
       case 'kozmetik': app.grant(pid, { kind: 'kozmetik', amount: 1, ref: c.ref ?? '' }); break;
+      case 'gelisim': gelisimSatinAl(app, pid, c.amount); break;
+      case 'sesTasi': app.addCurrency(pid, 'ses_tasi', c.amount); break;
+      case 'isikOzu': app.addCurrency(pid, 'isik_ozu', c.amount); break;
+      case 'parca': for (const y of YOLDASLAR) parcaEkle(app, pid, y.id, c.amount); break;
       case 'pass': {
         // Sezon Kartı (karar 30): satın alınan gün 1. gün; süren kart varsa günler ona eklenir. pass_until yalnız gösterim/uyumluluk:
         // son günün bittiği an (İstanbul gece yarısı), 29. günün sabahı fazladan ödeme olmaz (ödeme pass_paid ile sayılır).

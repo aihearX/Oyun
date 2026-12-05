@@ -8,6 +8,7 @@ import type { ArastirmaEtki, ArastirmaState, YoldasEtki, YoldasState } from './a
 import type { Takim2Durum } from './takim2';
 import type { SessizlikDurum, TakimGorevi } from './sessizlik';
 import type { ZorDurum } from './zoryol';
+import { GELISIM_KARTI } from './kamp2';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -500,7 +501,9 @@ export interface ShopProduct {
   name: string;
   desc: string;
   priceTry: number;           // gösterim için TL fiyat (mağazanın döndürdüğü yerel fiyat önceliklidir)
-  contents: { kind: 'kristal' | 'jeton' | 'm5' | 'm60' | 's8' | 'kozmetik' | 'pass'; amount: number; ref?: string }[];
+  contents: { kind: 'kristal' | 'jeton' | 'm5' | 'm60' | 's8' | 'kozmetik' | 'pass'
+    /** 2.0: Gelişim Kartı (gün), malzemeler, her yoldaşa parça */
+    | 'gelisim' | 'sesTasi' | 'isikOzu' | 'parca'; amount: number; ref?: string }[];
   /** satın alanın takımındaki herkese hediye düşer mi */
   teamGift: boolean;
   /** takım hediyesi olarak diğer üyelere düşen içerik (teamGift true ise) */
@@ -553,6 +556,11 @@ export const SHOP: ShopProduct[] = [
   { id: 'odi.jeton.2', name: 'Sandık Jeton', desc: '180.000 jeton (+%20)', priceTry: 149.99, contents: [{ kind: 'jeton', amount: 180000 }], teamGift: true, limit: 0, storeType: 'consumable' },
   { id: 'odi.jeton.3', name: 'Hazine Jeton', desc: '650.000 jeton (+%30)', priceTry: 499.99, contents: [{ kind: 'jeton', amount: 650000 }], teamGift: true, limit: 0, storeType: 'consumable' },
   { id: 'odi.hiz.1', name: 'İnşaatçı Paketi', desc: '30 × 60 dk, 50 × 5 dk hızlandırıcı', priceTry: 79.99, contents: [{ kind: 'm60', amount: 30 }, { kind: 'm5', amount: 50 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  // ---- 2.0 (docs/surum-2/plan.md §5; ölçüm docs/surum-2/ekonomi.md): Gelişim Kartı ve malzeme / yoldaş paketleri
+  { id: 'odi.gelisim', name: 'Gelişim Kartı', desc: `30 gün: ikinci usta (aynı anda iki inşaat), her gün ${GELISIM_KARTI.kristalGun} kristal, ${GELISIM_KARTI.tasGun} Ses Taşı ve ${GELISIM_KARTI.ozGun} Işık Özü (girmediğin günler birikir); Kulak Deposu +%${GELISIM_KARTI.depoPct}, bölüm jetonu +%${GELISIM_KARTI.bolumPct}, inşaat süresi −%${GELISIM_KARTI.insaatPct}`, priceTry: 149.99, contents: [{ kind: 'gelisim', amount: GELISIM_KARTI.gun }], teamGift: true, limit: 0, storeType: 'non-renewing' },
+  { id: 'odi.malzeme.1', name: 'Malzeme Kesesi', desc: '1.000 Ses Taşı, 60 Işık Özü', priceTry: 49.99, contents: [{ kind: 'sesTasi', amount: 1000 }, { kind: 'isikOzu', amount: 60 }], teamGift: false, limit: 0, storeType: 'consumable' },
+  { id: 'odi.malzeme.2', name: 'Malzeme Sandığı', desc: '2.500 Ses Taşı, 100 Işık Özü, 10 adet 60 dk hızlandırıcı', priceTry: 99.99, contents: [{ kind: 'sesTasi', amount: 2500 }, { kind: 'isikOzu', amount: 100 }, { kind: 'm60', amount: 10 }], teamGift: true, limit: 0, storeType: 'consumable' },
+  { id: 'odi.yoldas', name: 'Yoldaş Paketi', desc: 'Altı yoldaşın her birine 10 parça (toplam 60)', priceTry: 79.99, contents: [{ kind: 'parca', amount: 10 }], teamGift: false, limit: 0, storeType: 'consumable' },
   { id: 'odi.hiz.2', name: 'Usta İnşaatçı', desc: '15 × 8 saat, 60 × 60 dk hızlandırıcı', priceTry: 199.99, contents: [{ kind: 's8', amount: 15 }, { kind: 'm60', amount: 60 }], teamGift: true, limit: 0, storeType: 'consumable' },
 ];
 /**

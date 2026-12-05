@@ -103,6 +103,8 @@ export interface PlayerRow {
   takim_puani: number;
   /** 2.0 (göç 27): son hesaplanan güç (guc.ts), takım görevi (sessizlik.ts) ve seçildiği an */
   guc: number; takim_gorev: string; gorev_at: number;
+  /** 2.0 (göç 29): Gelişim Kartı (Sezon Kartı gibi) */
+  gelisim_start: number; gelisim_days: number; gelisim_paid: number;
   /** göç 13 (YN-148): liderlik kendiliğinden bu oyuncuya geçti, "Artık lider sensin" kartı henüz görülmedi (0/1) */
   lead_notice: number;
   /** göç 16 (karar 54, YN-270): günlük yerel ödül sınırını aşan, sonraki günlerde sınır içinde hesaba geçecek jeton (wallet.ts bekleyenAktar) */

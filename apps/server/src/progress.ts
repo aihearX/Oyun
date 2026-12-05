@@ -12,6 +12,8 @@ import { addContrib, addGoalProgress, addTeamXp, broadcastExtra, techBonus, tech
 import { addWarPoints } from './war';
 import { etkilerOf, gunlukParca } from './arastirma';
 import { oyuncuGucu } from './guc';
+import { gelisimAcik } from './gelisim';
+import { GELISIM_KARTI } from '@odi/shared';
 import { gorevOf, sessizlikVurus } from './sessizlik';
 import { gucCarpani } from '@odi/shared';
 
@@ -40,7 +42,7 @@ export function bonusesFor(app: App, pid: string): Bonuses {
   const lv = (id: string) => bld.get(id) ?? 0;
   const ek = etkilerOf(app, pid); // 2.0 araştırma ve yoldaşlar
   return {
-    coinPct: binaEtki.laboratuvar(lv('laboratuvar')) + binaEtki.kule(lv('kule')) + techBonus(app, teamId, 'jeton') + ek.bolumJeton,
+    coinPct: binaEtki.laboratuvar(lv('laboratuvar')) + binaEtki.kule(lv('kule')) + techBonus(app, teamId, 'jeton') + ek.bolumJeton + (gelisimAcik(app, pid) ? GELISIM_KARTI.bolumPct : 0),
     // kalkan ve ilk vuruş şansı en çok %95 (her bölüm biraz risk taşısın)
     shieldChancePct: Math.min(95, binaEtki.atolye(lv('atolye')) + techBonus(app, teamId, 'kalkan') + ek.kalkan),
     firstHitIgnorePct: Math.min(95, binaEtki.revir(lv('revir')) + ek.ilkVurus),
@@ -63,7 +65,7 @@ export function jetonBonusParts(app: App, pid: string, base: number, jeton: numb
     { kaynak: 'kule', seviye: lv('kule'), pct: binaEtki.kule(lv('kule')) },
     { kaynak: 'takim', seviye: techLevel(app, teamId, 'jeton'), pct: techBonus(app, teamId, 'jeton') },
     // 2.0: araştırma (Nota Avcısı) ve yoldaş (Fısıltı); seviye alanında toplam yüzde yazılmaz, 0
-    { kaynak: 'arastirma', seviye: 0, pct: etkilerOf(app, pid).bolumJeton },
+    { kaynak: 'arastirma', seviye: 0, pct: etkilerOf(app, pid).bolumJeton + (gelisimAcik(app, pid) ? GELISIM_KARTI.bolumPct : 0) },
   ];
   const out: JetonBonusPart[] = src.filter((x) => x.pct > 0).map((x) => ({ ...x, jeton: Math.round((base * x.pct) / 100) }));
   const fark = jeton - base - out.reduce((a, x) => a + x.jeton, 0);

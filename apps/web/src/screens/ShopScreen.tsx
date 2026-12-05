@@ -26,7 +26,7 @@ const KUME_ADI: Record<MagazaKumesi, string> = { paket: 'Paketler', kristal: 'Kr
 const KUMELER: MagazaKumesi[] = ['paket', 'jeton', 'kristal', 'hiz'];
 const KUME_ART: Record<MagazaKumesi, ArtName> = { paket: 'gift', kristal: 'crystal', jeton: 'coin', hiz: 'booster' };
 const KUME_ALT: Record<MagazaKumesi, string> = { paket: 'Tek seferlik, en avantajlı', kristal: 'Kamp inşaatını hemen bitir', jeton: 'Kamp binalarını ve yetenekleri yükselt', hiz: 'İnşaat süresini kısalt' };
-const PAKET_ART: Record<string, ArtName> = { 'odi.baslangic': 'gift', 'odi.kamp': 'chest', 'odi.pass': 'crown' };
+const PAKET_ART: Record<string, ArtName> = { 'odi.baslangic': 'gift', 'odi.kamp': 'chest', 'odi.pass': 'crown', 'odi.gelisim': 'bolt', 'odi.malzeme.1': 'sestasi', 'odi.malzeme.2': 'isikozu', 'odi.yoldas': 'sound' };
 /** kristal (ya da jeton) yığını: paket büyüdükçe sayı artar (1-5) */
 function KristalYigin({ n, art = 'crystal' }: { n: number; art?: ArtName }) {
   const k = Math.max(1, Math.min(5, n));
@@ -308,7 +308,8 @@ function BekleyenOdemeler({ playerId, onIslendi }: { playerId: string; onIslendi
 function GeriYukle({ playerId, onDone }: { playerId: string; onDone: (r: OpMap['shop.restore']['res']) => void }) {
   const [busy, setBusy] = useState(false); const [sonuc, setSonuc] = useState<string | null>(null);
   const ad = (id: string) => SHOP.find((p) => p.id === id)?.name ?? id;
-  const kalicilar = SHOP.filter(isRestorable).map((p) => p.name).join(' ve ');
+  const adlar = SHOP.filter(isRestorable).map((p) => p.name);
+  const kalicilar = adlar.length > 1 ? `${adlar.slice(0, -1).join(', ')} ve ${adlar[adlar.length - 1]}` : (adlar[0] ?? '');
   const run = async () => {
     const c = getNet(); const fn = platform().restorePurchases; if (!c || !fn) return;
     setBusy(true); setSonuc(null);
