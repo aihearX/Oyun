@@ -101,6 +101,8 @@ export interface PlayerRow {
   ses_tasi: number; isik_ozu: number; tas_kalan: number; oz_kalan: number; usta2_until: number;
   /** 2.0 (göç 26): Takım Puanı (parayla alınmaz) */
   takim_puani: number;
+  /** 2.0 (göç 27): son hesaplanan güç (guc.ts), takım görevi (sessizlik.ts) ve seçildiği an */
+  guc: number; takim_gorev: string; gorev_at: number;
   /** göç 13 (YN-148): liderlik kendiliğinden bu oyuncuya geçti, "Artık lider sensin" kartı henüz görülmedi (0/1) */
   lead_notice: number;
   /** göç 16 (karar 54, YN-270): günlük yerel ödül sınırını aşan, sonraki günlerde sınır içinde hesaba geçecek jeton (wallet.ts bekleyenAktar) */
@@ -283,6 +285,8 @@ export class App {
         else this.addCurrency(pid, 'jeton', g.amount);
         break;
       case 'kristal': this.addCurrency(pid, 'kristal', g.amount); break;
+      case 'sesTasi': this.addCurrency(pid, 'ses_tasi', g.amount); break;
+      case 'isikOzu': this.addCurrency(pid, 'isik_ozu', g.amount); break;
       case 'kalkan': this.db.run('UPDATE players SET shields = shields + ? WHERE id = ?', g.amount, pid); break;
       case 'kozmetik': {
         const p = this.player(pid);

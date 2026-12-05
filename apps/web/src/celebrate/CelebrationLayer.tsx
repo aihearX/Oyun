@@ -36,6 +36,8 @@ export function itemView(it: RewardItem): { icon: string; name: string; amount: 
   switch (it.kind) {
     case 'jeton': return { icon: '🪙', name: it.label ?? 'Jeton', amount: it.amount, tone: 'gold' };
     case 'kristal': return { icon: '💎', name: it.label ?? 'Kristal', amount: it.amount, tone: 'teal' };
+    case 'sesTasi': return { icon: '🪨', name: it.label ?? 'Ses Taşı', amount: it.amount, tone: 'teal' };
+    case 'isikOzu': return { icon: '✨', name: it.label ?? 'Işık Özü', amount: it.amount, tone: 'gold' };
     case 'xp': return { icon: '✨', name: it.label ?? 'XP', amount: it.amount, tone: 'violet' };
     case 'koruyucu': return { icon: '🛡️', name: it.label ?? 'Seri koruyucu', amount: it.amount, tone: 'violet' };
     case 'kalkan': return { icon: '🛡️', name: it.label ?? 'Kalkan', amount: it.amount, tone: 'violet' };

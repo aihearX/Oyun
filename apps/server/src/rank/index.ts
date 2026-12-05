@@ -43,11 +43,13 @@ const playerRows = (app: App, sql: string, ...args: (string | number)[]) =>
   app.db.all<PRow>(`SELECT p.id, p.name, p.color, p.hat, p.team_id, t.name AS tname, x.v FROM (${sql}) x JOIN players p ON p.id = x.id LEFT JOIN teams t ON t.id = p.team_id WHERE x.v > 0 AND p.id NOT IN (${ADMIN_IDS_SQL})`, ...args)
     .map((r): Entry => ({ id: r.id, value: r.v, name: r.name, color: r.color, hat: r.hat, teamId: r.team_id, teamName: r.tname }));
 
-/** oyuncu gücü (şeffaf formül): doğrulanmış yıldız/bölüm + kamp seviyeleri + açıklanmış Günün Sorusu doğruları */
-const POWER_SQL = `SELECT p.id, (COALESCE(l.st, 0) * ${P.star} + COALESCE(l.n, 0) * ${P.level} + COALESCE(b.camp, 0) * ${P.camp} + COALESCE(q.dq, 0) * ${P.dq}) AS v
+/**
+ * oyuncu gücü (şeffaf formül): doğrulanmış yıldız/bölüm + kamp gücü (2.0: binalar + araştırma + yoldaşlar, players.guc; guc.ts) +
+ * açıklanmış Günün Sorusu doğruları
+ */
+const POWER_SQL = `SELECT p.id, (COALESCE(l.st, 0) * ${P.star} + COALESCE(l.n, 0) * ${P.level} + p.guc + COALESCE(q.dq, 0) * ${P.dq}) AS v
   FROM players p
   JOIN (SELECT player_id, SUM(stars) AS st, COUNT(*) AS n FROM rank_level GROUP BY player_id) l ON l.player_id = p.id
-  LEFT JOIN (SELECT player_id, SUM(level) AS camp FROM buildings GROUP BY player_id) b ON b.player_id = p.id
   LEFT JOIN (SELECT a.player_id, SUM(a.correct) AS dq FROM dq_answers a JOIN dq d ON d.team_id = a.team_id AND d.day = a.day AND d.revealed = 1 GROUP BY a.player_id) q ON q.player_id = p.id`;
 const DQ_WEEK_SQL = `SELECT a.player_id AS id, SUM(a.correct) AS v FROM dq_answers a JOIN dq d ON d.team_id = a.team_id AND d.day = a.day AND d.revealed = 1 WHERE d.week = ? AND a.player_id NOT IN (${ADMIN_IDS_SQL}) GROUP BY a.player_id`;
 
@@ -65,7 +67,7 @@ interface TRow { id: string; name: string; emblem: string; v: number }
 function teamEntries(app: App, board: RankBoardId, week: string): Entry[] {
   let sql = '';
   const args: (string | number)[] = [];
-  if (board === 't-guc') sql = `SELECT t.id, COALESCE(m.v, 0) + COALESCE(k.lv, 0) * ${RANK_RULES.teamTech} AS v FROM teams t
+  if (board === 't-guc') sql = `SELECT t.id, COALESCE(m.v, 0) + COALESCE(k.lv, 0) * ${RANK_RULES.teamTech} + t.kule_level * 500 AS v FROM teams t
       LEFT JOIN (SELECT p.team_id, SUM(x.v) AS v FROM (${POWER_SQL}) x JOIN players p ON p.id = x.id WHERE p.team_id IS NOT NULL AND p.id NOT IN (${ADMIN_IDS_SQL}) GROUP BY p.team_id) m ON m.team_id = t.id
       LEFT JOIN (SELECT team_id, SUM(level) AS lv FROM team_tech GROUP BY team_id) k ON k.team_id = t.id`;
   else if (board === 't-savas') { sql = 'SELECT team_id AS id, points AS v FROM team_week WHERE week = ?'; args.push(week); }

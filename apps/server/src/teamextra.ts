@@ -43,7 +43,7 @@ export function techBonus(app: App, teamId: string | null, tech: TechId): number
 export function tpEkle(app: App, pid: string, n: number): number {
   if (n <= 0) return 0;
   const p = app.playerOrNull(pid); if (!p) return 0;
-  const carpan = 1 + (etkilerOf(app, pid).takimPuani + techBonus(app, p.team_id, 'puan')) / 100;
+  const carpan = 1 + (etkilerOf(app, pid).takimPuani + techBonus(app, p.team_id, 'puan') + (p.takim_gorev === 'destek' ? 10 : 0)) / 100;
   const add = Math.round(n * carpan);
   app.db.run('UPDATE players SET takim_puani = takim_puani + ? WHERE id = ?', add, pid);
   return add;

@@ -9,6 +9,7 @@ import { ustaIndirim, ustaState } from './league';
 import { dayKey, HOUR_MS } from './time';
 import { arastirmaTamamla, ekGuc, etkilerOf } from './arastirma';
 import { kuleSeviyesi, yardimPuani } from './takim2';
+import { bolgeDepoPct } from './war';
 
 export const SPEEDUP_SEC = { m5: 300, m60: 3600, s8: 28_800 } as const;
 export const CAMP_HELP_REWARD = 2;
@@ -257,7 +258,8 @@ function helpOnce(app: App, helperId: string, targetId: string, building: Buildi
   if (r.helps >= max) fail('DOLU', 'Bu inşaat en çok yardımı aldı.');
   if (app.db.get('SELECT 1 AS x FROM camp_helps WHERE player_id = ? AND building = ? AND to_level = ? AND helper_id = ?', targetId, building, r.upgrading_to, helperId)) fail('TEKRAR', 'Bu inşaata zaten yardım ettin.');
   const remainingSec = Math.ceil((r.ends_at - now) / 1000);
-  const deger = etkilerOf(app, targetId).yardimDegeri + techBonus(app, h.team_id, 'yardimdeger'); // Dayanışma araştırması + Güçlü El teknolojisi
+  // Dayanışma araştırması + Güçlü El teknolojisi + yardım edenin Destekçi görevi (+%20)
+  const deger = etkilerOf(app, targetId).yardimDegeri + techBonus(app, h.team_id, 'yardimdeger') + (h.takim_gorev === 'destek' ? 20 : 0);
   const seconds = Math.min(remainingSec, Math.round(helpReductionSec(remainingSec) * (1 + deger / 100)));
   app.db.run('INSERT INTO camp_helps(player_id, building, to_level, helper_id, at) VALUES(?, ?, ?, ?, ?)', targetId, building, r.upgrading_to, helperId, now);
   app.db.run('UPDATE buildings SET ends_at = ends_at - ?, helps = helps + 1 WHERE player_id = ? AND id = ?', seconds * 1000, targetId, building);
@@ -365,7 +367,7 @@ export const campHandlers: Handlers = {
     else {
       const ek = etkilerOf(app, s.pid); // araştırma ve yoldaş üretim etkileri (yüzde)
       const tid = p.team_id; // takım: Ortak Depo ve Taş Yolu teknolojileri, Işık Kulesi
-      const depoPct = ek.depoJeton + techBonus(app, tid, 'depo') + kuleEtki(kuleSeviyesi(app, tid)).depo;
+      const depoPct = ek.depoJeton + techBonus(app, tid, 'depo') + kuleEtki(kuleSeviyesi(app, tid)).depo + bolgeDepoPct(app, tid);
       const rate = binaEtki.depoJeton(level) * (1 + depoPct / 100); // jeton/saat (2.0: Sv ≤ 15 1.3 ile aynı)
       const capMs = depotCapH(app, s.pid) * HOUR_MS;
       const elapsed = Math.max(0, now - p.depot_at);

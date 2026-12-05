@@ -18,8 +18,10 @@ const maxBuildings = (e: Env, pid: string) => {
   for (const b of BUILDINGS) e.srv.app.db.run('UPDATE buildings SET level = ? WHERE player_id = ? AND id = ?', b.maxLevel, pid, b.id);
 };
 
-describe('bina seviyesi takım puanlarını değiştirmez (karar 29)', () => {
-  it('aynı kosular: savaş, baskın ve lig puanı binalar en üstteyken ve hiç yokken birebir aynı', async () => {
+// 2.0 (karar 56, 05.12.2026): karar 29 kalktı; güç her yerde sayılır. Güç savaş puanını ve baskın hasarını güç çarpanıyla
+// (gucCarpani, logaritmik) büyütür; lig puanı bölüm sonucundan gelir ve güçten etkilenmez; eşleştirme güce göre.
+describe('güç rekabette sayılır (karar 56)', () => {
+  it('aynı koşular: güçlü kampın savaş puanı ve baskın hasarı daha yüksek, lig puanı aynı', async () => {
     const e = env = await setup({ raidAlways: true });
     const [a, b] = [await e.connect('Ayşe'), await e.connect('Bora')];
     await a.call('team.create', { name: 'Kule Ustaları', emblem: '🦉' });
@@ -39,19 +41,21 @@ describe('bina seviyesi takım puanlarını değiştirmez (karar 29)', () => {
       return out;
     };
     const pa = await play(a); const pb = await play(b);
-    expect(pa).toEqual(pb);
+    // lig puanı (üçüncü sütun) aynı; savaş ve baskın güçle büyür
+    expect(pa.map((x) => x[2])).toEqual(pb.map((x) => x[2]));
     const wa = (await a.call('war.state', {})).war; const wb = (await b.call('war.state', {})).war;
-    expect([wa.teamPoints, wa.myPoints]).toEqual([wb.teamPoints, wb.myPoints]);
-    expect(wa.teamPoints).toBeGreaterThan(0);
+    expect(wb.teamPoints).toBeGreaterThan(0);
+    expect(wa.teamPoints).toBeGreaterThan(wb.teamPoints);
+    expect(wa.teamPoints).toBeLessThan(wb.teamPoints * 2); // ezici değil: güç çarpanı logaritmik
     const ra = (await a.call('raid.state', {})).raid; const rb = (await b.call('raid.state', {})).raid;
-    expect(ra.maxHp - ra.hp).toBe(rb.maxHp - rb.hp);
+    expect(ra.maxHp - ra.hp).toBeGreaterThan(rb.maxHp - rb.hp);
     expect((await a.call('league.state', {})).league.points).toBe((await b.call('league.state', {})).league.points);
     // kişisel jeton farkı ise beklenir (Odyometri + Kule)
     const ja = (await a.call('wallet.get', {})).wallet.jeton; const jb = (await b.call('wallet.get', {})).wallet.jeton;
     expect(ja).toBeGreaterThan(jb);
   });
 
-  it('takım rekabeti modülleri bina tablosunu ve bina etkilerini okumaz', () => {
+  it('takım rekabeti modülleri gücü kendi başına hesaplamaz: bina tablosu ve bina etkisi yalnız guc.ts / progress.ts üzerinden', () => {
     const src = resolve(__dirname, '../src');
     const files = ['war.ts', 'raid.ts', 'league.ts', ...readdirSync(resolve(src, 'teamrace')).map((f) => `teamrace/${f}`)];
     for (const f of files) {

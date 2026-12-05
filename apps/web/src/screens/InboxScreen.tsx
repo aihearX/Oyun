@@ -70,7 +70,7 @@ function Inbox() {
           <button className="btn small" disabled={busy} onClick={() => void one(g)}>Al</button>
         </div>); return (
         <div className="card gift" key={it.id} data-testid="kutu-satiri" data-parca={g.length}>
-          <span className="gift-i" aria-hidden><Art name={g.length > 1 ? 'gift' : it.kind === 'kalkan' ? 'shield' : it.kind === 'kristal' ? 'crystal' : it.kind === 'jeton' ? 'coin' : it.kind === 'kart' ? 'card' : 'hat'} size={30} /></span>
+          <span className="gift-i" aria-hidden><Art name={g.length > 1 ? 'gift' : it.kind === 'kalkan' ? 'shield' : it.kind === 'kristal' ? 'crystal' : it.kind === 'sesTasi' ? 'sestasi' : it.kind === 'isikOzu' ? 'isikozu' : it.kind === 'jeton' ? 'coin' : it.kind === 'kart' ? 'card' : 'hat'} size={30} /></span>
           <div className="grow min0"><b className="wrap">{inboxReason(it)}</b><div className="muted">{fmtDate(it.at)}</div><ItemChips items={g} small /></div>
           <button className="btn small" disabled={busy} onClick={() => void one(g)}>Al</button>
         </div>); })}

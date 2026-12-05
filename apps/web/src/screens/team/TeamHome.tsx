@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { IsikKulesi, TakimMagaza } from './Takim2';
+import { BuyukSessizlik } from './Sessizlik';
 import { useNet } from '@odi/net/store';
 import { act, getNet, toast } from '../../net';
 import { platform } from '../../platform';
@@ -82,6 +83,7 @@ export function TeamHome() {
     { id: 'magaza', icon: '🎫', label: 'Takım Mağazası' },
     { id: 'hediye', icon: '🎁', label: 'Hediyeler', badge: gifts },
     { id: 'hedef', icon: '🎯', label: 'Hedefler', badge: claimableGoals },
+    { id: 'sessizlik', icon: '👾', label: 'Büyük Sessizlik' },
     { id: 'savas', icon: '⚔️', label: 'Savaş', badge: noTargetAny && approver && tab !== 'savas' ? 1 : 0 },
     { id: 'baskin', icon: '👹', label: 'Baskın' },
     ...(featureOpen('tyaris') ? [{ id: 'tyaris' as const, icon: '🏁', label: 'Takım Yarışı', badge: raceBadge }] : []),
@@ -143,6 +145,7 @@ export function TeamHome() {
         {tab === 'magaza' && <TakimMagaza />}
         {tab === 'hediye' && <TeamGifts />}
         {tab === 'hedef' && <TeamGoals />}
+        {tab === 'sessizlik' && <BuyukSessizlik />}
         {tab === 'savas' && <TeamWar />}
         {tab === 'baskin' && <TeamRaid />}
         {tab === 'etkinlik' && <TeamEvents />}

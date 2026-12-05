@@ -11,6 +11,9 @@ import { raidHit } from './raid';
 import { addContrib, addGoalProgress, addTeamXp, broadcastExtra, techBonus, techLevel } from './teamextra';
 import { addWarPoints } from './war';
 import { etkilerOf, gunlukParca } from './arastirma';
+import { oyuncuGucu } from './guc';
+import { gorevOf, sessizlikVurus } from './sessizlik';
+import { gucCarpani } from '@odi/shared';
 
 export const MAX_LEVEL = 40;
 export const MAX_COINS = 400;
@@ -152,14 +155,17 @@ export const progressHandlers: Handlers = {
     const xp = p.xp + xpForRun(run);
     app.db.run('UPDATE players SET highest = ?, stars = stars + ?, xp = ? WHERE id = ?', highest, starGain, xp, s.pid);
 
-    // savaş puanı (parayla alınamaz: yalnızca oynayarak; kamp binası etkisi yok, karar 29)
-    const warMul = 1 + bonus.warPct / 100;
+    // savaş puanı (2.0, karar 56: güç her yerde): takım teknolojisi + Keşifçi görevi + güç çarpanı (kamp, araştırma, yoldaşlar)
+    const guc = oyuncuGucu(app, s.pid); const gc = gucCarpani(guc);
+    const warMul = (1 + (bonus.warPct + (gorevOf(app, s.pid) === 'kesif' ? 10 : 0)) / 100) * gc;
     const noCompete = admin || rahat;
     const warPoints = noCompete ? 0 : Math.round(warPointsFor(d) * warMul);
     addWarPoints(app, s.pid, teamId, d.biome, warPoints);
 
     // baskın
-    const raidRaw = noCompete ? 0 : Math.round(raidDamageFor(d) * (1 + bonus.raidPct / 100));
+    const raidRaw = noCompete ? 0 : Math.round(raidDamageFor(d) * (1 + bonus.raidPct / 100) * gc);
+    // 2.0 ortak düşman: Büyük Sessizlik ve takımın bugünkü Bekçisi
+    const ses = !noCompete && d.completed ? sessizlikVurus(app, s.pid, teamId, d.stars, d.mechanic === 'boss') : { hasar: 0 };
     const raidDamage = raidHit(app, s.pid, teamId, raidRaw);
 
     // lig
@@ -192,6 +198,7 @@ export const progressHandlers: Handlers = {
       ...(usta.length ? { usta } : {}), ...(rekorXp > 0 ? { rekorXp } : {}),
       ...(malzeme.sesTasi ? { sesTasi: malzeme.sesTasi } : {}), ...(malzeme.isikOzu ? { isikOzu: malzeme.isikOzu } : {}),
       ...(parca ? { yoldasParca: parca } : {}),
+      ...(ses.hasar ? { sessizlikHasar: ses.hasar } : {}), ...(ses.bekciYenildi ? { bekciYenildi: ses.bekciYenildi } : {}),
     };
     app.db.run('INSERT INTO progress_runs(player_id, run_id, ack, at) VALUES(?, ?, ?, ?)', s.pid, d.runId, JSON.stringify(ack), app.now());
     return ack;

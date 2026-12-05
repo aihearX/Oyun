@@ -1,4 +1,4 @@
-import { INBOX_TEXT, SOCIAL_LIMITS, WAR_REGIONS, type RegionScore, type RegionState, type WarState } from '@odi/shared';
+import { BOLGE_DEPO_PCT, BOLGE_SAVUNMA_ORAN, INBOX_TEXT, SOCIAL_LIMITS, WAR_REGIONS, type RegionScore, type RegionState, type WarState } from '@odi/shared';
 import { fail, parseJson, type App, type Handlers } from './app';
 import { systemMessage, teamRoom } from './chat';
 import { requireTeam } from './teams';
@@ -85,8 +85,25 @@ export function warState(app: App, pid: string): WarState {
   };
 }
 
-/** hafta kapanışı: bölge sahibi takımların üyelerine ödül kutusu (puanlar hafta anahtarıyla tutulduğundan kendiliğinden sıfırlanır) */
-export function warRollover(app: App, oldWeek: string): void {
+/** 2.0: takımın bu hafta sahip olduğu her bölge üyelere Kulak Deposu jeton üretimi +%BOLGE_DEPO_PCT verir */
+export function bolgeDepoPct(app: App, teamId: string | null): number {
+  if (!teamId) return 0;
+  const n = app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM war_owner WHERE week = ? AND team_id = ?', app.week().key, teamId)?.n ?? 0;
+  return n * BOLGE_DEPO_PCT;
+}
+
+/**
+ * hafta kapanışı: bölge sahibi takımların üyelerine ödül kutusu. 2.0 (kalıcı Kulak Haritası): sahip yeni haftaya geçen haftanın
+ * puanının BOLGE_SAVUNMA_ORAN'ıyla (savunma) sahip olarak başlar; başka takım ancak bunu geçince bölgeyi alır.
+ */
+export function warRollover(app: App, oldWeek: string, newWeek?: string): void {
+  if (newWeek && newWeek !== oldWeek) {
+    for (const o of app.db.all<{ region: string; team_id: string; points: number }>('SELECT o.region, o.team_id, o.points FROM war_owner o JOIN teams t ON t.id = o.team_id WHERE o.week = ?', oldWeek)) {
+      const savunma = Math.max(1, Math.round(o.points * BOLGE_SAVUNMA_ORAN));
+      app.db.run('INSERT OR IGNORE INTO war_points(week, team_id, region, points) VALUES(?, ?, ?, ?)', newWeek, o.team_id, o.region, savunma);
+      app.db.run('INSERT OR IGNORE INTO war_owner(week, region, team_id, points) VALUES(?, ?, ?, ?)', newWeek, o.region, o.team_id, savunma);
+    }
+  }
   const owners = app.db.all<{ region: string; team_id: string }>('SELECT o.region, o.team_id FROM war_owner o JOIN teams t ON t.id = o.team_id WHERE o.week = ?', oldWeek);
   for (const o of owners) {
     const region = REGION_BY_ID.get(o.region)?.name ?? o.region;

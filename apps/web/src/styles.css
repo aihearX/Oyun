@@ -1486,3 +1486,11 @@ html.buyuk-yazi .online-row.compact .or-avs { display:none; }
 .takim2 .tm-secim { display:block; margin-top:4px; font:inherit; font-size:0.8rem; border-radius:8px; padding:2px 6px; background:rgba(255,255,255,.1); color:inherit; border:1px solid rgba(255,255,255,.2); }
 .takim2 .kule-ilerleme { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; margin:6px 0; font-size:0.85rem; }
 .takim2 .gap6 { gap:6px; }
+/* 2.0 Büyük Sessizlik (screens/team/Sessizlik.tsx) */
+.sessizlik .ss-can { position:relative; margin:10px 0 4px; }
+.sessizlik .ss-kademeler { position:relative; height:18px; }
+.sessizlik .ss-k { position:absolute; top:2px; transform:translateX(-50%); width:18px; height:18px; border-radius:50%; display:grid; place-items:center; font-size:0.65rem; font-weight:900; background:rgba(255,255,255,.15); color:#cfc3ff; }
+.sessizlik .ss-k.tamam { background:var(--gold,#ffc93c); color:#2a1600; }
+.sessizlik .ss-bekci.yenildi { opacity:.8; }
+.sessizlik .ss-ders { margin:8px 0 4px; padding:8px 10px; border-radius:10px; background:rgba(46,230,214,.12); font-size:0.9rem; }
+.sessizlik .gap6 { gap:6px; }

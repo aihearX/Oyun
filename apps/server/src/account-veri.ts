@@ -151,6 +151,11 @@ export const VERI_SINIFI: Record<string, Tablo> = {
   arastirma: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
   arastirma_q: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id araştırma düğümünün kimliğidir (içerik), kişi değil.' },
   yoldas: { oyuncu: { player_id: SIL }, degil: ['id'], not: 'id yoldaşın kimliğidir (içerik), kişi değil.' },
+  // 2.0 ortak düşman (göç 27)
+  sessizlik_hafta: { not: 'Sunucu geneli haftalık can havuzu; oyuncu ya da takım kimliği yok.' },
+  sessizlik_oyuncu: { oyuncu: { player_id: SIL }, degil: ['week'] },
+  sessizlik_takim: { takim: { team_id: SIL }, degil: ['week'] },
+  bekci: { takim: { team_id: SIL }, degil: ['gun', 'bekci'] },
   // 2.0 takım çekirdeği (göç 26)
   takim_magaza: { oyuncu: { player_id: SIL }, degil: ['week', 'urun'], not: 'Haftalık Takım Mağazası alım sayacı.' },
   malzeme_istek: { oyuncu: { player_id: SIL }, takim: { team_id: SIL }, degil: ['id', 'kind'] },
@@ -559,7 +564,7 @@ export const ANONIM_OYUNCU_SQL = `UPDATE players SET name = ?, token_hash = ?, f
  */
 export const ANONIM_OYUNCU_EK_SQL = 'UPDATE players SET spend_chosen = 0, pass_start = 0, pass_days = 0, pass_paid = 0, gift_jeton = 0, lead_notice = 0, carry_jeton = 0, recovery_email = NULL WHERE id = ?';
 /** 2.0 cüzdan sütunları (göç 24, 26): malzemeler, ikinci usta, Takım Puanı hesap silinince 0 */
-export const ANONIM_OYUNCU_2_SQL = 'UPDATE players SET ses_tasi = 0, isik_ozu = 0, tas_kalan = 0, oz_kalan = 0, usta2_until = 0, takim_puani = 0 WHERE id = ?';
+export const ANONIM_OYUNCU_2_SQL = "UPDATE players SET ses_tasi = 0, isik_ozu = 0, tas_kalan = 0, oz_kalan = 0, usta2_until = 0, takim_puani = 0, guc = 0, takim_gorev = '', gorev_at = 0 WHERE id = ?";
 
 /** anonim oyuncu satırı + silindi işareti (hesap silme ve göç) */
 export function anonimOyuncu(db: Sorgu, pid: string, at: number, ekAlanlar = false): void {

@@ -70,6 +70,8 @@ export function itemLabel(kind: InboxItemKind | 'm5' | 'm60' | 's8' | 'pass', am
   switch (kind) {
     case 'jeton': return `🪙 ${fmtNum(amount)}`;
     case 'kristal': return `💎 ${fmtNum(amount)}`;
+    case 'sesTasi': return `${fmtNum(amount)} Ses Taşı`;
+    case 'isikOzu': return `${fmtNum(amount)} Işık Özü`;
     case 'kalkan': return `🛡️ ${amount} kalkan`;
     case 'kozmetik': { const c = cosmeticById(ref ?? ''); return `${c?.kind === 'renk' ? '🎨' : '🎩'} ${c?.name ?? 'Kozmetik'}`; }
     case 'kart': { const c = cardById(ref ?? ''); return `🃏 ${c?.title ?? 'Kulak Kartı'}`; }

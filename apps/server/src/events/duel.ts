@@ -1,4 +1,5 @@
 import { duelStarPoints, type DuelSide, type DuelState, type EventPeriod } from '@odi/shared';
+import { takimGucu } from '../guc';
 import type { App, Handlers } from '../app';
 import { systemMessage, teamRoom } from '../chat';
 import { requireTeam } from '../teams';
@@ -13,7 +14,8 @@ export const DUEL_REWARDS = { win: rw(400, 80), lose: rw(100, 15), tie: rw(250, 
 
 interface DuelRow { period: string; team_id: string; rival_id: string | null; power: number; enrolled_at: number; matched_at: number | null; push_sent: number; result: string | null }
 
-const teamPower = (app: App, teamId: string) => app.db.get<{ p: number }>('SELECT COALESCE(SUM(stars), 0) AS p FROM players WHERE team_id = ?', teamId)!.p;
+/** 2.0 (karar 56): eşleştirme takım gücüyle (üyelerin gücü + yıldız × 10; guc.ts takimGucu) */
+const teamPower = (app: App, teamId: string) => takimGucu(app, teamId);
 const points = (app: App, period: string, teamId: string) => app.db.get<{ p: number }>('SELECT COALESCE(SUM(points), 0) AS p FROM ev_duel_pts WHERE period = ? AND team_id = ?', period, teamId)!.p;
 const rowOf = (app: App, period: string, teamId: string) => app.db.get<DuelRow>('SELECT * FROM ev_duel WHERE period = ? AND team_id = ?', period, teamId) ?? null;
 

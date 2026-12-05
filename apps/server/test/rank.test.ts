@@ -18,8 +18,8 @@ describe('Sıralama', () => {
     // Bora cihazdan "40 bölüm 3 yıldız" eşitler: güce SAYILMAZ (istemci bildirimi)
     await b.call('progress.sync', { best: Array.from({ length: 10 }, (_, i) => ({ level: i + 1, stars: 3, score: 900 })) });
     const v = await board(a, 'guc');
-    // 5 yıldız × 10 + 2 bölüm × 20 + kamp (merkez 1) × 15
-    expect(v.rows).toEqual([expect.objectContaining({ rank: 1, name: 'Ayşe', value: 105, me: true })]);
+    // 5 yıldız × 10 + 2 bölüm × 20 + kamp gücü (2.0: merkez 1 = 50; guc.ts)
+    expect(v.rows).toEqual([expect.objectContaining({ rank: 1, name: 'Ayşe', value: 140, me: true })]);
     expect(v.total).toBe(1);
     expect((await board(b, 'guc')).me).toBeNull();
     expect((await err(a.call('rank.board', { board: 'yok' as never, scope: 'herkes' }))).code).toBe('GECERSIZ');

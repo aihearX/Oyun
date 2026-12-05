@@ -7,6 +7,7 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { ARASTIRMA_SCHEMA } from './arastirma';
 import { TAKIM2_SCHEMA } from './takim2';
+import { SESSIZLIK_SCHEMA } from './sessizlik';
 import { silinmisArtiklariTemizle } from './account-veri';
 import { CRASH_SCHEMA } from './hata';
 import { FEEDBACK_SCHEMA } from './geribildirim';
@@ -83,6 +84,9 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  * 25: 2.0 araştırma ve yoldaşlar (arastirma.ts): `arastirma` (seviyeler), `arastirma_q` (tek kuyruk), `yoldas` (parça, yıldız). Boş başlar.
  * 26: 2.0 takım çekirdeği (takim2.ts): `players.takim_puani`, Işık Kulesi (`teams.kule_level`, `kule_jeton`, `kule_tas`), haftalık
  *    Takım Mağazası alımları (`takim_magaza`), malzeme istekleri (`malzeme_istek`). Var olan takımlar Kule Sv 0 ile başlar.
+ * 27: 2.0 ortak düşman ve güç (sessizlik.ts, guc.ts): `players.guc` (son hesaplanan güç; sıralama ve eşleştirme), `players.takim_gorev`,
+ *    `players.gorev_at`, Büyük Sessizlik tabloları (`sessizlik_hafta`, `sessizlik_oyuncu`, `sessizlik_takim`) ve günlük Bekçi (`bekci`).
+ *    Var olan oyuncuların gücü bina seviyelerinden tohumlanır (araştırma ve yoldaş henüz yok).
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -162,6 +166,18 @@ export const MIGRATIONS: Migration[] = [
     addColumn(db, 'teams', 'kule_jeton', 'INTEGER NOT NULL DEFAULT 0');
     addColumn(db, 'teams', 'kule_tas', 'INTEGER NOT NULL DEFAULT 0');
     db.exec(TAKIM2_SCHEMA);
+  } },
+  { name: 'sessizlik-guc', up: (db) => {
+    addColumn(db, 'players', 'guc', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'players', 'takim_gorev', "TEXT NOT NULL DEFAULT ''");
+    addColumn(db, 'players', 'gorev_at', 'INTEGER NOT NULL DEFAULT 0');
+    db.exec(SESSIZLIK_SCHEMA);
+    // güç tohumu: bina gücü (kamp2.ts binaGucu: 25 × Sv^1,8, Merkez ×2) SQL'de yaklaşık değil, JS ile tam hesaplanır
+    const rows = db.prepare('SELECT player_id, id, level FROM buildings WHERE level > 0').all() as { player_id: string; id: string; level: number }[];
+    const top = new Map<string, number>();
+    for (const r of rows) top.set(r.player_id, (top.get(r.player_id) ?? 0) + Math.round((r.id === 'merkez' ? 2 : 1) * 25 * Math.pow(r.level, 1.8)));
+    const up = db.prepare('UPDATE players SET guc = ? WHERE id = ?');
+    for (const [pid, g] of top) up.run(g, pid);
   } },
 ];
 

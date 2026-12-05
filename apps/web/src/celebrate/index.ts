@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import type { RewardItem as JourneyReward } from '@odi/content';
 
-export interface RewardItem { kind: 'jeton' | 'kristal' | 'kalkan' | 'kozmetik' | 'kart' | 'xp' | 'koruyucu' | 'hizlandirici'; amount: number; label?: string; ref?: string }
+export interface RewardItem { kind: 'jeton' | 'kristal' | 'kalkan' | 'kozmetik' | 'kart' | 'xp' | 'koruyucu' | 'hizlandirici' | 'sesTasi' | 'isikOzu'; amount: number; label?: string; ref?: string }
 export interface ScreenPoint { x: number; y: number }
 /** birikmiş kutlama penceresinin bir satırı (ör. "Hazine · Bölüm 20" ve içindekiler; "Kulak Kanalı yeniden canlandı!") */
 export interface RecapRow { icon: string; text: string; items?: JourneyReward[] }

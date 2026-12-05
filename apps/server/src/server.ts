@@ -6,6 +6,7 @@ import { campHandlers, completeDue } from './camp';
 import { campGrowthHandlers } from './camp-buyume';
 import { arastirmaHandlers } from './arastirma';
 import { takim2Handlers } from './takim2';
+import { sessizlikHandlers, sessizlikKapanis } from './sessizlik';
 import { chatHandlers, pruneChat } from './chat';
 import { friendHandlers } from './friends';
 import { dmHandlers, dmTyping } from './dm';
@@ -65,7 +66,7 @@ const HANDLERS: Handlers = withKgHooks(withTeamRaceHooks(withCommHooks(withEvent
   ...warHandlers, ...raidHandlers, ...raceHandlers, ...leagueHandlers, ...shopHandlers, ...progressHandlers, ...walletHandlers,
   ...eventHandlers, ...commHandlers, ...rankHandlers, ...teamRaceHandlers, ...codeHandlers,
   ...kgHandlers, ...vakaHandlers, ...oyunHandlers, ...accountHandlers, ...photoHandlers, ...adminScreenHandlers, ...kurucuAdminHandlers, ...kurtarmaHandlers,
-  ...pushHandlers, ...arastirmaHandlers, ...takim2Handlers,
+  ...pushHandlers, ...arastirmaHandlers, ...takim2Handlers, ...sessizlikHandlers,
 }))));
 /** kendi işlemlerini kendisi yöneten (async) işlemler */
 const ASYNC_OPS = new Set<Op>(['shop.purchase', 'shop.restore']);
@@ -121,7 +122,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<OdiServer> 
   };
   if (!cfg.eventsEpoch) cfg.eventsEpoch = cfg.now();
   const app = new App(cfg);
-  app.weekHooks.push((oldWeek) => warRollover(app, oldWeek), (oldWeek) => leagueRollover(app, oldWeek));
+  app.weekHooks.push((oldWeek, newWeek) => warRollover(app, oldWeek, newWeek), (oldWeek) => leagueRollover(app, oldWeek), (oldWeek) => sessizlikKapanis(app, oldWeek));
   installComm(app);
   installRank(app);
   installTeamApply(app);

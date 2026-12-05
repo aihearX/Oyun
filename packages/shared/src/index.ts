@@ -6,5 +6,6 @@ export * from './social';
 export * from './kamp2';
 export * from './arastirma';
 export * from './takim2';
+export * from './sessizlik';
 export * from './hata';
 export * from './geribildirim';

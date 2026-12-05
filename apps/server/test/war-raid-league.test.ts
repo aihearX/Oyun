@@ -96,10 +96,13 @@ describe('Bölge Savaşı', () => {
     env.clock.t = weekInfo(T0).endsAt + 3600_000;
     const next = (await b1.call('war.state', {})).war;
     expect(next.week).toBe('2026-W43');
-    expect(next.regions.every((r) => r.owner === null)).toBe(true);
+    // 2.0 kalıcı Kulak Haritası: sahipler yeni haftaya savunma puanıyla (geçen haftanın %30'u) sahip olarak başlar
+    expect(next.regions.find((r) => r.id === 'kepce')!.owner?.teamId).toBe(B.id);
+    expect(next.regions.find((r) => r.id === 'merkez')!.owner).toMatchObject({ teamId: A.id, points: Math.round(31 * 0.3) });
+    expect(next.regions.filter((r) => r.owner).length).toBe(2);
     expect(next.myPoints).toBe(0);
     expect(next.targets).toEqual(['kepce']);
-    const inbB = (await b1.call('inbox.list', {})).items.filter((i) => i.ref !== 'siralama'); // haftalık sıralama ödülleri ayrı (rank.test.ts)
+    const inbB = (await b1.call('inbox.list', {})).items.filter((i) => i.ref !== 'siralama' && !i.ref.startsWith('sessizlik')); // haftalık sıralama (rank.test.ts) ve Büyük Sessizlik (sessizlik.test.ts) ödülleri ayrı
     expect(inbB.map((i) => [i.kind, i.amount]).sort()).toEqual([['jeton', WAR_REWARD.jeton], ['kristal', WAR_REWARD.kristal]]);
     expect(inbB[0]!.reason).toContain('Kulak Kepçesi');
     // aynı bölge ödülünün iki satırı ayrı adla, hafta tarihle (OT-buyuk-yazi-26)
@@ -107,7 +110,7 @@ describe('Bölge Savaşı', () => {
     for (const i of inbB) { expect(i.reason).toMatch(/haftası: takımın Kulak Kepçesi bölgesini kazandı \(bölge ödülü: (jeton|kristal)\)$/); expect(i.reason).not.toMatch(/W\d\d/); }
     // A merkezi tuttu → iki üyeye de ödül
     expect((await a2.call('inbox.list', {})).items.filter((i) => i.reason.includes('Ninni Merkezi'))).toHaveLength(2);
-    expect((await c1.call('inbox.list', {})).items.filter((i) => i.ref !== 'siralama')).toHaveLength(0);
+    expect((await c1.call('inbox.list', {})).items.filter((i) => i.ref !== 'siralama' && !i.ref.startsWith('sessizlik'))).toHaveLength(0);
   });
 });
 

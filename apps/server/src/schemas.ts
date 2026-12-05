@@ -117,6 +117,9 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   'yoldas.yildiz': z.object({ id: remedyId }),
   // 2.0 takım çekirdeği (takim2.ts)
   'takim2.durum': empty,
+  // 2.0 ortak düşman (sessizlik.ts)
+  'sessizlik.durum': empty,
+  'sessizlik.gorev': z.object({ gorev: z.enum(['kesif', 'koruyucu', 'destek']) }),
   'takim2.magaza.al': z.object({ urun: remedyId, yoldas: remedyId.optional() }),
   'takim2.kule.bagis': z.object({ jeton: z.number().int().min(0).max(10_000_000).optional(), sesTasi: z.number().int().min(0).max(1_000_000).optional() }),
   'takim2.malzeme.iste': z.object({ kind: z.enum(['sesTasi', 'isikOzu']), need: z.number().int().min(1).max(10_000) }),

@@ -6,6 +6,7 @@
 import { KAMP2, buildCost2 } from './kamp2';
 import type { ArastirmaEtki, ArastirmaState, YoldasEtki, YoldasState } from './arastirma';
 import type { Takim2Durum } from './takim2';
+import type { SessizlikDurum, TakimGorevi } from './sessizlik';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -196,7 +197,9 @@ export function leagueCuts(n: number): { up: number; down: number } {
 }
 
 // ---------- Ödül kutusu (sunucu verdiği ödüller; istemci alınca yerel cüzdana ekler)
-export type InboxKind = 'jeton' | 'kristal' | 'kalkan' | 'kozmetik' | 'kart';
+export type InboxKind = 'jeton' | 'kristal' | 'kalkan' | 'kozmetik' | 'kart'
+  /** 2.0 malzemeleri (kamp2.ts) */
+  | 'sesTasi' | 'isikOzu';
 /** ödül kutusu kaydının türü; kilit: yöneticinin kilit hediyesi (1.2.0; amount = açık bölüm sınırı, ref = virgülle yerler; kilit.ts).
  *  Takım hediyesi ve etkinlik ödülleri kilit içermez (InboxKind). */
 export type InboxItemKind = InboxKind | 'kilit';
@@ -248,6 +251,8 @@ export function inboxGotText(got: readonly Pick<InboxItem, 'kind' | 'amount'>[])
   const parts: string[] = [];
   if (sum('jeton')) parts.push(`+${n(sum('jeton'))} jeton`);
   if (sum('kristal')) parts.push(`+${n(sum('kristal'))} kristal`);
+  if (sum('sesTasi')) parts.push(`+${n(sum('sesTasi'))} Ses Taşı`);
+  if (sum('isikOzu')) parts.push(`+${n(sum('isikOzu'))} Işık Özü`);
   if (sum('kalkan')) parts.push(`+${sum('kalkan')} kalkan (bir sonraki bölümde)`);
   if (sum('kozmetik')) parts.push(`+${sum('kozmetik')} kozmetik (Dolap'ta)`);
   if (sum('kart')) parts.push(`+${sum('kart')} Kulak Kartı`);
@@ -305,6 +310,8 @@ export interface ProgressAck { highest: number; stars: number; warPoints: number
   sesTasi?: number; isikOzu?: number;
   /** 2.0: günün ilk bitirişinin yoldaş parçası (arastirma.ts gununYoldasi). Eski sunucu göndermez. */
   yoldasParca?: { id: string; parca: number };
+  /** 2.0: bu bitirişin Büyük Sessizlik'e hasarı ve yenilen Bekçi (sessizlik.ts). Eski sunucu göndermez. */
+  sessizlikHasar?: number; bekciYenildi?: string;
   /** bölüm rekoru Kamp XP'si (Akustik Kabin dahil). Eski sunucu göndermez. */
   rekorXp?: number }
 /** bölüm jetonu bonusunun bir kaynağı: `seviye` binanın (ya da takım teknolojisinin) seviyesi, `pct` uygulanan yüzde, `jeton` payı */
@@ -427,6 +434,11 @@ export interface OpMap {
   'takim2.kule.bagis': { req: { jeton?: number; sesTasi?: number }; res: { durum: Takim2Durum; wallet: Wallet } };
   'takim2.malzeme.iste': { req: { kind: 'sesTasi' | 'isikOzu'; need: number }; res: { durum: Takim2Durum } };
   'takim2.malzeme.ver': { req: { istekId: string; n: number }; res: { durum: Takim2Durum; wallet: Wallet } };
+}
+export interface OpMap {
+  /** 2.0 ortak düşman (sessizlik.ts) */
+  'sessizlik.durum': { req: Record<string, never>; res: { durum: SessizlikDurum } };
+  'sessizlik.gorev': { req: { gorev: TakimGorevi }; res: { durum: SessizlikDurum } };
 }
 export interface EvtMap {
   /** 2.0: Takım Puanı, kule ve malzeme istekleri değişti (her üyeye kendi durumu) */
