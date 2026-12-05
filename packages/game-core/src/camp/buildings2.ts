@@ -282,11 +282,11 @@ export function garnish(ctx: Ctx, level: number, half: number, a: Anchors, front
 /** zemindeki ışık halkası (binanın altına, ilk) */
 export function prestigeGround(ctx: Ctx, level: number, half: number) {
   if (level < 16) return;
-  const epic = level >= 21; const r = half * 1.25;
+  const epic = level >= 21; const isik = level >= 26; const r = half * 1.25;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  const g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r); g.addColorStop(0, epic ? 'rgba(255,214,107,0.32)' : 'rgba(150,120,255,0.3)'); g.addColorStop(1, 'rgba(120,255,240,0)');
+  const g = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r); g.addColorStop(0, isik ? 'rgba(190,250,255,0.4)' : epic ? 'rgba(255,214,107,0.32)' : 'rgba(150,120,255,0.3)'); g.addColorStop(1, 'rgba(120,255,240,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.2, r * 0.6, 0, 0, 7); ctx.fill(); ctx.restore();
-  ctx.strokeStyle = epic ? 'rgba(255,214,107,0.8)' : 'rgba(180,150,255,0.75)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = isik ? 'rgba(160,245,255,0.9)' : epic ? 'rgba(255,214,107,0.8)' : 'rgba(180,150,255,0.75)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
   ctx.beginPath(); ctx.ellipse(0, 0, r * 1.05, r * 0.52, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
 }
 /** köşe kristalleri: Sv 16–19 her seviyede bir tane daha; Efsane'de (21+) altına döner */
@@ -327,6 +327,55 @@ export function prestigeTop(ctx: Ctx, level: number, half: number, a: Anchors, t
   if (epic) a.sparkles.push(P(0, 0, topZ + 18));
 }
 
+
+// ---------------------------------------------------------------- Sv 26–30: Işık kademesi (2.0)
+/**
+ * Büyük Sessizlik'ten geri alınan ışık (docs/surum-2/plan.md §1): her seviye bir parça ekler, birikir; Merkez ve diğer binalar aynı
+ * dilde, Merkez daha büyük. 26 ışın halesi, 27 ses halkaları (zeminde), 28 dört ışık sütunu, 29 prizma tacı, 30 ışık feneri.
+ */
+function isikHale(ctx: Ctx, x: number, y: number, r: number, n: number) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const t = (i / n) * Math.PI * 2 + 0.2; const ex = x + Math.cos(t) * r, ey = y + Math.sin(t) * r * 0.62;
+    const g = ctx.createLinearGradient(x, y, ex, ey); g.addColorStop(0, 'rgba(210,252,255,0.7)'); g.addColorStop(1, 'rgba(160,240,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = i % 2 ? 2 : 3.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+  ctx.restore();
+}
+function sesHalkalari(ctx: Ctx, half: number) {
+  ctx.save();
+  for (let i = 0; i < 3; i++) { const r = half * (1.45 + i * 0.22); ctx.strokeStyle = `rgba(125,243,255,${0.85 - i * 0.22})`; ctx.lineWidth = 1.8 - i * 0.4; ctx.setLineDash(i === 1 ? [6, 4] : []); ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.5, 0, 0, 7); ctx.stroke(); }
+  ctx.setLineDash([]); ctx.restore();
+}
+function isikSutunu(ctx: Ctx, x: number, y: number, h: number) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x, y, x, y - h); g.addColorStop(0, 'rgba(200,252,255,0.85)'); g.addColorStop(1, 'rgba(160,240,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(x - 3.2, y - h, 6.4, h); ctx.restore();
+  crystal(ctx, x, y - 2, 4.5, false);
+}
+function prizmaTaci(ctx: Ctx, x: number, y: number, s: number) {
+  for (const [dx, dy, k] of [[-1.1, 0.35, 0.65], [1.1, 0.35, 0.65], [-0.55, -0.15, 0.8], [0.55, -0.15, 0.8], [0, -0.6, 1]] as const) {
+    ctx.save(); ctx.shadowColor = 'rgba(150,245,255,0.95)'; ctx.shadowBlur = 8; crystal(ctx, x + dx * s, y + dy * s, s * 0.55 * k, false); ctx.restore();
+  }
+}
+function isikFeneri(ctx: Ctx, x: number, y: number, r: number) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.3, 'rgba(190,250,255,0.6)'); g.addColorStop(1, 'rgba(120,230,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  const b = ctx.createLinearGradient(x, y, x, y - r * 3); b.addColorStop(0, 'rgba(220,252,255,0.75)'); b.addColorStop(1, 'rgba(220,252,255,0)');
+  ctx.fillStyle = b; ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x - 13, y - r * 3); ctx.lineTo(x + 13, y - r * 3); ctx.lineTo(x + 5, y); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+/** Işık kademesi (Sv 26–30): binanın üstüne ve zeminine; topZ binanın tepesi, merkez daha büyük çizer */
+export function isikKademesi(ctx: Ctx, level: number, half: number, a: Anchors, topZ: number, merkez: boolean) {
+  if (level < 26) return;
+  const s = merkez ? 1.5 : 1; const [tx, ty] = P(0, 0, topZ + (merkez ? 30 : 14));
+  isikHale(ctx, tx, ty, 34 * s, merkez ? 16 : 12); a.lights.push([tx, ty, 0x9ff6ff]);
+  if (level >= 27) sesHalkalari(ctx, half);
+  if (level >= 28) for (const [u, v] of [[-1.35, 0.15], [0.15, -1.35], [1.35, 0.15], [0.15, 1.35]] as const) { const [x, y] = P(u * half, v * half, 0); isikSutunu(ctx, x, y, 46 * s); a.lights.push([x, y - 10, 0x9ff6ff]); }
+  if (level >= 29) { prizmaTaci(ctx, tx, ty - 8 * s, merkez ? 26 : 11); a.sparkles.push([tx, ty - 14 * s]); }
+  if (level >= 30) { isikFeneri(ctx, tx, ty - 18 * s, 26 * s); a.sparkles.push([tx - 10, ty - 30 * s], [tx + 10, ty - 26 * s]); }
+}
 
 // ---------------------------------------------------------------- Odyoloji Merkezi: HER seviyede yeni bir büyük parça (Sv 2–25)
 /**

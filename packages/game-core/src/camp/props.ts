@@ -282,7 +282,7 @@ export function propDefs(): PropDef[] {
   for (let i = 0; i < 4; i++) out.push(def(`c-cloud-${i}`, 150, 90, 75, 50, (x) => cloud(x, i * 17 + 3)));
   WORKER_COLORS.forEach((c, i) => { out.push(def(`c-odi-${i}-0`, 16, 20, 8, 18, (x) => worker(x, c, 0)), def(`c-odi-${i}-1`, 16, 20, 8, 18, (x) => worker(x, c, 1))); });
   out.push(def('c-hammer', 8, 14, 4, 12, hammer), def('c-crane', 100, 126, 34, 122, crane));
-  [0xb07a45, 0x9d9a92, 0xc2603c, 0x3a9fc4, 0xe0a81a, 0x8b6bff, 0xff5c8a].forEach((c, i) => out.push(def(`c-badge-${i}`, 22, 24, 11, 11.5, (x) => badge(x, c))));
+  [0xb07a45, 0x9d9a92, 0xc2603c, 0x3a9fc4, 0xe0a81a, 0x8b6bff, 0xff5c8a, 0x4fd8ec].forEach((c, i) => out.push(def(`c-badge-${i}`, 22, 24, 11, 11.5, (x) => badge(x, c))));
   HELPER_COLORS.forEach((c, i) => { out.push(def(`c-tuy-${i}-0`, 14, 22, 7, 20, (x) => hairHelper(x, c, 0)), def(`c-tuy-${i}-1`, 14, 22, 7, 20, (x) => hairHelper(x, c, 1))); });
   out.push(def('c-lock', 30, 36, 15, 34, lockSign), def('c-book', 20, 14, 10, 7, bookIcon));
   out.push(def('c-bubble', 76, 32, 38, 31, (x) => bubble(x, 74, 30)), def('c-bubble-s', 40, 32, 20, 31, (x) => bubble(x, 38, 30)));

@@ -70,7 +70,8 @@ function RealCamp({ view, setView }: { view: View; setView: (v: View) => void })
 
   useEffect(() => { if (st === 'bağlı') void getNet()?.call('camp.state', {}).then((r) => useNet.setState({ camp: r.camp, wallet: r.wallet })).catch(() => undefined); }, [st]);
   // süre dolunca sunucudan tazele (5 sn'lik zamanlayıcıyı beklemeden)
-  const active = camp?.buildings.find((b) => b.upgradingTo && b.endsAt);
+  // 2.0: iki usta olabilir; en önce biten inşaat
+  const active = camp?.buildings.filter((b) => b.upgradingTo && b.endsAt).sort((x, y) => (x.endsAt ?? 0) - (y.endsAt ?? 0))[0];
   useEffect(() => { if (active?.endsAt && active.endsAt <= sNow + 500) { const h = setTimeout(() => void getNet()?.call('camp.state', {}).then((r) => useNet.setState({ camp: r.camp })).catch(() => undefined), 800); return () => clearTimeout(h); } }, [active?.endsAt, Math.floor(sNow / 1000)]);
   // inşaat bitti: her seviye bir kez kutlanır (üs görünümünde iskelenin düşüşüyle aynı anda)
   useBuiltCelebration(me?.id, camp, view === 'us' ? 420 : 0);

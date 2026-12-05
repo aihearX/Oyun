@@ -1,24 +1,24 @@
 /**
- * Geliştirme önizlemesi: `?demo=kamp&seviye=1..25[&kampsv=1..30][&insaat=<bina>][&sira=<bina>]` — kampı sunucusuz, yerel sahte durumla gösterir.
+ * Geliştirme önizlemesi: `?demo=kamp&seviye=1..30[&kampsv=1..30][&insaat=<bina>][&sira=<bina>][&usta=2]` — kampı sunucusuz, yerel sahte durumla gösterir.
  * Yalnızca localhost/127.0.0.1 (geliştirme, önizleme) üzerinde etkindir; üretim alan adında yok sayılır. Hiçbir şey kaydedilmez/gönderilmez.
  */
-import { BUILDINGS, buildCost, crystalsToFinish, type BuildingId, type CampState, type Wallet } from '@odi/shared';
+import { BUILDINGS, KAMP2, buildCost, crystalsToFinish, kampGucu, type BuildingId, type CampState, type Wallet } from '@odi/shared';
 import { depotStored } from '@odi/game-core/lite';
 import { CAMP_LEVEL_MAX, CAMP_XP, REMEDY_INV_CAP, campLevelRewards, campXpNeed, campXpState, campXpTotalFor, cellFree, decorById, decorSlots, footprint, libStored, pointCell, remedyById, remedyShelf } from '@odi/content';
 import type { DecorPlaced } from '@odi/shared';
 
-export interface DemoParams { level: number; build: BuildingId | null; campLevel: number; /** sıradaki inşaat (insaat ile birlikte) */ queue?: BuildingId | null }
+export interface DemoParams { level: number; build: BuildingId | null; campLevel: number; /** sıradaki inşaat (insaat ile birlikte) */ queue?: BuildingId | null; /** 2.0: usta sayısı (1 ya da 2) */ usta?: number }
 export function demoParams(): DemoParams | null {
   try {
     const q = new URLSearchParams(location.search);
     if (q.get('demo') !== 'kamp') return null;
     const dev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
     if (!dev) return null;
-    const level = Math.max(1, Math.min(25, Math.round(Number(q.get('seviye') ?? 5)) || 5));
+    const level = Math.max(1, Math.min(KAMP2.maxLevel, Math.round(Number(q.get('seviye') ?? 5)) || 5));
     const b = q.get('insaat'); const build = BUILDINGS.some((x) => x.id === b) ? (b as BuildingId) : null;
     const campLevel = Math.max(1, Math.min(CAMP_LEVEL_MAX, Math.round(Number(q.get('kampsv') ?? Math.ceil(level * 1.2))) || 1));
     const sq = q.get('sira'); const queue = build && sq !== build && BUILDINGS.some((x) => x.id === sq) ? (sq as BuildingId) : null;
-    return { level, build, campLevel, queue };
+    return { level, build, campLevel, queue, usta: q.get('usta') === '2' ? 2 : 1 };
   } catch { return null; }
 }
 
@@ -53,7 +53,9 @@ export function demoCamp(p: DemoParams, now = Date.now()): { camp: CampState; wa
       return { id: b.id, level: lv[b.id], upgradingTo: building ? lv[b.id] + 1 : null, startedAt: building ? now - sec * 400 : null, endsAt: building ? now + sec * 600 : null, helpsReceived: building ? 2 : 0 };
     }),
   };
-  return { camp, wallet: { jeton: 25_000 + L * 4000, kristal: 480, hizlandirici: { m5: 6, m60: 3, s8: 1 } } };
+  // 2.0: güç, usta sayısı ve malzemeler (önizleme)
+  camp.guc = kampGucu(lv); camp.ustaSayisi = p.usta ?? 1; camp.usta2Until = (p.usta ?? 1) > 1 ? now + 3 * 86_400_000 : 0;
+  return { camp, wallet: { jeton: 25_000 + L * 4000, kristal: 480, hizlandirici: { m5: 6, m60: 3, s8: 1 }, sesTasi: L >= 10 ? 400 + L * 60 : 0, isikOzu: L >= 20 ? L * 4 : 0 } };
 }
 
 /** yerel eylemler: sunucu kurallarının sade bir kopyası (yalnızca önizleme) */

@@ -8,7 +8,7 @@ import {
   windowOn, type Ctx, type FaceRef, type Mat, type Pattern, type RoofPat,
 } from './paint';
 import { tierOf } from './layout';
-import { denge, garnish, kabin, kutuphane, merkezExtras, park, prestigeCorners, prestigeGround, prestigeTop, tarama } from './buildings2';
+import { denge, garnish, isikKademesi, kabin, kutuphane, merkezExtras, park, prestigeCorners, prestigeGround, prestigeTop, tarama } from './buildings2';
 
 /** efekt bağlantı noktaları (arsa merkezine göre, ekran birimi) */
 export interface Anchors {
@@ -685,6 +685,8 @@ export function paintBuilding(ctx: Ctx, id: BuildingId, level: number, half = 32
   // Merkez'in Kristal/Efsane tepesi kendi seviye parçalarıdır (MERKEZ_EXTRAS); burada yalnız köşe kristalleri
   if (id === 'merkez') prestigeCorners(ctx, level, half, a);
   else prestigeTop(ctx, level, half, a, id === 'kule' ? 172 : id === 'park' ? 50 : 80);
+  // 2.0: Sv 26–30 Işık kademesi (her seviye bir parça)
+  isikKademesi(ctx, level, half, a, id === 'merkez' ? 120 : id === 'kule' ? 172 : id === 'park' ? 50 : 80, id === 'merkez');
   ctx.restore();
   return a;
 }

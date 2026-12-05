@@ -6,6 +6,8 @@ describe('Kulak Kampı yerleşimi', () => {
   it('görsel kademeler: 1-3 / 4-6 / 7-9 / 10-12 / 13-15, 0 boş arsa', () => {
     expect(tierOf(0)).toBe(-1);
     expect([1, 3, 4, 6, 7, 9, 10, 12, 13, 15].map(tierOf)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4, 4]);
+    // 2.0: Kristal 16-20, Efsane 21-25, Işık 26-30
+    expect([16, 20, 21, 25, 26, 30].map(tierOf)).toEqual([5, 5, 6, 6, 7, 7]);
     expect(tierChanged(3, 4)).toBe(true);
     expect(tierChanged(4, 5)).toBe(false);
   });

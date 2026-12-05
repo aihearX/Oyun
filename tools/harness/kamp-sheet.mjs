@@ -5,6 +5,7 @@
 // Çıktı: tools/harness/out/kamp-sayfa/<bina>.png, susler.png; özet konsolda. Eşik altı fark → çıkış kodu 1.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
@@ -13,15 +14,17 @@ const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i < 0 ? d : arg
 const only = opt('only', null);
 /** ardışık seviyeler arası en küçük piksel farkı: Merkez her seviyede büyük bir parça alır (%3), diğerleri en az %1 */
 const MIN_MERKEZ = Number(opt('min', '0.03')); const MIN_OTHER = Number(opt('min-diger', '0.01'));
-const root = resolve(new URL('../..', import.meta.url).pathname);
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const out = resolve(root, 'tools/harness/out/kamp-sayfa'); mkdirSync(out, { recursive: true });
 
 const entry = resolve(out, 'entry.ts');
+/** içe aktarma yolu: Windows ters eğik çizgisi şablon dizgisinde kaçış sayılmasın */
+const fw = (p) => resolve(root, p).split(String.fromCharCode(92)).join('/');
 writeFileSync(entry, `
-import { buildingCanvas } from '${resolve(root, 'packages/game-core/src/camp/buildings.ts')}';
-import { decorCanvas } from '${resolve(root, 'packages/game-core/src/camp/decor.ts')}';
-import { BUILDINGS } from '${resolve(root, 'packages/shared/src/index.ts')}';
-import { DECORATIONS } from '${resolve(root, 'packages/content/src/index.ts')}';
+import { buildingCanvas } from '${fw('packages/game-core/src/camp/buildings.ts')}';
+import { decorCanvas } from '${fw('packages/game-core/src/camp/decor.ts')}';
+import { BUILDINGS } from '${fw('packages/shared/src/index.ts')}';
+import { DECORATIONS } from '${fw('packages/content/src/index.ts')}';
 (window as any).kamp = { buildingCanvas, decorCanvas, BUILDINGS, DECORATIONS };
 `);
 const res = await build({ entryPoints: [entry], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020', logLevel: 'warning',

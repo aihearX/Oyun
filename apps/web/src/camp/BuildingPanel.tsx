@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { buildCost, crystalsToFinish, type BuildingId, type CampState, type Wallet } from '@odi/shared';
+import { buildCost, buildCost2, crystalsToFinish, gucArtisi, type BuildingId, type CampState, type Wallet } from '@odi/shared';
 import { CAMP_TIER_NAMES, buildingCanvas, depotStored, tierOf } from '@odi/game-core/lite';
 import { audio } from '@odi/audio';
 import { fmtNum, fmtSaat } from '../ui/social';
@@ -52,7 +52,7 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
 }) {
   const d = defOf(id); const b = camp.buildings.find((x) => x.id === id)!;
   const to = b.level + 1; const max = b.level >= d.maxLevel;
-  const cost = buildCost(id, Math.min(to, d.maxLevel)); const lig = camp.usta?.indirimPct ?? 0; const seconds = Math.max(1, Math.round(cost.seconds * (1 - (fast + lig) / 100)));
+  const cost = buildCost(id, Math.min(to, d.maxLevel)); const mal = buildCost2(id, Math.min(to, d.maxLevel)); const lig = camp.usta?.indirimPct ?? 0; const seconds = Math.max(1, Math.round(cost.seconds * (1 - (fast + lig) / 100)));
   const verdict = canUpgrade(camp, wallet, id);
   const building = !!(b.upgradingTo && b.endsAt);
   // inşaat sırası: başka bina yapılırken bu bina sıraya alınabilir (bedel peşin; süren bitince kendiliğinden başlar)
@@ -129,7 +129,7 @@ export function BuildingPanel({ id, camp, wallet, team, fast, sNow, actions, onC
         ) : max ? <div className="bp-note">En yüksek seviyede. Tebrikler!</div> : (
           <div className="bp-up">
             <SiraIpucu on={queueMode && !inQueue} className="bp-sira-ipucu" />
-            <div className="chips"><span className="chip"><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(cost.jeton)}</span><span className="chip"><Art e="⏱" size="1.15em" className="art-inline" /> {sureTam(seconds)}</span>{fast > 0 && <span className="chip"><Art e="🏗️" size="1.15em" className="art-inline" /> takım −%{fast}</span>}{lig > 0 && <span className="chip" data-testid="lig-indirim"><Art e="🏅" size="1.15em" className="art-inline" /> lig −%{lig}</span>}</div>
+            <div className="chips"><span className="chip guc-onizleme" data-testid="guc-onizleme"><Art name="bolt" size={16} className="art-inline" /> +{fmtNum(gucArtisi(id, to))} Güç</span><span className="chip"><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(cost.jeton)}</span>{mal.sesTasi > 0 && <span className={`chip${(wallet.sesTasi ?? 0) < mal.sesTasi ? ' eksik' : ''}`} data-testid="bedel-tas"><Art name="sestasi" size={16} className="art-inline" /> {fmtNum(mal.sesTasi)} Ses Taşı</span>}{mal.isikOzu > 0 && <span className={`chip${(wallet.isikOzu ?? 0) < mal.isikOzu ? ' eksik' : ''}`} data-testid="bedel-oz"><Art name="isikozu" size={16} className="art-inline" /> {fmtNum(mal.isikOzu)} Işık Özü</span>}<span className="chip"><Art e="⏱" size="1.15em" className="art-inline" /> {sureTam(seconds)}</span>{fast > 0 && <span className="chip"><Art e="🏗️" size="1.15em" className="art-inline" /> takım −%{fast}</span>}{lig > 0 && <span className="chip" data-testid="lig-indirim"><Art e="🏅" size="1.15em" className="art-inline" /> lig −%{lig}</span>}</div>
             <div className="bp-next" data-testid="sonraki-gorunum"><BuildingThumb id={id} level={to} size={58} /><span><b>Sv {to}: {tierNext ? 'yeni görünüm!' : 'yeni bir ekleme'}</b><br />{tierNext ? `${CAMP_TIER_NAMES[tierOf(to)]} ${b.level === 0 ? 'yapı kurulur' : 'malzemeyle büyür'}` : id === 'merkez' ? 'Merkez her seviyede yeni bir parça kazanır' : 'Binanın çevresi süslenir'}</span></div>
             {inQueue ? (
               <div className="bp-queued" data-testid="sirada">

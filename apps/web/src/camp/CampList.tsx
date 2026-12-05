@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BINA_KUR, BUILDINGS, bedelYeterMi, buildCost, crystalsToFinish, type BuildingDef, type BuildingState, type CampState, type QueuedBuild, type Wallet } from '@odi/shared';
+import { BINA_KUR, BUILDINGS, bedelYeterMi, buildCost, buildCost2, crystalsToFinish, gucArtisi, type BuildingDef, type BuildingState, type CampState, type QueuedBuild, type Wallet } from '@odi/shared';
 import { depotStored } from '@odi/game-core/lite';
 import { depotCapHours } from '@odi/content';
 import { CampLevelChip, CampLevelPanel } from './KampSeviye';
@@ -93,7 +93,7 @@ export function CampList({ camp, wallet, team, fast, sNow, actions, bonuses }: {
               <div className="grow min0"><div className="row between"><b>{d.name}</b><span className="lvl-pill">{kurulumYazisi(b) ?? `Sv ${b.level}`}</span></div><div className="muted">{effect(d.id, b.level)}</div><div className="b-desc">{d.desc}</div></div>
             </div>
             {!max && <div className="row b-up">
-              <span className="muted grow">Sv {to}: {effect(d.id, to)}<br /><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(cost.jeton)} · <Art name="timer" size="1.15em" className="art-inline" /> {sureTam(dur(cost.seconds))}</span>
+              <span className="muted grow">Sv {to}: {effect(d.id, to)} · <b>+{fmtNum(gucArtisi(d.id, to))} Güç</b><br /><Art e="🪙" size="1.15em" className="art-inline" /> {fmtNum(cost.jeton)}{buildCost2(d.id, to).sesTasi > 0 && <> · <Art name="sestasi" size="1.15em" className="art-inline" /> {fmtNum(buildCost2(d.id, to).sesTasi)}</>}{buildCost2(d.id, to).isikOzu > 0 && <> · <Art name="isikozu" size="1.15em" className="art-inline" /> {fmtNum(buildCost2(d.id, to).isikOzu)}</>} · <Art name="timer" size="1.15em" className="art-inline" /> {sureTam(dur(cost.seconds))}</span>
               {inQueue ? <button className="btn small ghost" onClick={() => void actions.unqueue()} aria-label={`${d.name} sırada; sıradan çıkar, ${fmtNum(camp.queued!.jeton)} jeton geri`}>Sıradan çıkar</button>
                 : qv ? <button className="btn small" disabled={!qv.ok || !!bekleyen} onClick={() => setConfirm(d)}>{bekleyen === d.id ? 'Bekliyor' : qv.ok ? 'Sıraya al' : qv.short}</button>
                 : <button className="btn small" disabled={busy || blocked || poor || locked} onClick={() => setConfirm(d)}>{bekleyen === d.id ? 'Bekliyor' : b.upgradingTo ? 'Yapılıyor' : locked ? `Kamp Sv ${d.campLevel}` : blocked ? `Merkez ${to}` : b.level === 0 ? 'Kur' : 'Yükselt'}</button>}

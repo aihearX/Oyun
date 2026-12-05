@@ -335,11 +335,11 @@ export interface BuildingDef {
 }
 export const BUILDINGS: BuildingDef[] = [
   { id: 'merkez', name: 'Odyoloji Merkezi', short: 'Merkez', emoji: '🏕️', desc: 'Kampın kalbi: diğer binaların en yüksek seviyesini belirler.', maxLevel: KAMP2.maxLevel },
-  { id: 'laboratuvar', name: 'Odyometri Odası', short: 'Odyometri', emoji: '🔬', desc: 'Ölçtükçe daha çok öğrenirsin: bölüm jetonu +%3/seviye.', maxLevel: KAMP2.maxLevel },
-  { id: 'atolye', name: 'İşitme Cihazı Atölyesi', short: 'Atölye', emoji: '🛠️', desc: 'Ayarlı cihaz zor anda destek olur: bölüm başında kalkan şansı +%4/seviye. Kalkan canını korur ama karşıladığı vuruş hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
-  { id: 'depo', name: 'Kulak Deposu', short: 'Depo', emoji: '📦', desc: 'Kulak kiri gibi kendiliğinden birikir: saatte seviye × 20 jeton, 8 saatte dolar.', maxLevel: KAMP2.maxLevel },
-  { id: 'kule', name: 'Timpanometri Kulesi', short: 'Kule', emoji: '🗼', desc: 'Kanaldaki basıncı değiştirip zarın ne kadar rahat hareket ettiğini ölçer; ölçtükçe kazanırsın: bölüm jetonu +%2/seviye.', maxLevel: KAMP2.maxLevel },
-  { id: 'revir', name: 'Odyoloji Kliniği', short: 'Klinik', emoji: '💚', desc: 'Erken fark edilen sorun kolay atlatılır: bölümde ilk vuruşta canını koruma şansı +%3/seviye. Korunan vuruş yine hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
+  { id: 'laboratuvar', name: 'Odyometri Odası', short: 'Odyometri', emoji: '🔬', desc: 'Ölçtükçe daha çok öğrenirsin: bölüm jetonu +%3/seviye (Sv 15 sonrası +%2/seviye).', maxLevel: KAMP2.maxLevel },
+  { id: 'atolye', name: 'İşitme Cihazı Atölyesi', short: 'Atölye', emoji: '🛠️', desc: 'Ayarlı cihaz zor anda destek olur: bölüm başında kalkan şansı +%4/seviye (Sv 15 sonrası +%1/seviye). Kalkan canını korur ama karşıladığı vuruş hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
+  { id: 'depo', name: 'Kulak Deposu', short: 'Depo', emoji: '📦', desc: 'Kulak kiri gibi kendiliğinden birikir: saatte seviye × 20 jeton (Sv 15 sonrası daha çok), 8 saatte dolar. Sv 10\'dan Ses Taşı, Sv 20\'den Işık Özü de üretir.', maxLevel: KAMP2.maxLevel },
+  { id: 'kule', name: 'Timpanometri Kulesi', short: 'Kule', emoji: '🗼', desc: 'Kanaldaki basıncı değiştirip zarın ne kadar rahat hareket ettiğini ölçer; ölçtükçe kazanırsın: bölüm jetonu +%2/seviye (Sv 15 sonrası +%1,5/seviye).', maxLevel: KAMP2.maxLevel },
+  { id: 'revir', name: 'Odyoloji Kliniği', short: 'Klinik', emoji: '💚', desc: 'Erken fark edilen sorun kolay atlatılır: bölümde ilk vuruşta canını koruma şansı +%3/seviye (Sv 15 sonrası +%1,5/seviye). Korunan vuruş yine hasar sayılır: hasara bağlı yıldızı kurtarmaz.', maxLevel: KAMP2.maxLevel },
   { id: 'tedavi', name: 'Tedavi Odası', short: 'Tedavi', emoji: '🩹', desc: 'Koruma ve tedavi malzemesi hazırlar; bölüme yanında götürür, uygun engeli bir kez aşarsın.', maxLevel: KAMP2.maxLevel },
   // ---- Kamp Seviyesiyle açılan bölgeler (docs/14-kamp.md §8–9): etkiler ekonomi, üretim, bilgi ve süs üzerinedir; bölüm gücü değil
   { id: 'kabin', name: 'Akustik Kabin', short: 'Kabin', emoji: '🎧', desc: 'Sessizlikte en hafif ses duyulur: kazandığın Kamp XP +%3/seviye.', maxLevel: KAMP2.maxLevel, campLevel: 3 },

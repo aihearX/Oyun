@@ -20,7 +20,9 @@ export type ArtName =
   /** YN-044: Kulak Kartları (diyapazon, davul, cetvel, uçak, beyin, timpanogram/odyogram) ve takım amblemleri (kulaklık, baykuş, yunus, işitme cihazı) */
   | 'fork' | 'drum' | 'ruler' | 'plane' | 'brain' | 'chart' | 'headphones' | 'owl' | 'dolphin' | 'hearingaid'
   /** YN-071: yüz ifadeleri (özel mesaj tepkileri, eski emoji iletileri) ve el sallama (Selam çıkartması) */
-  | 'smile' | 'laugh' | 'wow' | 'sad' | 'angry' | 'hand';
+  | 'smile' | 'laugh' | 'wow' | 'sad' | 'angry' | 'hand'
+  /** 2.0 malzemeleri (kamp2.ts): Ses Taşı (titreşim çizgili taş) ve Işık Özü (parlayan damla) */
+  | 'sestasi' | 'isikozu';
 
 const SH = 'rgba(14,6,40,.38)';
 /** gölge + dolgu + kontur (aynı yol) */
@@ -60,6 +62,18 @@ const ART: Record<ArtName, ReactNode> = {
     <S d="M7 4h10l4.4 5.4L12 20.8 2.6 9.4z" g="gem" o="#2b1a7a" />
     {line('M2.6 9.4h18.8M7 4l2.4 5.4L12 20.8l2.6-11.4L17 4', '#fff', 0.8)}
     <path d="M7.6 5.1h3.1L9.4 8.5H5.4z" fill="#fff" opacity=".75" />
+  </>,
+  sestasi: <>
+    <S d="M5.2 8.6 9.4 4.4h6.2l4.2 4.6.6 6.4-4.4 4.6H8.2l-4.4-4.2z" g="stone" o="#3b3f63" />
+    {line('M7.4 12.4c1.2-1.6 2.4 1.6 3.6 0s2.4 1.6 3.6 0 2.4 1.6 3.4 0', '#2ee6d6', 1.3)}
+    {line('M8.6 15.6c1-1.1 2 1.1 3 0s2 1.1 3 0', '#8b6bff', 1.1)}
+    {gloss(9.6, 6.9, 2, 0.9)}
+  </>,
+  isikozu: <>
+    <circle cx="12" cy="13.4" r="8.6" fill="#ffe27a" opacity=".28" />
+    <S d="M12 2.8c3.4 4.4 6.2 7.6 6.2 11a6.2 6.2 0 0 1-12.4 0c0-3.4 2.8-6.6 6.2-11z" g="glow" o="#b8741a" />
+    <path d="M12 9.6c1.6 2.2 2.8 3.6 2.8 5.2a2.8 2.8 0 0 1-5.6 0c0-1.6 1.2-3 2.8-5.2z" fill="#fff" opacity=".8" />
+    {gloss(9.2, 11, 1.2, 2, 20, 0.7)}
   </>,
   shield: <>
     <S d="M12 2.6l7.8 2.9v5.7c0 4.9-3.3 8.6-7.8 10.4-4.5-1.8-7.8-5.5-7.8-10.4V5.5z" g="teal" o="#0b5f5a" />
@@ -498,6 +512,8 @@ export function ArtDefs() {
         {lin('bronze', [[0, '#ffe3c8'], [0.5, '#e0a06a'], [1, '#a35d26']])}
         {lin('cream', [[0, '#fffdf6'], [0.6, '#fff1d6'], [1, '#f0d4a0']])}
         {lin('flame', [[0, '#fff7c2'], [0.3, '#ffd34d'], [0.65, '#ff8a1c'], [1, '#ff3d6e']])}
+        {lin('stone', [[0, '#e8ecf8'], [0.5, '#9aa3c4'], [1, '#5b6288']], true)}
+        {lin('glow', [[0, '#fffbe0'], [0.45, '#ffe066'], [1, '#ffab2e']])}
       </defs>
     </svg>
   );
