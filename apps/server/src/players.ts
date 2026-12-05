@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { gelisimDaily } from './gelisim';
 import { BUILDINGS, PASS_DAILY_KRISTAL, PROTOCOL_VERSION, SOCIAL_LIMITS, type InboxItem } from '@odi/shared';
-import { fail, randomCode, rid, sendJson, type App, type Conn, type Handlers, type PlayerRow } from './app';
+import { YENI_ODUL_TURLERI, fail, randomCode, rid, sendJson, type App, type Conn, type Handlers, type PlayerRow } from './app';
 import { hasProfanity } from './profanity';
 import { setBadgePrefs } from './rozet';
 import { applyUnlock } from './kilit';
@@ -158,7 +158,8 @@ export const playerHandlers: Handlers = {
   'inbox.list': (app, s) => {
     passDaily(app, s.pid); gelisimDaily(app, s.pid);
     const items = app.db.all<InboxItem>('SELECT id, kind, amount, ref, reason, at FROM inbox WHERE player_id = ? AND claimed = 0 ORDER BY at DESC LIMIT 100', s.pid);
-    return { items: items.map((r) => ({ ...r })) };
+    const eski = app.eskiIstemci(s.pid);
+    return { items: items.filter((r) => !(eski && YENI_ODUL_TURLERI.includes(r.kind))).map((r) => ({ ...r })) };
   },
   'inbox.claim': (app, s, { id }) => {
     const item = app.db.get<InboxItem>('SELECT id, kind, amount, ref, reason, at FROM inbox WHERE id = ? AND player_id = ? AND claimed = 0', id, s.pid);

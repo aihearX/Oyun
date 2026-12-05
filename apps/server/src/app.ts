@@ -9,6 +9,9 @@ import { weekInfo } from './time';
 import { badgeFields } from './rozet';
 import { applyUnlock, unlocksOf } from './kilit';
 import type { PushTransport } from './push';
+import { CAMP_V_USTA2 } from '@odi/shared';
+/** 2.0 ödül türleri (eski istemciden saklanır) */
+export const YENI_ODUL_TURLERI: readonly string[] = ['sesTasi', 'isikOzu'];
 
 /** sunucunun ödül kutusuna / hediyeye koyabildiği tek ödül */
 export interface Grant { kind: InboxKind; amount: number; ref: string }
@@ -313,10 +316,15 @@ export class App {
   addInbox(pid: string, g: InboxGrant, reason: string, at = this.now()): InboxItem {
     const item: InboxItem = { id: rid('i'), kind: g.kind, amount: g.amount, ref: g.ref, reason, at };
     this.db.run('INSERT INTO inbox(id, player_id, kind, amount, ref, reason, at) VALUES(?, ?, ?, ?, ?, ?, ?)', item.id, pid, g.kind, g.amount, g.ref, reason, item.at);
-    this.emit(pid, 'inbox.new', { item });
+    if (!(this.eskiIstemci(pid) && YENI_ODUL_TURLERI.includes(g.kind))) this.emit(pid, 'inbox.new', { item });
     return item;
   }
-  unclaimedInbox(pid: string): number { return this.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM inbox WHERE player_id = ? AND claimed = 0', pid)!.n; }
+  /** 2.0: 1.3 istemcisi (campV < 4) Ses Taşı / Işık Özü ödülünü gösteremez; bu ödüller ona listelenmez, güncelleyince ödül kutusunda bekler */
+  eskiIstemci(pid: string): boolean { return (this.online.get(pid)?.campV ?? 0) < CAMP_V_USTA2; }
+  unclaimedInbox(pid: string): number {
+    const gizli = this.eskiIstemci(pid) ? ` AND kind NOT IN (${YENI_ODUL_TURLERI.map((k) => `'${k}'`).join(', ')})` : '';
+    return this.db.get<{ n: number }>(`SELECT COUNT(*) AS n FROM inbox WHERE player_id = ? AND claimed = 0${gizli}`, pid)!.n;
+  }
 
   /** günlük sayaç (İstanbul günü) */
   dailyCount(pid: string, day: string, kind: string): number { return this.db.get<{ n: number }>('SELECT n FROM daily WHERE player_id = ? AND day = ? AND kind = ?', pid, day, kind)?.n ?? 0; }

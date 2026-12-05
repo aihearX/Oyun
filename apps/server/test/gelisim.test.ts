@@ -62,4 +62,17 @@ describe('Gelişim Kartı', () => {
     expect(eski.some((id) => ['odi.gelisim', 'odi.malzeme.1', 'odi.malzeme.2', 'odi.yoldas'].includes(id))).toBe(false);
     expect(eski).toContain('odi.pass');
   });
+
+  it('1.3 istemcisi Ses Taşı / Işık Özü ödülünü görmez; 2.0 ile bağlanınca ödül kutusunda bekler', async () => {
+    env = await setup();
+    const a = await env.connect('Ayşe');
+    env.srv.app.online.get(a.me!.id)!.campV = 3;
+    env.srv.app.addInbox(a.me!.id, { kind: 'sesTasi', amount: 40, ref: 'deneme' }, 'deneme');
+    env.srv.app.addInbox(a.me!.id, { kind: 'kristal', amount: 5, ref: 'deneme' }, 'deneme');
+    expect((await a.call('inbox.list', {})).items.filter((i) => i.ref === 'deneme').map((i) => i.kind)).toEqual(['kristal']);
+    expect(env.srv.app.unclaimedInbox(a.me!.id)).toBe((await a.call('inbox.list', {})).items.length);
+    env.srv.app.online.get(a.me!.id)!.campV = 4;
+    expect((await a.call('inbox.list', {})).items.filter((i) => i.ref === 'deneme').map((i) => i.kind).sort()).toEqual(['kristal', 'sesTasi']);
+  });
 });
+
