@@ -290,4 +290,4 @@ button.bag-row { box-shadow:inset 0 0 0 1.5px rgba(46,170,180,.45); background:r
 .yildizlar { display:inline-flex; align-items:center; gap:2px; }
 .yildizlar .sonuk { opacity:.25; filter:grayscale(1); }
 .guc-nasil ul { margin:6px 0 6px 18px; }
-.gap6 { gap:6px; }
+.arastirma .gap6 { gap:6px; }

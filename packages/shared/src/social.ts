@@ -5,6 +5,7 @@
  */
 import { KAMP2, buildCost2 } from './kamp2';
 import type { ArastirmaEtki, ArastirmaState, YoldasEtki, YoldasState } from './arastirma';
+import type { Takim2Durum } from './takim2';
 export const PROTOCOL_VERSION = 1;
 
 // ---------- temel varlıklar
@@ -420,6 +421,16 @@ export interface OpMap {
   'arastirma.baslat': { req: { id: string }; res: ArastirmaDurum & { wallet: Wallet } };
   'arastirma.hizlandir': { req: { item: 'm5' | 'm60' | 's8' | 'kristal'; count?: number }; res: ArastirmaDurum & { wallet: Wallet } };
   'yoldas.yildiz': { req: { id: string }; res: ArastirmaDurum };
+  /** 2.0 Takım çekirdeği (takim2.ts) */
+  'takim2.durum': { req: Record<string, never>; res: { durum: Takim2Durum } };
+  'takim2.magaza.al': { req: { urun: string; /** parça ürününde parçaların gideceği yoldaş */ yoldas?: string }; res: { durum: Takim2Durum; wallet: Wallet } };
+  'takim2.kule.bagis': { req: { jeton?: number; sesTasi?: number }; res: { durum: Takim2Durum; wallet: Wallet } };
+  'takim2.malzeme.iste': { req: { kind: 'sesTasi' | 'isikOzu'; need: number }; res: { durum: Takim2Durum } };
+  'takim2.malzeme.ver': { req: { istekId: string; n: number }; res: { durum: Takim2Durum; wallet: Wallet } };
+}
+export interface EvtMap {
+  /** 2.0: Takım Puanı, kule ve malzeme istekleri değişti (her üyeye kendi durumu) */
+  'takim2.updated': { durum: Takim2Durum };
 }
 /** Kamp Seviyesi: total toplam XP; into bu seviyede biriken; need sonraki seviye için gereken (en yüksek seviyede 0) */
 export interface CampXpState { level: number; total: number; into: number; need: number }
@@ -430,15 +441,24 @@ export interface CampDecorState { inv: Record<string, number>; placed: DecorPlac
 export function helpReductionSec(remainingSec: number): number { return Math.max(60, Math.round(remainingSec * 0.01)); }
 
 // ---------- Takım teknolojisi (üyeler bağışlar, herkes yararlanır)
-export type TechId = 'jeton' | 'kalkan' | 'yardim' | 'insaat' | 'savas' | 'baskin';
-export interface TechDef { id: TechId; name: string; emoji: string; desc: string; maxLevel: number; perLevel: number }
+export type TechId = 'jeton' | 'kalkan' | 'yardim' | 'insaat' | 'savas' | 'baskin'
+  /** 2.0 (takim2.ts YENI_TEKNO): takım seviyesiyle açılır */
+  | 'depo' | 'malzeme' | 'yardimdeger' | 'puan' | 'arastirma' | 'ortak';
+export interface TechDef { id: TechId; name: string; emoji: string; desc: string; maxLevel: number; perLevel: number; /** 2.0: açıldığı takım seviyesi (yoksa baştan) */ takimSv?: number }
+/** 2.0: bütün teknolojiler 20 seviye; Sv 11-15 takım Sv 6, Sv 16-20 takım Sv 10 ister (takim2.ts teknoKapisi) */
 export const TEAM_TECH: TechDef[] = [
-  { id: 'jeton', name: 'Ortak Kazanç', emoji: '🪙', desc: 'Tüm üyelere bölüm jetonu +%', maxLevel: 10, perLevel: 3 },
-  { id: 'kalkan', name: 'Ortak Kalkan', emoji: '🛡️', desc: 'Tüm üyelere bölüm başı kalkan şansı +%', maxLevel: 10, perLevel: 4 },
-  { id: 'yardim', name: 'Dayanışma', emoji: '🤝', desc: 'İnşaat başına alınabilen yardım sayısı +', maxLevel: 10, perLevel: 1 },
-  { id: 'insaat', name: 'Hızlı İnşaat', emoji: '🏗️', desc: 'İnşaat süreleri -%', maxLevel: 10, perLevel: 2 },
-  { id: 'savas', name: 'Savaş Borusu', emoji: '📯', desc: 'Savaş puanı +%', maxLevel: 10, perLevel: 3 },
-  { id: 'baskin', name: 'Baskın Gücü', emoji: '⚔️', desc: 'Baskın hasarı +%', maxLevel: 10, perLevel: 4 },
+  { id: 'jeton', name: 'Ortak Kazanç', emoji: '🪙', desc: 'Tüm üyelere bölüm jetonu +%', maxLevel: 20, perLevel: 3 },
+  { id: 'kalkan', name: 'Ortak Kalkan', emoji: '🛡️', desc: 'Tüm üyelere bölüm başı kalkan şansı +%', maxLevel: 20, perLevel: 4 },
+  { id: 'yardim', name: 'Dayanışma', emoji: '🤝', desc: 'İnşaat başına alınabilen yardım sayısı +', maxLevel: 20, perLevel: 1 },
+  { id: 'insaat', name: 'Hızlı İnşaat', emoji: '🏗️', desc: 'İnşaat süreleri -%', maxLevel: 20, perLevel: 2 },
+  { id: 'savas', name: 'Savaş Borusu', emoji: '📯', desc: 'Savaş puanı +%', maxLevel: 20, perLevel: 3 },
+  { id: 'baskin', name: 'Baskın Gücü', emoji: '⚔️', desc: 'Baskın hasarı +%', maxLevel: 20, perLevel: 4 },
+  { id: 'depo', name: 'Ortak Depo', emoji: '📦', desc: 'Tüm üyelere Kulak Deposu jeton üretimi +%', maxLevel: 20, perLevel: 3, takimSv: 2 },
+  { id: 'malzeme', name: 'Taş Yolu', emoji: '🧰', desc: 'Tüm üyelere Ses Taşı üretimi +%', maxLevel: 20, perLevel: 3, takimSv: 3 },
+  { id: 'yardimdeger', name: 'Güçlü El', emoji: '🫶', desc: 'Takım yardımının kısalttığı süre +%', maxLevel: 20, perLevel: 5, takimSv: 4 },
+  { id: 'puan', name: 'Takım Ruhu', emoji: '🏅', desc: 'Kazanılan Takım Puanı +%', maxLevel: 20, perLevel: 3, takimSv: 5 },
+  { id: 'arastirma', name: 'Ortak Bilgi', emoji: '🧪', desc: 'Araştırma süreleri -%', maxLevel: 20, perLevel: 1.5, takimSv: 7 },
+  { id: 'ortak', name: 'Işık Kalkanı', emoji: '⚡', desc: 'Ortak düşmana hasar +%', maxLevel: 20, perLevel: 4, takimSv: 9 },
 ];
 export function techCost(level: number): number { return Math.round(500 * Math.pow(level + 1, 1.7)); }
 export interface TechState { id: TechId; level: number; progress: number; cost: number }

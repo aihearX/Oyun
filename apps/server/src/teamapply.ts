@@ -13,10 +13,11 @@
  *  - Red gerekçesi yalnızca hazır listeden.
  */
 import {
-  SOCIAL_LIMITS, TEAM_APPLY_NOTES, TEAM_APPLY_RULES as R, TEAM_REJECT_REASONS, canApprove,
+  TEAM_APPLY_NOTES, TEAM_APPLY_RULES as R, TEAM_REJECT_REASONS, canApprove,
   type TeamApplication, type TeamApplyStatus, type TeamBrowseRow, type TeamJoinState, type TeamListFilter, type TeamProfile, type TeamRole,
 } from '@odi/shared';
 import { fail, rid, type App, type Handlers, type PlayerRow, type TeamRow } from './app';
+import { uyeSiniriOf } from './teamextra';
 import { systemMessage, teamRoom } from './chat';
 import { feedEvent } from './comm';
 import { canFreeText } from './comm/settings';
@@ -118,7 +119,7 @@ function stateFor(v: Viewer, t: TeamRow, members: number): { state: TeamJoinStat
   if (v.p.team_id) return { state: 'takimda' };
   const appId = v.pending.get(t.id);
   if (appId) return { state: 'gonderildi', applicationId: appId };
-  if (members >= SOCIAL_LIMITS.teamMax) return { state: 'dolu' };
+  if (members >= uyeSiniriOf(t.xp)) return { state: 'dolu' };
   if (v.p.highest < t.min_level) return { state: 'seviye' };
   if (t.open) return { state: 'katil' };
   const until = v.until.get(t.id);
@@ -130,7 +131,7 @@ function stateFor(v: Viewer, t: TeamRow, members: number): { state: TeamJoinStat
 function browseRow(app: App, v: Viewer, t: TeamRow, members: number, stars: number, ranks: Map<string, { rank: number; value: number }>): TeamBrowseRow {
   const r = ranks.get(t.id);
   return {
-    id: t.id, name: t.name, emblem: t.emblem, description: t.description, members, max: SOCIAL_LIMITS.teamMax, power: stars,
+    id: t.id, name: t.name, emblem: t.emblem, description: t.description, members, max: uyeSiniriOf(t.xp), power: stars,
     open: !!t.open, code: v.p.team_id === t.id ? t.code : '', minLevel: t.min_level,
     joinMode: t.open ? 'acik' : 'basvuru', rank: r?.rank ?? null, rankPower: r?.value ?? 0, leagueTier: currentTier(app, t.id),
     ...stateFor(v, t, members),
@@ -145,7 +146,7 @@ export function browseTeams(app: App, pid: string, o: { query?: string; filter?:
   const args: (string | number)[] = [...(q ? [`%${q}%`] : []), ...(f === 'uygun' ? [v.p.highest] : [])];
   let rows = app.db.all<ListRow>(`SELECT t.*, COUNT(p.id) AS n, COALESCE(SUM(p.stars), 0) AS st FROM teams t LEFT JOIN players p ON p.team_id = t.id
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''} GROUP BY t.id`, ...args);
-  if (f === 'uygun') rows = rows.filter((t) => t.n < SOCIAL_LIMITS.teamMax && t.id !== v.p.team_id);
+  if (f === 'uygun') rows = rows.filter((t) => t.n < uyeSiniriOf(t.xp) && t.id !== v.p.team_id);
   const ranks = teamPowerRanks(app);
   // Sıralama'daki "Takım gücü" sırası; tabloda olmayanlar (güç 0) sonra: kalabalık önce, sonra eski önce
   rows.sort((a, b) => (ranks.get(a.id)?.pos ?? Infinity) - (ranks.get(b.id)?.pos ?? Infinity) || b.n - a.n || a.created_at - b.created_at || (a.id < b.id ? -1 : 1));
@@ -185,7 +186,7 @@ function apply(app: App, pid: string, teamId: string, noteId?: string, note?: st
   const t = app.team(teamId);
   if (!t) return fail('YOK', 'Takım bulunamadı.');
   if (t.open) fail('ACIK', 'Bu takım herkese açık; başvurmadan doğrudan katılabilirsin.');
-  if (memberCount(app, t.id) >= SOCIAL_LIMITS.teamMax) fail('DOLU', 'Takım dolu.');
+  if (memberCount(app, t.id) >= uyeSiniriOf(t.xp)) fail('DOLU', 'Takım dolu.');
   if (p.highest < t.min_level) fail('SART', `Bu takıma başvurmak için en az ${t.min_level}. bölüme ulaşmalısın.`);
   const v = viewerOf(app, pid);
   if (v.pending.has(t.id)) fail('TEKRAR', 'Bu takıma zaten başvurdun; takımın kararını bekle.');
@@ -241,7 +242,7 @@ function decide(app: App, pid: string, applicationId: string, accept: boolean, r
   let done: AppRow;
   if (accept) {
     if (target.team_id) fail('TAKIMDA', `${target.name} artık başka bir takımda.`);
-    if (memberCount(app, t.id) >= SOCIAL_LIMITS.teamMax) fail('DOLU', 'Takım dolu; kabul etmek için önce yer açılmalı.');
+    if (memberCount(app, t.id) >= uyeSiniriOf(t.xp)) fail('DOLU', 'Takım dolu; kabul etmek için önce yer açılmalı.');
     if (target.highest < t.min_level) fail('SART', `${target.name} takımın bölüm şartını (${t.min_level}. bölüm) henüz karşılamıyor.`);
     // önce başvuru kapanır (görüldü: oyuncu kabul anını bildirimle ve takım ekranıyla görür), sonra katılım: hata olursa ikisi de geri alınır
     done = settle(app, r, 'kabul', p.id)!;

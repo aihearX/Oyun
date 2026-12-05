@@ -3,12 +3,14 @@ import { useNet } from '@odi/net/store';
 import type { HelpRequest, TeamDetail, TeamGoal } from '@odi/shared';
 
 /** Takım ekranının alt sekmeleri (TeamHome.tsx) */
-export type TeamTab = 'sohbet' | 'basvuru' | 'uyeler' | 'yardim' | 'tekno' | 'hediye' | 'hedef' | 'savas' | 'baskin' | 'etkinlik' | 'siralama' | 'tyaris' | 'lig';
+export type TeamTab = 'sohbet' | 'basvuru' | 'uyeler' | 'yardim' | 'tekno' | 'hediye' | 'hedef' | 'savas' | 'baskin' | 'etkinlik' | 'siralama' | 'tyaris' | 'lig'
+  /** 2.0: Takım Mağazası ve Işık Kulesi */
+  | 'magaza' | 'kule';
 /** sekme grupları (OT-takim-kaptani-10): Sohbet ve Etkinlikler tek dokunuş; Takım ve Rekabet ikinci sırada açılır */
 export type TeamGroup = 'sohbet' | 'etkinlik' | 'takim' | 'rekabet';
 export const GROUP_OF: Record<TeamTab, TeamGroup> = {
   sohbet: 'sohbet', etkinlik: 'etkinlik',
-  uyeler: 'takim', basvuru: 'takim', yardim: 'takim', tekno: 'takim', hediye: 'takim', hedef: 'takim',
+  uyeler: 'takim', basvuru: 'takim', yardim: 'takim', tekno: 'takim', hediye: 'takim', hedef: 'takim', magaza: 'takim', kule: 'takim',
   savas: 'rekabet', baskin: 'rekabet', tyaris: 'rekabet', lig: 'rekabet', siralama: 'rekabet',
 };
 
@@ -39,8 +41,8 @@ export function helpLeftOf(team: Pick<TeamDetail, 'helpLeft' | 'helpResetAt'> | 
 /** istek yanıtındaki kalan hak (ya da LIMIT) takım ayrıntısına yazılır: sonuç kartı ve Yardım sekmesi hemen güncellenir */
 export const setHelpLeft = (n: number) => useNet.setState((s) => (s.team ? { team: { ...s.team, helpLeft: n } } : {}));
 
-/** takım seviye eşiği (sunucudaki formülün aynısı, teamextra.ts teamXpFor: 300 × (l−1)^1,6) */
-export const teamXpFor = (level: number): number => Math.round(300 * Math.pow(Math.max(0, level - 1), 1.6));
+/** takım seviye eşiği (sunucudaki formülün aynısı, teamextra.ts teamXpFor: Sv 10'a kadar 300 × (l−1)^1,6, sonra her seviye ×1,35) */
+export const teamXpFor = (level: number): number => (level <= 10 ? Math.round(300 * Math.pow(Math.max(0, level - 1), 1.6)) : Math.round(300 * Math.pow(9, 1.6) * Math.pow(1.35, level - 10)));
 /**
  * Takım başlığındaki XP çubuğu ve yanındaki sayı aynı şeyi söyler (OT-ilk-kez-oyun-65): ikisi de seviye içi ilerleme. have / need
  * yazılır, çubuk have / need dolar; left: bir sonraki seviyeye kalan XP (birikmiş toplam "2.902 / 3.940" yazılmaz).

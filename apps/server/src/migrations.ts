@@ -6,6 +6,7 @@
  */
 import type { DatabaseSync } from 'node:sqlite';
 import { ARASTIRMA_SCHEMA } from './arastirma';
+import { TAKIM2_SCHEMA } from './takim2';
 import { silinmisArtiklariTemizle } from './account-veri';
 import { CRASH_SCHEMA } from './hata';
 import { FEEDBACK_SCHEMA } from './geribildirim';
@@ -80,6 +81,8 @@ export function addColumn(db: DatabaseSync, table: string, column: string, defin
  *    `oz_kalan`), ikinci usta (`players.usta2_until`, ms; 0 yok) ve sıradaki inşaatın ödenen malzemeleri (`camp_queue.ses`, `oz`). Var olan
  *    oyuncular 0 ile başlar; seviyeleri ve binaları değişmez.
  * 25: 2.0 araştırma ve yoldaşlar (arastirma.ts): `arastirma` (seviyeler), `arastirma_q` (tek kuyruk), `yoldas` (parça, yıldız). Boş başlar.
+ * 26: 2.0 takım çekirdeği (takim2.ts): `players.takim_puani`, Işık Kulesi (`teams.kule_level`, `kule_jeton`, `kule_tas`), haftalık
+ *    Takım Mağazası alımları (`takim_magaza`), malzeme istekleri (`malzeme_istek`). Var olan takımlar Kule Sv 0 ile başlar.
  */
 export const MIGRATIONS: Migration[] = [
   { name: 'taban', up: () => { /* taban: şema CREATE TABLE IF NOT EXISTS ile kurulu */ } },
@@ -153,6 +156,13 @@ export const MIGRATIONS: Migration[] = [
     addColumn(db, 'camp_queue', 'oz', 'INTEGER NOT NULL DEFAULT 0');
   } },
   { name: 'arastirma-yoldas', up: (db) => { db.exec(ARASTIRMA_SCHEMA); } },
+  { name: 'takim-2', up: (db) => {
+    addColumn(db, 'players', 'takim_puani', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'teams', 'kule_level', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'teams', 'kule_jeton', 'INTEGER NOT NULL DEFAULT 0');
+    addColumn(db, 'teams', 'kule_tas', 'INTEGER NOT NULL DEFAULT 0');
+    db.exec(TAKIM2_SCHEMA);
+  } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

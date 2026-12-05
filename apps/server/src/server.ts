@@ -5,6 +5,7 @@ import { App, OdiError, sendJson, type Conn, type Handler, type Handlers, type S
 import { campHandlers, completeDue } from './camp';
 import { campGrowthHandlers } from './camp-buyume';
 import { arastirmaHandlers } from './arastirma';
+import { takim2Handlers } from './takim2';
 import { chatHandlers, pruneChat } from './chat';
 import { friendHandlers } from './friends';
 import { dmHandlers, dmTyping } from './dm';
@@ -64,7 +65,7 @@ const HANDLERS: Handlers = withKgHooks(withTeamRaceHooks(withCommHooks(withEvent
   ...warHandlers, ...raidHandlers, ...raceHandlers, ...leagueHandlers, ...shopHandlers, ...progressHandlers, ...walletHandlers,
   ...eventHandlers, ...commHandlers, ...rankHandlers, ...teamRaceHandlers, ...codeHandlers,
   ...kgHandlers, ...vakaHandlers, ...oyunHandlers, ...accountHandlers, ...photoHandlers, ...adminScreenHandlers, ...kurucuAdminHandlers, ...kurtarmaHandlers,
-  ...pushHandlers, ...arastirmaHandlers,
+  ...pushHandlers, ...arastirmaHandlers, ...takim2Handlers,
 }))));
 /** kendi işlemlerini kendisi yöneten (async) işlemler */
 const ASYNC_OPS = new Set<Op>(['shop.purchase', 'shop.restore']);

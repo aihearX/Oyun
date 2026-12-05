@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IsikKulesi, TakimMagaza } from './Takim2';
 import { useNet } from '@odi/net/store';
 import { act, getNet, toast } from '../../net';
 import { platform } from '../../platform';
@@ -77,6 +78,8 @@ export function TeamHome() {
     ...(approver ? [{ id: 'basvuru' as const, icon: '✉️', label: 'Başvurular', badge: apps }] : []),
     { id: 'yardim', icon: '🤝', label: 'Yardım', badge: campHelp.length + levelHelp },
     { id: 'tekno', icon: '🔬', label: 'Teknoloji' },
+    { id: 'kule', icon: '⚡', label: 'Işık Kulesi' },
+    { id: 'magaza', icon: '🎫', label: 'Takım Mağazası' },
     { id: 'hediye', icon: '🎁', label: 'Hediyeler', badge: gifts },
     { id: 'hedef', icon: '🎯', label: 'Hedefler', badge: claimableGoals },
     { id: 'savas', icon: '⚔️', label: 'Savaş', badge: noTargetAny && approver && tab !== 'savas' ? 1 : 0 },
@@ -136,6 +139,8 @@ export function TeamHome() {
         {tab === 'uyeler' && <TeamMembers />}
         {tab === 'yardim' && <TeamHelp />}
         {tab === 'tekno' && <TeamTech />}
+        {tab === 'kule' && <IsikKulesi />}
+        {tab === 'magaza' && <TakimMagaza />}
         {tab === 'hediye' && <TeamGifts />}
         {tab === 'hedef' && <TeamGoals />}
         {tab === 'savas' && <TeamWar />}

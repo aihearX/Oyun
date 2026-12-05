@@ -1479,3 +1479,10 @@ html.buyuk-yazi .online-row.compact .or-avs { display:none; }
 .gh-govde .bar { flex:none; }
 .gh-miktar { flex:none; font-size:1.125rem; font-weight:900; color:#fff; }
 @media (max-width:360px) { .kutu-miktar { font-size:1.125rem; } .kristal-yigin > * + * { margin-left:-16px; } }
+
+/* 2.0 Takım Mağazası ve Işık Kulesi (screens/team/Takim2.tsx) */
+.takim2 .tm-raf.kilitli { opacity:.7; }
+.takim2 .tm-urun, .takim2 .tm-istek-satir { gap:8px; padding:6px 0; border-top:1px solid rgba(255,255,255,.08); }
+.takim2 .tm-secim { display:block; margin-top:4px; font:inherit; font-size:0.8rem; border-radius:8px; padding:2px 6px; background:rgba(255,255,255,.1); color:inherit; border:1px solid rgba(255,255,255,.2); }
+.takim2 .kule-ilerleme { display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; margin:6px 0; font-size:0.85rem; }
+.takim2 .gap6 { gap:6px; }

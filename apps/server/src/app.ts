@@ -99,6 +99,8 @@ export interface PlayerRow {
   gift_jeton: number;
   /** 2.0 (göç 24): malzemeler, depodaki malzeme kesirleri ve ikinci usta (ms) */
   ses_tasi: number; isik_ozu: number; tas_kalan: number; oz_kalan: number; usta2_until: number;
+  /** 2.0 (göç 26): Takım Puanı (parayla alınmaz) */
+  takim_puani: number;
   /** göç 13 (YN-148): liderlik kendiliğinden bu oyuncuya geçti, "Artık lider sensin" kartı henüz görülmedi (0/1) */
   lead_notice: number;
   /** göç 16 (karar 54, YN-270): günlük yerel ödül sınırını aşan, sonraki günlerde sınır içinde hesaba geçecek jeton (wallet.ts bekleyenAktar) */

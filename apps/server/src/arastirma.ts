@@ -10,6 +10,7 @@ import {
 } from '@odi/shared';
 import { fail, type App, type Handlers } from './app';
 import { dayKey } from './time';
+import { techBonus } from './teamextra';
 
 /** tablolar (göç 25; CREATE IF NOT EXISTS, tekrar çalışması güvenli) */
 export const ARASTIRMA_SCHEMA = `
@@ -102,7 +103,9 @@ export const arastirmaHandlers: Handlers = {
     if ((p.isik_ozu ?? 0) < c.isikOzu) fail('YETERSIZ', `Bu araştırma için ${c.isikOzu} Işık Özü gerekli (sende ${p.isik_ozu ?? 0}).`);
     app.spend(s.pid, 'jeton', c.jeton); app.spend(s.pid, 'ses_tasi', c.sesTasi); app.spend(s.pid, 'isik_ozu', c.isikOzu);
     const now = app.now();
-    app.db.run('INSERT INTO arastirma_q(player_id, id, to_level, started_at, ends_at) VALUES(?, ?, ?, ?, ?)', s.pid, id, to, now, now + c.seconds * 1000);
+    // Ortak Bilgi takım teknolojisi araştırma süresini kısaltır (en çok %30)
+    const sure = Math.max(1, Math.round(c.seconds * (1 - Math.min(30, techBonus(app, p.team_id, 'arastirma')) / 100)));
+    app.db.run('INSERT INTO arastirma_q(player_id, id, to_level, started_at, ends_at) VALUES(?, ?, ?, ?, ?)', s.pid, id, to, now, now + sure * 1000);
     return { ...durum(app, s.pid), wallet: app.walletChanged(s.pid) };
   },
   'arastirma.hizlandir': (app, s, { item, count }) => {

@@ -1,15 +1,23 @@
-import { INBOX_TEXT, TEAM_GIFT_ANON, TEAM_TECH, techCost, type TeamExtra, type TeamGift, type TeamGoal, type TeamGoalTier, type TechId, type TechState } from '@odi/shared';
+import { INBOX_TEXT, TAKIM_SEVIYE_MAX, TEAM_GIFT_ANON, TEAM_TECH, TP, takimUyeSiniri, teknoKapisi, techCost, type TeamExtra, type TeamGift, type TeamGoal, type TeamGoalTier, type TechId, type TechState } from '@odi/shared';
 import { fail, parseJson, rid, type App, type Grant, type Handlers } from './app';
 import { systemMessage, teamRoom } from './chat';
 import { requireTeam } from './teams';
 import { DAY_MS } from './time';
+import { etkilerOf } from './arastirma';
 
 export const GIFT_TTL_MS = DAY_MS;
 const GIFT_LIST_MS = 7 * DAY_MS;
 
-/** Takım seviyesi: eşik(l) = 300 × (l−1)^1.6 (şeffaf formül) */
-export const teamXpFor = (level: number) => Math.round(300 * Math.pow(Math.max(0, level - 1), 1.6));
-export function teamLevel(xp: number): number { let l = 1; while (xp >= teamXpFor(l + 1)) l++; return l; }
+/**
+ * Takım seviyesi: eşik(l) = 300 × (l−1)^1.6 (Sv 10'a kadar 1.3 ile aynı; var olan takımın seviyesi düşmez); 2.0'da Sv 11-20 her
+ * seviye ×1,35 (takım seviyesi üye sınırı, teknoloji ve kule kapılarını açar; aylar süren ortak büyüme). En çok TAKIM_SEVIYE_MAX.
+ */
+export const teamXpFor = (level: number) => (level <= 10 ? Math.round(300 * Math.pow(Math.max(0, level - 1), 1.6)) : Math.round(300 * Math.pow(9, 1.6) * Math.pow(1.35, level - 10)));
+export function teamLevel(xp: number): number { let l = 1; while (l < TAKIM_SEVIYE_MAX && xp >= teamXpFor(l + 1)) l++; return l; }
+/** teknoloji bağışının takım XP'si: her 50 jeton 1 XP (2.0; teknolojiler 20 seviye) */
+export const BAGIS_XP_BOLEN = 50;
+/** 2.0: takımın üye sınırı (takım seviyesiyle büyür; takim2.ts takimUyeSiniri) */
+export const uyeSiniriOf = (xp: number) => takimUyeSiniri(teamLevel(xp));
 
 type GoalMetric = 'yildiz' | 'bolum' | 'baskin';
 const tier = (need: number, jeton: number, kristal: number): TeamGoalTier => ({
@@ -29,6 +37,16 @@ export function techLevel(app: App, teamId: string | null, tech: TechId): number
 /** takım teknolojisinin yüzde/adet etkisi (seviye × perLevel) */
 export function techBonus(app: App, teamId: string | null, tech: TechId): number {
   return techLevel(app, teamId, tech) * TEAM_TECH.find((t) => t.id === tech)!.perLevel;
+}
+
+/** 2.0 Takım Puanı ekle: araştırma (Takım Ruhu) ve takım teknolojisi (Takım Ruhu) çarpanıyla. Dönüş: eklenen puan */
+export function tpEkle(app: App, pid: string, n: number): number {
+  if (n <= 0) return 0;
+  const p = app.playerOrNull(pid); if (!p) return 0;
+  const carpan = 1 + (etkilerOf(app, pid).takimPuani + techBonus(app, p.team_id, 'puan')) / 100;
+  const add = Math.round(n * carpan);
+  app.db.run('UPDATE players SET takim_puani = takim_puani + ? WHERE id = ?', add, pid);
+  return add;
 }
 
 export function addTeamXp(app: App, teamId: string, n: number): void { if (n > 0) app.db.run('UPDATE teams SET xp = xp + ? WHERE id = ?', Math.floor(n), teamId); }
@@ -159,14 +177,20 @@ export const extraHandlers: Handlers = {
     const def = TEAM_TECH.find((d) => d.id === tech)!;
     const row = app.db.get<{ level: number; progress: number }>('SELECT level, progress FROM team_tech WHERE team_id = ? AND tech = ?', t.id, tech) ?? { level: 0, progress: 0 };
     if (row.level >= def.maxLevel) fail('MAKS', `${def.name} en yüksek seviyede.`);
+    // 2.0: yeni teknolojiler takım seviyesiyle açılır; Sv 11-15 takım Sv 6, Sv 16-20 takım Sv 10 ister
+    const tSv = teamLevel(t.xp);
+    if (def.takimSv && tSv < def.takimSv) fail('SART', `${def.name} takım Sv ${def.takimSv} ile açılır.`);
+    if (tSv < teknoKapisi(row.level + 1)) fail('SART', `${def.name} Sv ${row.level + 1} için takım Sv ${teknoKapisi(row.level + 1)} gerekli.`);
+    // bağış yalnız takım seviyesinin açtığı en yüksek seviyeye kadar gider
+    let tavan = def.maxLevel; while (tavan > row.level && teknoKapisi(tavan) > tSv) tavan--;
     let needed = -row.progress;
-    for (let l = row.level; l < def.maxLevel; l++) needed += techCost(l);
+    for (let l = row.level; l < tavan; l++) needed += techCost(l);
     const amount = Math.min(jeton, needed);
     // satın alma hediyesi jetonu bağışlanamaz: yalnız oyunda kazanılan jeton takım teknolojisine gider (karar 29 / YN-065)
     app.spendDonatable(p.id, amount);
     let { level, progress } = row;
     progress += amount;
-    while (level < def.maxLevel && progress >= techCost(level)) {
+    while (level < tavan && progress >= techCost(level)) {
       progress -= techCost(level); level++;
       systemMessage(app, teamRoom(t.id), `Takım teknolojisi yükseldi: ${def.name} ${level}. seviye!`);
     }
@@ -174,7 +198,8 @@ export const extraHandlers: Handlers = {
     app.db.run(`INSERT INTO team_tech(team_id, tech, level, progress) VALUES(?, ?, ?, ?)
       ON CONFLICT(team_id, tech) DO UPDATE SET level = excluded.level, progress = excluded.progress`, t.id, tech, level, progress);
     addContrib(app, t.id, p.id, { donated: amount });
-    addTeamXp(app, t.id, amount / 10);
+    addTeamXp(app, t.id, amount / BAGIS_XP_BOLEN);
+    tpEkle(app, p.id, Math.floor(amount / 100) * TP.bagis100); // 2.0: Takım Puanı
     broadcastExtra(app, t.id);
     return { extra: teamExtra(app, t.id, p.id), wallet: app.walletChanged(p.id) };
   },

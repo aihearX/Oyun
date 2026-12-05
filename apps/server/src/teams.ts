@@ -7,7 +7,7 @@ import { hasProfanity } from './profanity';
 import { announcePresence } from './players';
 import { MAX_LEVEL } from './progress';
 import { levelCap } from './kilit';
-import { addContrib, broadcastExtra } from './teamextra';
+import { addContrib, broadcastExtra, uyeSiniriOf } from './teamextra';
 import { dayKey, dayNumber, dayNumberStart, DAY_MS } from './time';
 import { recomputeOwner } from './war';
 
@@ -45,7 +45,7 @@ export function emitHelp(app: App, requestId: string): void {
 
 export function teamSummary(app: App, t: TeamRow): TeamSummary {
   const agg = app.db.get<{ n: number; power: number }>('SELECT COUNT(*) AS n, COALESCE(SUM(stars), 0) AS power FROM players WHERE team_id = ?', t.id)!;
-  return { id: t.id, name: t.name, emblem: t.emblem, description: t.description, members: agg.n, max: SOCIAL_LIMITS.teamMax, power: agg.power, open: !!t.open, code: t.code, minLevel: t.min_level };
+  return { id: t.id, name: t.name, emblem: t.emblem, description: t.description, members: agg.n, max: uyeSiniriOf(t.xp), power: agg.power, open: !!t.open, code: t.code, minLevel: t.min_level };
 }
 
 /** bugün kalan bölüm yardımı isteği hakkı (YN-147) */
@@ -90,7 +90,7 @@ export function requireTeam(app: App, pid: string): { p: PlayerRow; t: TeamRow }
 export function joinTeam(app: App, p: PlayerRow, t: TeamRow, role: TeamRole): void {
   if (p.team_id) fail('TAKIMDA', 'Zaten bir takımdasın; önce ayrılmalısın.');
   const n = app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM players WHERE team_id = ?', t.id)!.n;
-  if (n >= SOCIAL_LIMITS.teamMax) fail('DOLU', 'Takım dolu.');
+  if (n >= uyeSiniriOf(t.xp)) fail('DOLU', 'Takım dolu.');
   if (p.highest < t.min_level) fail('SART', `Bu takıma katılmak için en az ${t.min_level}. bölüme ulaşmalısın.`);
   // koşullu yazım: oyuncu bu arada başka takıma girdiyse hiçbir şey değişmez
   if (!app.db.run('UPDATE players SET team_id = ?, team_role = ?, team_joined_at = ? WHERE id = ? AND team_id IS NULL', t.id, role, app.now(), p.id)) fail('TAKIMDA', 'Zaten bir takımdasın; önce ayrılmalısın.');

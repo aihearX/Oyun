@@ -115,6 +115,12 @@ export const SCHEMAS: Record<Op, z.ZodType> = {
   'arastirma.baslat': z.object({ id: remedyId }),
   'arastirma.hizlandir': z.object({ item: z.enum(['m5', 'm60', 's8', 'kristal']), count: z.number().int().min(1).max(1000).optional() }),
   'yoldas.yildiz': z.object({ id: remedyId }),
+  // 2.0 takım çekirdeği (takim2.ts)
+  'takim2.durum': empty,
+  'takim2.magaza.al': z.object({ urun: remedyId, yoldas: remedyId.optional() }),
+  'takim2.kule.bagis': z.object({ jeton: z.number().int().min(0).max(10_000_000).optional(), sesTasi: z.number().int().min(0).max(1_000_000).optional() }),
+  'takim2.malzeme.iste': z.object({ kind: z.enum(['sesTasi', 'isikOzu']), need: z.number().int().min(1).max(10_000) }),
+  'takim2.malzeme.ver': z.object({ istekId: id, n: z.number().int().min(1).max(10_000) }),
   ...EVENT_SCHEMAS,
   ...COMM_SCHEMAS,
   'rank.board': z.object({ board: z.enum(RANK_BOARDS.map((b) => b.id) as [string, ...string[]]), scope: z.enum(['herkes', 'arkadas', 'yakin']) }),
