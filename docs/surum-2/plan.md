@@ -162,6 +162,22 @@ Her aşama ayrı commit'lerle ilerler ve testler yeşil kalır; push yalnız ist
 | H | Mağaza 2.0 | Gelişim Kartı, paketler, mağaza ürünleri (onayla) |
 | I | Doğrulama ve sürüm | Simülasyon (0 / 200 / 5.000 TL, 30 dk/gün, 270 gün), testler, e2e, cihazda deneme, 2.0.0 derlemeleri. Mağazaya gönderim onayla |
 
+### Durum (05.12.2026)
+
+A-H bitti. Mağaza ürünleri sahibin onayıyla açıldı:
+
+| Ürün | Tür | TL | App Store | Google Play |
+|---|---|---|---|---|
+| odi.gelisim (Gelişim Kartı) | yenilenmeyen abonelik, 30 gün | 149,99 | Ready to Submit | Etkin |
+| odi.malzeme.1 (Malzeme Kesesi) | tüketilebilir | 49,99 | Ready to Submit | Etkin |
+| odi.malzeme.2 (Malzeme Sandığı) | tüketilebilir | 99,99 | Ready to Submit | Etkin |
+| odi.yoldas (Yoldaş Paketi) | tüketilebilir | 79,99 | Ready to Submit | Etkin |
+
+- 2.0 ürünleri yalnız campV ≥ 4 istemciye listelenir (`shop.list`); 1.3 istemcisi görmez.
+- Mağazadaki adillik metni karar 56'ya göre yeniden yazıldı ("Nasıl adil kalır?"): bölüm, yıldız ve lig puanı satılmaz; kamp gücü savaşta, baskında, Büyük Sessizlik'te ve güç sıralamasında sayılır; güç etkisi en çok yaklaşık 1,7 kat.
+- İnceleme görüntüleri: `node tools/harness/vitrin.mjs --only magaza --boyut ios69` (iap-inceleme/).
+- Sürüm 2.0.0; App Store sürüm kaydı, Yenilikler ve inceleme notu hazır. Play sürüm notu: Desktop\ODI Android\surum-2.0.0-notu.txt.
+
 ## Doğrulama
 
 - **Simülasyon:** `tools/ekonomi/simule.mjs` ve `bitir.mjs` yeni sistemleri okur (malzemeler, ikinci usta, araştırma, yoldaşlar, satın alma profilleri). Hedef tablosu `docs/yonetim/ekonomi-olcum.md` içine yazılır.

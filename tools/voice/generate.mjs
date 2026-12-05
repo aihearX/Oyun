@@ -21,10 +21,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const { NARRATOR_LINES: SCRIPT_LINES, VOICE_DIRECTION, textHash } = await import(join(root, 'apps/web/src/ftue/script.ts'));
+const { NARRATOR_LINES: SCRIPT_LINES, VOICE_DIRECTION, textHash } = await import(pathToFileURL(join(root, 'apps/web/src/ftue/script.ts')).href);
 // içerik modülleri ortak yardımcıları (metin.ts) içe aktarır: esbuild ile tek parça yüklenir
 const yukle = async (rel) => {
   const { build } = await import('esbuild');
