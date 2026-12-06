@@ -75,7 +75,10 @@ for (const [id, u] of kat) {
   // getProducts(NON_SUBSCRIPTION) ile çeker (iOS'ta tür yok sayılır, Android'de tek seferlik ürünler). Otomatik yenilenen abonelik yok.
   if (!['consumable', 'non-consumable', 'non-renewing'].includes(u.tur)) H(`${id}: tür ${u.tur} desteklenmiyor (consumable, non-consumable, non-renewing)`);
   else if (p.storeType !== u.tur) H(`${id}: tür ${u.tur} ≠ SHOP ${p.storeType}`);
-  if (u.tur !== 'consumable' && p.limit !== 1) H(`${id}: tüketilmeyen / yenilenmeyen ürün hesap başına 1 olmalı (geri yükleme ve "Alındı" buna dayanır)`);
+  // tüketilmeyen: hesap başına 1 ("Alındı" ve geri yükleme buna dayanır). Yenilenmeyen (süreli kart): 1 ya da 0 olabilir; 0 = yeniden
+  // alınabilir, her alım süreyi uzatır (ör. odi.gelisim, gelisimSatinAl). Geri yükleme işlem başınadır (shop.restore, txKey), alım sayısına bakmaz.
+  if (u.tur === 'non-consumable' && p.limit !== 1) H(`${id}: tüketilmeyen ürün hesap başına 1 olmalı (geri yükleme ve "Alındı" buna dayanır)`);
+  if (u.tur === 'non-renewing' && p.limit !== 1 && p.limit !== 0) H(`${id}: yenilenmeyen ürünün sınırı 1 (tek sefer) ya da 0 (yeniden alınabilir, süre uzar) olmalı`);
   for (const dil of ['tr', 'en']) {
     const t = u[dil];
     for (const [alan, sinir, m] of [['ad', iap.sinirlar.apple.ad, 'apple'], ['aciklama', iap.sinirlar.apple.aciklama, 'apple'], ['ad', iap.sinirlar.google.ad, 'google'], ['uzun', iap.sinirlar.google.uzun, 'google']]) {
