@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "857695960725",
+    "project_id": "odi-bildirim-aiheartech",
+    "storage_bucket": "odi-bildirim-aiheartech.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:857695960725:android:6562af7498830826e9a59c",
+        "android_client_info": {
+          "package_name": "com.aiheartech.odi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABPTHACfOUaMZRvD-TheKcjfsy4l9Kv6o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
