@@ -233,6 +233,9 @@ export interface LevelHudView {
 export function createHud(s: Phaser.Scene, heroColor: number, top = 0, textScale = 1): LevelHudView {
   const hud = new RD.LevelHud(s, top, heroColor, textScale);
   let last: HudSnapshot | null = null;
+  // ilerleme çubuğu en son ÇİZİLEN değere göre güncellenir (2.1.0 düzeltmesi): eskiden bir önceki kareyle karşılaştırılıyordu; kare başına
+  // ilerleme 0,002'nin altında kaldığı için çubuk koşarken hiç ilerlemiyor, yalnız ölüp kontrol noktasına sıçrayınca güncelleniyordu
+  let drawnPct = -1;
   return {
     update: (h) => {
       if (!last || last.notes !== h.notes || last.notesTotal !== h.notesTotal) hud.setNotes(h.notes, h.notesTotal);
@@ -240,7 +243,7 @@ export function createHud(s: Phaser.Scene, heroColor: number, top = 0, textScale
       hud.setTimer(h.timeLeft); hud.setEscort(h.escort); hud.setMelody(h.melody ? h.melody.n : null, h.melody?.total ?? 0, h.melody?.broken ? 'broken' : h.melody?.behind ? 'behind' : 'ok', h.melody?.behind ?? 0);
       if (!last || last.lives !== h.lives) hud.setLives(h.lives);
       hud.setShield(h.shield ?? 0);
-      if (!last || Math.abs(last.pct - h.pct) > 0.002) hud.setProgress(h.pct);
+      if (drawnPct < 0 || Math.abs(drawnPct - h.pct) > 0.002) { hud.setProgress(h.pct); drawnPct = h.pct; }
       last = { ...h };
     },
     flyNote: (x, y) => hud.flyNote(x, y),

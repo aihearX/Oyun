@@ -83,7 +83,7 @@ yok); yalnız sessizlik kırpma, uzun duraksamaları ≤ 400 ms'ye kısaltma, 5.
 | `etkinlik-01` | Yeni: Etkinlikler! Ralli, düello, bayrak yarışı ve quiz: takımca oynanır, ödülleri büyüktür.<br><small>okunuş: Yeni: Etkinlikler! Ralli, düello, bayrak yarışı ve kuiz: takımca oynanır, ödülleri büyüktür.</small> | Açılış kutlaması: Etkinlikler | coşkulu (celebratory) |
 | `etkinlik-02` | Etkinlik çadırı haritanın sağında. Dokun ve bir bak! | Harita: etkinlik çadırı (oyuncu dokunur) | merak uyandıran (intriguing) |
 | `yaris-01` | Yeni: Canlı yarış ve meydan okuma! Arkadaşınla aynı bölümü aynı anda koş; kim önde bitirecek? | Açılış kutlaması: Canlı yarış | heyecanlı, meydan okuyan (competitive) |
-| `yazi-01` | Sekiz bölümü geçtin! Artık sohbette kendi sözlerinle de yazabilirsin. | Açılış kutlaması: serbest yazı (8. bölümden sonra; öncesinde yalnız hazır sözler) | gururlu, sıcak (proud, warm) |
+| `yazi-01` | Altı bölümü geçtin! Artık sohbette kendi sözlerinle de yazabilirsin. | Açılış kutlaması: serbest yazı (6. bölümden sonra; öncesinde yalnız hazır sözler) | gururlu, sıcak (proud, warm) |
 | `yazi-02` | Birkaç kural: nazik ol ve kişisel bilgini paylaşma. Kötü sözler yıldızla kapatılır; üç kişinin şikâyet ettiği mesaj gizlenir. | Serbest yazı kuralları (bir kez gösterilir) | bilge, şefkatli (wise, caring) |
 | `akis-01` | Yeni: Takım Akışı! Takım arkadaşın bölüm geçince, canavar yenince ya da altın koklea bulunca sohbette bir kart belirir. | Açılış kutlaması: Takım Akışı (6. bölümden sonra) | coşkulu (celebratory) |
 | `akis-02` | Karta bir tepki bırak ya da Tebrik et’e dokun. Hazır sözlerle tek dokunuşta konuşursun; takılırsan takımından yardım iste! | Takım sohbeti: akış kartı ve hazır sözler vurgulanır | sıcak, cesaret veren (warm, encouraging) |

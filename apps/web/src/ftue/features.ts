@@ -38,7 +38,7 @@ export const FEATURES: FeatureDef[] = [
   { id: 'events', at: 7, name: 'Etkinlikler', art: 'bigtop', tour: true },
   { id: 'race', at: 8, name: 'Canlı yarış ve meydan okuma', art: 'finish', tour: true },
   // güvenli sohbet ZORUNLU: 8 bölüme kadar yalnız hazır sözler ve tepkiler; 8 geçilince serbest yazı kendiliğinden açılır (kurallar bir kez)
-  { id: 'yazi', at: 8, name: 'Serbest yazı', art: 'pencil', tour: true },
+  { id: 'yazi', at: 6, name: 'Serbest yazı', art: 'pencil', tour: true }, // 2.1.0: 8 → 6 (COMM_RULES.freeTextLevel)
   // iletişim: takım sohbetinden sonra, adım adım (yeni oyuncuyu boğmadan)
   { id: 'akis', at: 6, name: 'Takım Akışı ve tepkiler', art: 'chat', tour: true },
   { id: 'soru', at: 9, name: 'Günün Sorusu', art: 'bulb', tour: true },

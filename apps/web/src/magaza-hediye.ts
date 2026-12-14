@@ -7,8 +7,6 @@
 import { create } from 'zustand';
 import { useNet } from '@odi/net/store';
 import { getNet } from './net';
-import { useMagazaGizli } from './magaza-gorunum';
-import { useFeatures } from './ftue/useFeatures';
 
 interface S { alindi: boolean | null }
 export const useMagazaHediye = create<S>(() => ({ alindi: null }));
@@ -31,8 +29,8 @@ export function magazaHediyesiIzle(): void {
   setInterval(() => void sor(), 10 * 60_000);
 }
 
-/** bildirim noktası gösterilsin mi: hediye bugün alınmamış, mağaza açık ve gizli değil */
+/** bildirim noktası gösterilsin mi. 2.1.0 (sahip kararı 15.12.2026): HİÇBİR YERDE gösterilmez (Profil sekmesi, Mağaza kutucuğu,
+ *  kristal çipi). Günlük 25 kristal hediyesi yerinde durur; isteyen Mağaza'ya girip alır. Çağıran yerler kalsın diye işlev duruyor. */
 export function useMagazaHediyeNoktasi(): boolean {
-  const alindi = useMagazaHediye((s) => s.alindi); const gizli = useMagazaGizli(); const feat = useFeatures();
-  return alindi === false && !gizli && feat.open('shop');
+  return false;
 }

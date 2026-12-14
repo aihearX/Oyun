@@ -35,12 +35,12 @@ describe('haritada bekleyen tanıtım (mapIntroQueue)', () => {
   });
 
   it('sınır yok (1.1.0): bu geçişte açılan bütün yerler anlatılır; bekleyen eski tanıtım yeni açılanın önünde', () => {
-    expect(mapIntroQueue(6, ftue(seenUpTo(5)))).toEqual(['tlig', 'akis']); // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde
+    expect(mapIntroQueue(6, ftue(seenUpTo(5)))).toEqual(['tlig', 'yazi', 'akis']); // 2.1.0: Serbest yazı 6. bölümde // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde
     expect(mapIntroView(['tlig', 'shop', 'akis'])?.title).toBe('Yeni: Takım Ligi, Mağaza ve Takım Akışı');
     const after6 = [...seenUpTo(5), 'tlig', 'shop'];
-    expect(mapIntroQueue(6, ftue(after6))).toEqual(['akis']); // bu geçişte de gelir, düşmez
+    expect(mapIntroQueue(6, ftue(after6))).toEqual(['yazi', 'akis']); // bu geçişte de gelir, düşmez
     // bekleyen Takım Akışı yeni açılan Etkinlikler'in önünde (YN-267, OT-sessiz-oyuncu-35)
-    expect(mapIntroQueue(7, ftue(after6))).toEqual(['akis', 'events']);
+    expect(mapIntroQueue(7, ftue(after6))).toEqual(['yazi', 'akis', 'events']);
     // hiç anlatılmamış açık yerler (eski oyuncu) bir kez gelir; görülmüş ya da atlanmış olan gelmez
     expect(mapIntroQueue(9, ftue([...seenUpTo(5).filter((id) => id !== 'shop'), 'tlig', 'akis', 'events', 'race']))).toEqual(['shop', 'yazi', 'tyaris', 'soru']);
   });

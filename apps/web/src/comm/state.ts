@@ -97,7 +97,7 @@ export function bindComm(c: NetClient): () => void {
       set((s) => ({ notices: [notice, ...s.notices.filter((n) => n.id !== notice.id)].slice(0, 3) }));
       if (notice.kind === 'mentor') void refreshMentor();
     }),
-    // güvenli sohbet: 8. bölüm geçilince serbest yazı kendiliğinden açılır — kapalıyken her bölüm sonucunda (cüzdan değişir) yeniden sor
+    // güvenli sohbet: 6. bölüm geçilince (2.1.0; önce 8) serbest yazı kendiliğinden açılır — kapalıyken her bölüm sonucunda (cüzdan değişir) yeniden sor
     c.on('wallet.updated', () => { if (useComm.getState().settings?.canFreeText === false) void c.call('comm.state', {}).then((r) => set({ settings: r.settings })).catch(() => undefined); }),
     c.on('duo.updated', ({ duo }) => set({ duo })),
     c.on('mentor.updated', ({ mentor }) => set({ mentor })),

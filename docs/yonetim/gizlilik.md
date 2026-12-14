@@ -79,7 +79,7 @@
 | Geri bildirim oyuncu kimliği, takma ad, anahtar, cihaz kimliği taşımaz; hesapla eşleştirilemez; ad/telefon/e-posta istenmez | Şemada bu alanlar yok; `feedback`'te oyuncu sütunu yok (`account-veri.ts`); istek çerezsiz, `referrerPolicy: no-referrer` (`apps/web/src/geribildirim.ts`); kartta "Adını, telefonunu ya da e-postanı yazma." (`screens/GeriBildirimKart.tsx`) |
 | Geri bildirimde IP yalnız bellekte, kötüye kullanımı sınırlamak için (saatte 5, günde 20) | `geribildirim.ts` `feedbackRateOk` (süreç başına rastgele tuzla özet); günlükte yalnız konu/platform/sürüm/ekran (metin ve IP yok) |
 | Geri bildirim başka şirkete gitmez | Uç kendi sunucumuz (`POST /geri-bildirim`, Caddyfile `handle /geri-bildirim`); okuma yalnız sunucu makinesinde `npm run kod -- geribildirim` |
-| Serbest yazı 8 bölüm geçilene kadar kapalı | `COMM_RULES.freeTextLevel`, `comm/settings.ts` `requireFreeText` (sohbet ve özel mesaj) |
+| Serbest yazı 6 bölüm geçilene kadar kapalı (2.1.0; önce 8) | `COMM_RULES.freeTextLevel`, `comm/settings.ts` `requireFreeText` (sohbet ve özel mesaj) |
 | Küfür süzgeci (sohbet, DM, ad, takım adı/açıklama, başvuru notu) | `chat.ts`/`dm.ts` `maskProfanity`, `players.ts`, `teams.ts`, `teamapply.ts` `hasProfanity` |
 | 3 şikâyette ileti gizlenir, 1 günde 3 kişi → susturma | `chat.ts` `REPORTS_TO_HIDE`, `friends.ts` `addReport` (`FRIEND_LIMITS.reportsToMute`) |
 | Şikâyetleri inceler, uzun süre susturabiliriz | `npm run kod -- sikayetler`, `npm run kod -- sustur KOD --gun N` (`yonetim.ts`); uygulamada yönetici hesabıyla `admin.reports`, `admin.mute` (`yonetici-ekran.ts`) |

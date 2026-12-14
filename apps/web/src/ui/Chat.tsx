@@ -139,7 +139,8 @@ export function ChatRoom({ room, offset = 360, placeholder = 'Mesaj yaz…', pla
   // konu yanıtları üst mesajın altında; üst mesaj listede yoksa tek başına (yanıt etiketiyle) görünür. Takım odası iki bölme (teamFeed.ts).
   const pane: ChatPane = useChatPane((s) => s.pane);
   const split = useMemo(() => {
-    const hide = (m: ChatMessage) => muted.has(m.from) || (m.kind === 'soru' && !dqOpen);
+    // 2.1.0: cevap süresi dolan (açıklanan) Günün Sorusu sohbetten kalkar; sonucu Bugün kartında. Sunucu da geçmişe koymaz.
+    const hide = (m: ChatMessage) => muted.has(m.from) || (m.kind === 'soru' && (!dqOpen || !!m.meta?.rev));
     if (team) return splitTeamChat(msgs, hide);
     const ids = new Set(msgs.map((m) => m.id));
     const by = new Map<string, ChatMessage[]>(); const t: ChatMessage[] = [];
@@ -236,7 +237,7 @@ export function ChatRoom({ room, offset = 360, placeholder = 'Mesaj yaz…', pla
     return (
       <div key={m.id} className={`msg${mine ? ' mine' : ''}${m.kind === 'emoji' ? ' emoji' : ''}${m.kind === 'hazir' ? ' preset' : ''}${at ? ' mentioned' : ''}`} data-testid="mesaj"
         onPointerDown={() => startPress(m)} onPointerUp={endPress} onPointerLeave={endPress} onContextMenu={(e) => { e.preventDefault(); setMenu(m); }}>
-        {head && !mine && <button type="button" className="msg-name linkish" style={{ color: hex(m.color) }} onClick={() => openProfile(m.from)}>{m.name}</button>}
+        {head && !mine && <button type="button" className="msg-name linkish" style={{ color: hex(m.color) }} onClick={() => openProfile(m.from)}>{m.name}{typeof m.meta?.takim === 'string' && <span className="msg-team" data-testid="mesaj-takim"> - {m.meta.takim}</span>}</button>}
         {/* güncelleme kartına yanıt (Tebrik et, ipucu…): hangi karta yazıldığı; dokununca konu açılır */}
         {parent && <button type="button" className="msg-ctx" data-testid="mesaj-karta-yanit" onClick={() => setThread(parent)} aria-label={`Takım güncellemesine yanıt: ${parent.text}`}><Icon name="megaphone" size={13} /><span className="ellipsis">{parent.text}</span></button>}
         {/* seçenekler düğmesi balonla aynı satırda, balonun hemen yanında (satırın sağ ucunda boşta durmaz) */}

@@ -147,6 +147,12 @@ describe('sohbet', () => {
     env.clock.advance(1300);
     await b.call('chat.send', { room: teamRoom(t.team.id), text: 'takım!' });
     expect((await a.waitFor('chat', (x) => x.msg.text === 'takım!')).msg.from).toBe(b.me!.id);
+    // 2.1.0 Dünya: genel odada adın yanında takım adı (meta.takim); takımsız oyuncuda yok
+    env.clock.advance(1300);
+    expect((await a.call('chat.send', { room: 'genel', text: 'dünyaya selam' })).msg.meta?.takim).toBe('Kulaklar');
+    env.clock.advance(1300);
+    expect((await c.call('chat.send', { room: 'genel', text: 'ben takımsızım' })).msg.meta?.takim).toBeUndefined();
+    expect((await c.call('chat.join', { room: 'genel' })).history.find((m) => m.text === 'dünyaya selam')?.meta?.takim).toBe('Kulaklar');
   });
 
   it('3 farklı şikâyet mesajı gizler ve göndereni 10 dk susturur; kişisel engel', async () => {

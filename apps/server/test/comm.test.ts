@@ -399,6 +399,8 @@ describe('Günün Sorusu', () => {
     const s2 = await c.call('dq.state', {});
     expect(s2.question).toMatchObject({ revealed: true, answer: def.answer, correct: [{ id: a.me!.id, name: 'Ayşe' }] });
     expect(s2.week.map((r) => [r.name, r.correct])).toEqual([['Ayşe', 1], ['Bora', 0]]);
+    // 2.1.0: cevap süresi dolan soru takım sohbetinde artık görünmez (sonuç dq.state / Bugün kartında kalır)
+    expect((await c.call('chat.join', { room: t.room })).history.some((m) => m.id === card.id)).toBe(false);
     // Çalışma Grubu: yalnız lider/yardımcı; ertesi gün öğrenci düzeyi
     expect((await err(b.call('team.study', { on: true }))).code).toBe('YETKI');
     expect((await a.call('team.study', { on: true })).study).toBe(true);

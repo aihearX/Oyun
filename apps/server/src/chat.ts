@@ -260,6 +260,8 @@ export function sendAs(app: App, p: PlayerRow, room: string, text: string, kind:
     if (root) parent = app.db.get<ChatRow>('SELECT * FROM chat WHERE id = ?', root) ?? parent;
   }
   const meta: Meta = { ...body.meta, ...extra };
+  // 2.1.0 Dünya sohbeti: adın yanında takım adı ("Ayşe - Dark Wolves"); gönderildiği andaki takım yazılır
+  if (room === 'genel' && p.team_id) { const tn = app.team(p.team_id)?.name; if (tn) meta.takim = tn; }
   const teamId = teamOfRoom(room);
   const mentioned = teamId && kind === 'text' ? mentionsIn(app, p, teamId, body.text) : [];
   if (mentioned.length) meta.at = mentioned.map((m) => m.id).join(',');

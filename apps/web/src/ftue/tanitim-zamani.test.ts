@@ -66,7 +66,7 @@ describe('sonuçtan haritaya dönüş: söz verilen tanıtım hemen', () => {
     const { useCoach } = await import('./Coach');
     await act(async () => { useCoach.getState().end(false); });
     await tick(1050);
-    expect(await tourId()).toBe('akis');
+    expect(await tourId()).toBe('yazi'); // 2.1.0: Serbest yazı da 6. bölümde (Takım Ligi, Serbest yazı, Takım Akışı)
   }, 15_000);
 
   it('haritada dokunan oyuncuda da açılım tanıtımı beklemez (1.1.0): bölüm kapısı bölümü başlatmaz, tanıtım dönüş sahnesinden hemen sonra', async () => {
@@ -128,12 +128,12 @@ describe('takma ad penceresinden sonra söz verilen harita turu hemen (YN-196, O
 describe('söz verilen ikinci tur, ilki oyuncuyu başka sekmeye götürdüyse', () => {
   /**
    * sonuçtan haritaya dönüş; Takım Ligi turu başlar, "Takım'a dokun" adımıyla Takım sekmesi açılır, tur biter. İkinci söz başka
-   * sekmenin turu olsun (Etkinlikler, harita): 7. bölümü geçmiş, Takım Akışı'nı görmüş oyuncu (Mağaza 1.3.0 derleme 13'ten beri 1. bölümde)
+   * sekmenin turu olsun (Etkinlikler, harita): 7. bölümü geçmiş, Takım Akışı'nı ve Serbest yazı'yı görmüş oyuncu (Mağaza 1.3.0 derleme 13'ten beri 1. bölümde)
    */
   async function tligToTeam() {
     const { useStore } = await import('../store'); const { veteranTours } = await import('./features');
     const progress: Record<number, { stars: number }> = {}; for (let i = 1; i <= 7; i++) progress[i] = { stars: 3 };
-    useStore.setState({ ftue: { v: 1, story: true, tours: [...veteranTours(5), 'akis'] }, progress: progress as never });
+    useStore.setState({ ftue: { v: 1, story: true, tours: [...veteranTours(5), 'akis', 'yazi'] }, progress: progress as never });
     await director('result');
     tap();
     mapScreen('bitti');

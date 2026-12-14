@@ -449,14 +449,10 @@ async function webSuite(bt) {
     await teamChat(A);
     await A.page.locator('[data-testid="gunun-sorusu"]').first().waitFor({ timeout: 10_000 });
     log('Günün Sorusu açıklaması bekleniyor (en çok 60 sn)…');
-    await A.page.locator('[data-testid="gunun-sorusu"][data-rev="1"]').first().waitFor({ timeout: 70_000 });
-    await scrollTo(A, '[data-testid="gunun-sorusu"]');
-    S.check(await A.page.locator('[data-testid="gunun-sorusu"][data-rev="1"] .dq-opt.ok').count() === 1, 'açıklama: doğru şık ve açıklama görünür');
-    await S.shot(A, 'gunun-sorusu-aciklandi');
-    await A.page.locator('[data-testid="gunun-sorusu"] .fc-reply', { hasText: 'Haftalık tablo' }).first().click();
-    await A.page.locator('.dq-board li').first().waitFor({ timeout: 8000 });
-    await S.shot(A, 'haftalik-tablo');
-    await A.page.locator('.sheet').getByRole('button', { name: 'Kapat' }).click();
+    // 2.1.0: cevap süresi dolunca (açıklama) soru takım sohbetinden kalkar; sonuç Bugün kartında
+    await A.page.locator('[data-testid="gunun-sorusu"]').first().waitFor({ state: 'detached', timeout: 70_000 });
+    S.check(await A.page.locator('[data-testid="gunun-sorusu"]').count() === 0, 'açıklanan soru sohbetten kalktı');
+    await S.shot(A, 'gunun-sorusu-kalkti');
 
     // ---- son genel görünüm (takım sohbeti, Kim çevrimiçi)
     await teamChat(B);

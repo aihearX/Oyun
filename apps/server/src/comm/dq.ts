@@ -60,6 +60,9 @@ function reveal(app: App, r: DqRow): void {
     }
   }
   updateCard(app, r.msg_id, null, { rev: 1, ans: q.answer, exp: q.explain, ok: names.slice(0, 12).join(', '), okn: names.length, ...(q.oneren ? { on: q.oneren } : {}) });
+  // 2.1.0 (sahip kararı): cevap süresi dolan soru takım sohbetinde artık görünmez; sonuç Bugün kartında (dq.state) kalır.
+  // Yayın yukarıda rev:1 ile gitti; 2.1 istemcisi açıklanmış kartı sohbetten kaldırır, geçmişe hiç gelmez.
+  app.db.run('UPDATE chat SET hidden = 1 WHERE id = ?', r.msg_id);
 }
 
 /** zamanlayıcı: vakti gelen soruları açıkla; çevrimiçi üyesi olan takımlara bugünün sorusunu aç (dakikada bir) */

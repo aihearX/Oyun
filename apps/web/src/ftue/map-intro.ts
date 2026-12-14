@@ -51,7 +51,7 @@ export function genelUnlockQueue(cleared: number, done: readonly string[]): Feat
  */
 export function hediyeUnlockQueue(cleared: number, ftue: Pick<FtueState, 'tours' | 'bypass' | 'admin' | 'acik' | 'story'>): FeatureId[] {
   if (ftue.bypass || ftue.admin || !ftue.acik || !ftue.story) return [];
-  // serbest yazı tanıtımı "Sekiz bölümü geçtin!" der: hediyede söylenmez, oyuncu sekize gerçekten ulaşınca söylenir
+  // serbest yazı tanıtımı "Altı bölümü geçtin!" der: hediyede söylenmez, oyuncu altıya gerçekten ulaşınca söylenir
   return FEATURES.filter((f) => f.tour && f.id !== 'yazi' && groupOf(f.id) === 'genel' && cleared < f.at && giftOpen(f.id, ftue) && !ftue.tours.includes(f.id)).sort((a, b) => a.at - b.at).map((f) => f.id);
 }
 /** bölüm başlatma kapısı: haritada anlatılmayı bekleyen açılım tanıtımı var mı (test atlaması ve yönetici kipinde yok) */

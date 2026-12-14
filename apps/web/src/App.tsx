@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
-import { magazaHediyesiIzle, useMagazaHediyeNoktasi } from './magaza-hediye';
+import { magazaHediyesiIzle } from './magaza-hediye';
 import type { LevelSpec, PlayerSkills, RaceRoom, RunResult } from '@odi/shared';
 import { DEFAULT_SKILLS, FIRSTS, HUMAN_JOURNEY } from '@odi/content';
 import {
@@ -38,7 +38,6 @@ import { startNet, submitRun, useSocial } from './net';
 import type { ShieldGift } from './kalkan';
 import { runSkills, startLines } from './screens/bolum-basi';
 import { useNet } from '@odi/net/store';
-import { BUILDINGS, bedelYeterMi } from '@odi/shared';
 import { RaceInviteBanner } from './race/useRaceInvites';
 import { raceSpec } from './race/common';
 import { TeamProfileHost } from './screens/team/TeamProfile';
@@ -82,7 +81,7 @@ function screen<M extends Record<K, ComponentType<any>>, K extends keyof M & str
 const load = {
   map: mod(() => import('./screens/MapScreen')), level: mod(() => import('./screens/LevelHost')), result: mod(() => import('./screens/ResultScreen')),
   intro: mod(() => import('./screens/BiomeIntro')), today: mod(() => import('./screens/TodayScreen')), camp: mod(() => import('./screens/CampScreen')),
-  team: mod(() => import('./screens/TeamScreen')), profile: mod(() => import('./screens/ProfileScreen')), friends: mod(() => import('./screens/FriendsScreen')),
+  world: mod(() => import('./screens/WorldScreen')), team: mod(() => import('./screens/TeamScreen')), profile: mod(() => import('./screens/ProfileScreen')), friends: mod(() => import('./screens/FriendsScreen')),
   skills: mod(() => import('./screens/SkillsScreen')), settings: mod(() => import('./screens/SettingsScreen')), achievements: mod(() => import('./screens/AchievementsScreen')),
   album: mod(() => import('./screens/AlbumScreen')), glossary: mod(() => import('./screens/GlossaryScreen')), wardrobe: mod(() => import('./screens/WardrobeScreen')),
   info: mod(() => import('./screens/InfoScreen')), visit: mod(() => import('./camp/Ziyaret')), shop: mod(() => import('./screens/ShopScreen')),
@@ -96,6 +95,7 @@ const ResultScreen = screen(load.result, 'ResultScreen');
 const BiomeIntro = screen(load.intro, 'BiomeIntro');
 const TodayScreen = screen(load.today, 'TodayScreen');
 const CampScreen = screen(load.camp, 'CampScreen');
+const WorldScreen = screen(load.world, 'WorldScreen');
 const TeamScreen = screen(load.team, 'TeamScreen');
 const ProfileScreen = screen(load.profile, 'ProfileScreen');
 const FriendsScreen = screen(load.friends, 'FriendsScreen');
@@ -170,7 +170,7 @@ const TAB_FEATURE: Partial<Record<Tab, FeatureId>> = { today: 'today', camp: 'ca
 type Sub = 'skills' | 'settings' | 'achievements' | 'album' | 'glossary' | 'wardrobe' | 'info';
 /** Profil/Bugün'ün kök alt ekranları: Geri doğrudan sekmeye döner (sosyal alt ekranlar geçmiş yığınını kullanır) */
 const SUBS: readonly Sub[] = ['skills', 'settings', 'achievements', 'album', 'glossary', 'wardrobe', 'info'];
-const TAB_TITLE: Record<Tab, string> = { map: '', today: 'Bugün', camp: 'Kamp', team: 'Takım', profile: 'Profil' };
+const TAB_TITLE: Record<Tab, string> = { map: '', today: 'Bugün', camp: 'Kamp', world: 'Dünya', team: 'Takım', profile: 'Profil' };
 type Route =
   | { name: 'title' } | { name: 'wait' } | { name: Tab } | { name: Sub; back: Tab } | { name: 'story'; replay?: boolean; back?: Tab; /** 2.0 final sahnesi */ final?: boolean }
   | (SocialRoute & { back: Tab; key?: number })
@@ -298,8 +298,8 @@ export function App() {
     useSocial.setState({ lastRun: { runId: 'demo', state: 'tamam', biome: demo.spec.biome, level: demo.spec.number, completed: r.completed,
       ack: { highest: demo.spec.number + 1, stars: 0, warPoints: r.completed ? 10 * r.stars + Math.ceil(demo.spec.number / 4) : 0, raidDamage: r.completed ? 5 + 5 * r.stars : 0, leaguePoints: r.completed ? 5 + 5 * r.stars : 1, newInbox: 0, jeton: Math.round(r.coins * 1.06), wallet: { jeton: 0, kristal: 0, hizlandirici: { m5: 0, m60: 0, s8: 0 } } } } });
   }, [demo]);
-  const socialBadges = useSocialBadges(store.coins);
-  const dmBadge = useSocialUnread(); const hediyeNokta = useMagazaHediyeNoktasi();
+  const socialBadges = useSocialBadges();
+  const dmBadge = useSocialUnread();
   // ekran değişince en üstten başla (harita kendi kaydırmasını yapar)
   useEffect(() => { if (route.name !== 'level' && route.name !== 'map') scrollAppTop(); }, [route.name, 'room' in route ? route.room : '']);
   // sıradaki ekranın parçaları (ve Phaser) boşta önden yüklenir; başlıkta ilk çizim ve dokunma önce gelsin diye biraz beklenir
@@ -377,11 +377,11 @@ export function App() {
     if (!s.ftue.bypass && !s.ftue.admin && (s.ftue.acik?.levels ?? 0) <= 1 && clearedCount(s.progress) === 0) { play(1); return; }
     setRoute({ name: 'map' });
   };
-  const curTab: Tab = 'back' in route ? route.back ?? 'profile' : (['map', 'today', 'camp', 'team', 'profile'] as string[]).includes(route.name) ? route.name as Tab : 'map';
+  const curTab: Tab = 'back' in route ? route.back ?? 'profile' : (['map', 'today', 'camp', 'world', 'team', 'profile'] as string[]).includes(route.name) ? route.name as Tab : 'map';
   const isSub = (r: Route) => 'back' in r && r.name !== 'raceResult';
   const nav: Nav = { open: (r) => { if (isSub(route)) stack.current.push(route); else stack.current = []; setRoute({ ...r, back: curTab, key: Date.now() } as Route); }, play, tab };
   const banner = <><RaceInviteBanner onAccept={(id) => setRoute({ name: 'race', inviteRoomId: id, back: curTab, key: Date.now() })} /><FriendBanner /><CommBanner /><ProfileCardHost /><TeamProfileHost /><BildirimHost /><TeamRaceMatchWatcher busy={false} onPlay={(room) => { void raceSpec(room).then((spec) => setRoute({ name: 'level', spec, extras: raceExtras(), race: room }), chunkFailed); }} />{isOpen('events', cleared, store.ftue) && <EventNoticeStrip onOpen={(v) => (route.name === 'events' ? setRoute({ name: 'events', view: v, back: route.back, fromHub: true, key: Date.now() }) : nav.open({ name: 'events', view: v }))} />}</>;
-  const tabBar = (active: Tab) => <TabBar active={active} onTab={tab} locked={{ today: tabLocked('today') ? lockText('today') : undefined, camp: tabLocked('camp') ? lockText('camp') : undefined, team: tabLocked('team') ? lockText('team') : undefined, profile: tabLocked('profile') ? lockText('profile') : undefined }} badges={{ today: todayBadge, camp: socialBadges.camp, team: socialBadges.team, profile: dmBadge + (hediyeNokta ? 1 : 0) }} />;
+  const tabBar = (active: Tab) => <TabBar active={active} onTab={tab} locked={{ today: tabLocked('today') ? lockText('today') : undefined, camp: tabLocked('camp') ? lockText('camp') : undefined, team: tabLocked('team') ? lockText('team') : undefined, profile: tabLocked('profile') ? lockText('profile') : undefined }} badges={{ today: todayBadge, team: socialBadges.team, profile: dmBadge }} />;
   const withTabs = (active: Tab, el: ReactNode) => <NavContext.Provider value={nav}>{banner}<HataSiniri sifirla={route} {...errorCard(route)}><Suspense fallback={<ScreenLoading tabs top={active === 'map' ? undefined : <TopBar title={TAB_TITLE[active]} />} />}>{el}</Suspense></HataSiniri>{tabBar(active)}<Onboarding /></NavContext.Provider>;
   const sub = (el: ReactNode) => <NavContext.Provider value={nav}>{banner}<HataSiniri sifirla={route} {...errorCard(route)}><Suspense fallback={<ScreenLoading {...loadingHead(route)} />}>{el}</Suspense></HataSiniri></NavContext.Provider>;
   const openSub = (back: Tab) => (l: ProfileLink | Sub | SocialRoute['name']) => setRoute({ name: l, back } as Route);
@@ -398,10 +398,10 @@ export function App() {
   const errorCard = (r: Route): { geri?: () => void; baslik?: string; sekmeler?: ReactNode } => {
     const to = errorBackTo(r, SUBS); if (!to) return {};
     const head = loadingHead(r);
-    const baslik = head.title || ((['today', 'camp', 'team', 'profile'] as string[]).includes(r.name) ? TAB_TITLE[r.name as Tab] : '');
+    const baslik = head.title || ((['today', 'camp', 'world', 'team', 'profile'] as string[]).includes(r.name) ? TAB_TITLE[r.name as Tab] : '');
     const geri = to === 'gecmis' ? back(r as { back: Tab }) : () => tab(to);
     // sekme ekranında çubuk sınırın dışında zaten yerinde
-    return { geri, baslik, sekmeler: (['today', 'camp', 'team', 'profile'] as string[]).includes(r.name) ? undefined : tabBar(curTab) };
+    return { geri, baslik, sekmeler: (['today', 'camp', 'world', 'team', 'profile'] as string[]).includes(r.name) ? undefined : tabBar(curTab) };
   };
 
   // kutlama katmanı (ve üst bildirimler) kök seviyede: ekran değişse de yaşar; oyun/başlık/tanıtımda bildirimler bekler
@@ -415,6 +415,7 @@ export function App() {
     case 'map': return withTabs('map', <><MapScreen onPlay={play} onToday={() => tab('today')} />{isOpen('events', cleared, store.ftue) && <EventsFab onOpen={() => nav.open({ name: 'events' })} />}</>);
     case 'today': return withTabs('today', <TodayScreen onInfo={() => openSub('today')('info')} />);
     case 'camp': return withTabs('camp', <CampScreen />);
+    case 'world': return withTabs('world', <WorldScreen />);
     case 'team': return withTabs('team', <TeamScreen />);
     case 'profile': return withTabs('profile', <ProfileScreen onOpen={openSub('profile')} />);
     case 'friends': return sub(<FriendsScreen onBack={back(route)} raceReady={isOpen('race', cleared, store.ftue)} />);
@@ -490,18 +491,14 @@ function routeTrack(r: Route): Track | undefined {
   }
 }
 
-/** sekme rozetleri: Kamp = inşaatçı boşta ve yükseltmeye jeton yetiyor; Takım = okunmamış takım sohbeti + hediye + yardım bekleyen */
-function useSocialBadges(coins: number) {
-  const camp = useNet((s) => s.camp); const team = useNet((s) => s.team); const gifts = useNet((s) => s.giftCount); const help = useNet((s) => s.campHelp.length);
+/** sekme rozetleri: Takım = okunmamış takım sohbeti + hediye + yardım bekleyen. 2.1.0: Kamp rozeti (inşaatçı boşta) kaldırıldı,
+ *  sahip kararı: oyuncu kampı kendisi açıp takip eder, sürekli rozet rahatsız ediyordu. Dünya sekmesinin rozeti yoktur. */
+function useSocialBadges() {
+  const team = useNet((s) => s.team); const gifts = useNet((s) => s.giftCount); const help = useNet((s) => s.campHelp.length);
   const unread = useNet((s) => (s.team ? s.unread[`takim:${s.team.id}`] ?? 0 : 0));
   const mentions = useComm((s) => mentionCount(s, team ? `takim:${team.id}` : null));
   const apps = useTeamApply((s) => s.pending?.length ?? 0); // lider/yardımcı: bekleyen başvurular
-  let campBadge = 0;
-  if (camp && camp.buildings.filter((b) => b.upgradingTo).length < (camp.ustaSayisi ?? 1)) {
-    const merkez = camp.buildings.find((b) => b.id === 'merkez')?.level ?? 1;
-    campBadge = camp.buildings.some((b) => { const d = BUILDINGS.find((x) => x.id === b.id)!; const to = b.level + 1; return to <= d.maxLevel && (!d.campLevel || (camp.xp?.level ?? 1) >= d.campLevel) && (b.id === 'merkez' || to <= merkez) && bedelYeterMi({ ...useNet.getState().wallet, jeton: coins }, b.id, to); }) ? 1 : 0;
-  }
-  return { camp: campBadge, team: team ? unread + gifts + help + mentions + apps : 0 };
+  return { team: team ? unread + gifts + help + mentions + apps : 0 };
 }
 
 /** yarışta da oyuncunun kendi Odi'si (renk + şapka); rakipler sunucu profilindeki rengi görür */

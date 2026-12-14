@@ -34,8 +34,8 @@ export type SocialRoute =
  */
 export const eventBackTo = (view: EventView, fromHub: boolean): 'merkez' | 'geldigi-yer' => (view !== 'merkez' && fromHub ? 'merkez' : 'geldigi-yer');
 
-type TabName = 'map' | 'today' | 'camp' | 'team' | 'profile';
-const TAB_NAMES: readonly string[] = ['map', 'today', 'camp', 'team', 'profile'];
+type TabName = 'map' | 'today' | 'camp' | 'world' | 'team' | 'profile';
+const TAB_NAMES: readonly string[] = ['map', 'today', 'camp', 'world', 'team', 'profile'];
 /**
  * Ekran sınırı kartında ("İnternet yok", "Bir şeyler ters gitti"; ui/HataSiniri.tsx) Geri nereye (YN-205, OT-eski-telefon-35):
  * 'gecmis': alt ekran, ekranın kendi Geri'si (geri yığını: geldiği ekran, yığın boşsa geldiği sekme); sekme adı: o sekmeye
@@ -73,7 +73,7 @@ export interface Nav {
   open: (r: SocialRoute) => void;
   /** bölüm oyna (haritadaki akışla aynı) */
   play: (level: number) => void;
-  tab: (t: 'map' | 'today' | 'camp' | 'team' | 'profile') => void;
+  tab: (t: 'map' | 'today' | 'camp' | 'world' | 'team' | 'profile') => void;
 }
 export const NavContext = createContext<Nav>({ open: () => undefined, play: () => undefined, tab: () => undefined });
 export const useNav = () => useContext(NavContext);

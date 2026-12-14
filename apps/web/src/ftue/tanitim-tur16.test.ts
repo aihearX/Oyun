@@ -60,8 +60,9 @@ async function player(n: number, seen: string[]) {
   const progress: Record<number, { stars: number }> = {}; for (let i = 1; i <= n; i++) progress[i] = { stars: 2 };
   useStore.setState({ ftue: { v: 1, story: true, tours: seen }, progress: progress as never });
 }
-/** 8. bölümü yeni geçmiş, 7'ye kadarki her tanıtımı görmüş oyuncu: Canlı yarış ve Serbest yazı bekliyor */
-async function at8() { const { veteranTours } = await import('./features'); await player(8, veteranTours(7)); }
+/** 8. bölümü yeni geçmiş, 7'ye kadarki her tanıtımı görmüş 2.0 oyuncusu (Serbest yazı o zaman 8'deydi, görmedi; 2.1.0'da 6'ya indi):
+ *  Serbest yazı (6) ve Canlı yarış (8) bekliyor, bu sırayla */
+async function at8() { const { veteranTours } = await import('./features'); await player(8, veteranTours(7).filter((id) => id !== 'yazi')); }
 /** harita: dönüş sahnesi (`suruyor` / `bitti`) ve büyük "Bölüm N" düğmesi */
 function map(donus: string, onPlay: () => void = () => undefined) {
   document.querySelector('.map-screen')?.remove();
@@ -72,11 +73,11 @@ function map(donus: string, onPlay: () => void = () => undefined) {
 }
 
 describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü başlatmaz, tanıtım hemen gelir', () => {
-  it('Bölüm 9 sahne sürerken: bölüm başlamaz (1.1.0), sahne biter bitmez Canlı yarış gelir; Atla ile geçilince Serbest yazı, sonra bölüm', async () => {
+  it('Bölüm 9 sahne sürerken: bölüm başlamaz (1.1.0), sahne biter bitmez Serbest yazı gelir; Atla ile geçilince Canlı yarış, sonra bölüm', async () => {
     await at8();
     const { mapIntroQueue } = await import('./map-intro'); const { bolumBasliyor, levelGate } = await import('./Director'); const { useStore } = await import('../store');
     const { useCoach } = await import('./Coach');
-    expect(mapIntroQueue(8, useStore.getState().ftue)).toEqual(['race', 'yazi']);
+    expect(mapIntroQueue(8, useStore.getState().ftue)).toEqual(['yazi', 'race']);
     await director('result');
     dokun(); // "Haritaya dön"
     let played = 0;
@@ -90,17 +91,17 @@ describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü baş
     expect(await tourId()).toBeNull(); // dönüş sahnesi sürüyor
     await act(async () => { document.querySelector('.map-screen')!.setAttribute('data-donus', 'bitti'); });
     await tick(600);
-    expect(await tourId()).toBe('race');
+    expect(await tourId()).toBe('yazi');
     // tanıtım sürerken Bölüm dokunuşu tanıtımı bozmaz
     await act(async () => { dokun(play); });
     expect(played).toBe(0);
-    expect(await tourId()).toBe('race');
-    // Atla yalnız Canlı yarış'ı geçer; Serbest yazı hemen gelir
-    await act(async () => { useCoach.getState().end(true); });
-    expect(useStore.getState().ftue.tours).toContain('race');
-    expect(useStore.getState().ftue.tours).not.toContain('yazi');
-    await tick(1100);
     expect(await tourId()).toBe('yazi');
+    // Atla yalnız Serbest yazı'yı geçer; Canlı yarış hemen gelir
+    await act(async () => { useCoach.getState().end(true); });
+    expect(useStore.getState().ftue.tours).toContain('yazi');
+    expect(useStore.getState().ftue.tours).not.toContain('race');
+    await tick(1100);
+    expect(await tourId()).toBe('race');
     await act(async () => { useCoach.getState().end(false); });
     // hepsi dinlendi ya da atlandı: bölüm başlar
     await act(async () => { dokun(play); });
@@ -119,7 +120,7 @@ describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü baş
     await act(async () => { m.dispatchEvent(new Event('pointerdown', { bubbles: true })); m.setAttribute('data-donus', 'bitti'); });
     await act(async () => { m.dispatchEvent(new Event('pointerup', { bubbles: true })); });
     await tick(1100);
-    expect(await tourId()).toBe('race');
+    expect(await tourId()).toBe('yazi');
   }, 15_000);
 
   it('haritada bekleyen açılım tanıtımı dokunuş sakinliği beklemez; yalnız parmak ekrandayken başlamaz', async () => {
@@ -134,7 +135,7 @@ describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü baş
     expect(await tourId()).toBeNull(); // parmak ekranda
     await act(async () => { m.dispatchEvent(new Event('pointerup', { bubbles: true })); m.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
     await tick(1100);
-    expect(await tourId()).toBe('race');
+    expect(await tourId()).toBe('yazi');
   }, 15_000);
 
   it('sekme değiştirmeyen tanıtım (Canlı yarış kartı) açılır açılmaz karta düşen dokunuş Bölüm düğmesine geçmez (1.1.0)', async () => {
@@ -172,12 +173,12 @@ describe('(a) açılım tanıtımı bekliyorken Bölüm dokunuşu bölümü baş
 });
 
 describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
-  it('Takım Ligi tanıtımı atlanınca yalnız o geçilir (1.1.0); kayıt yeniden yüklenince de; Takım Akışı sırayla gelir', async () => {
+  it('Takım Ligi tanıtımı atlanınca yalnız o geçilir (1.1.0); kayıt yeniden yüklenince de; Serbest yazı ve Takım Akışı sırayla gelir', async () => {
     screen();
     const { veteranTours } = await import('./features'); const { startTour } = await import('./Director'); const { useCoach } = await import('./Coach');
     const { useStore } = await import('../store'); const { mapIntroQueue } = await import('./map-intro');
     await player(6, veteranTours(5));
-    expect(mapIntroQueue(6, useStore.getState().ftue)).toEqual(['tlig', 'akis']); // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde
+    expect(mapIntroQueue(6, useStore.getState().ftue)).toEqual(['tlig', 'yazi', 'akis']); // Mağaza 1.3.0 derleme 13'ten beri 1. bölümde; Serbest yazı 2.1.0'dan beri 6'da
     map('bitti');
     await director('map');
     await act(async () => { startTour('tlig', 'map'); });
@@ -186,6 +187,7 @@ describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
     expect(useCoach.getState().tour).toBeNull();
     expect(useStore.getState().ftue.tours).toContain('tlig');
     expect(useStore.getState().ftue.tours).not.toContain('akis');
+    expect(useStore.getState().ftue.tours).not.toContain('yazi');
     // yeni oturum: bellek sıfır, kayıt (odi-v1) yeniden yüklenir
     const { platformStorage } = await import('../platform');
     const kayit = await platformStorage.getItem('odi-v1');
@@ -196,13 +198,13 @@ describe('(b) Atla kalıcı: geçilen tanıtım yeni oturumda gelmez', () => {
     await useStore.persist.rehydrate();
     const f = useStore.getState().ftue;
     expect(f.tours).toContain('tlig');
-    expect(mapIntroQueue(6, f)).toEqual(['akis']);
+    expect(mapIntroQueue(6, f)).toEqual(['yazi', 'akis']);
     map('bitti');
     await director('map');
     await tick(1600);
-    expect(await tourId()).toBe('akis');
+    expect(await tourId()).toBe('yazi');
     // sonraki bölümde açılan yer bekleyenlerin arkasında; atlanan gelmez
-    expect(mapIntroQueue(7, f)).toEqual(['akis', 'events']);
+    expect(mapIntroQueue(7, f)).toEqual(['yazi', 'akis', 'events']);
   }, 20_000);
 });
 
@@ -246,12 +248,12 @@ describe('(c) Kamp\'ta Kamp tanıtımı atlanınca Kamp Görevleri aynı girişt
 });
 
 describe('(d) sonuç ekranının sözü haritada birebir', () => {
-  it('Bölüm 8: "Tüy Dede de anlatacak: Canlı yarış ve Serbest yazı"; hedef kutusu kapanınca ikisi sırayla gelir, başka tanıtım gelmez', async () => {
+  it('Bölüm 8: "Tüy Dede de anlatacak: Serbest yazı ve Canlı yarış"; hedef kutusu kapanınca ikisi sırayla gelir, başka tanıtım gelmez', async () => {
     await at8();
     const { mapIntroQueue, mapIntroView } = await import('./map-intro'); const { useStore } = await import('../store'); const { useCoach } = await import('./Coach');
     const q = mapIntroQueue(8, useStore.getState().ftue);
-    expect(q).toEqual(['race', 'yazi']);
-    expect(mapIntroView(q, { zones: [], grows: [{ zone: 'kanal', to: 2 }], treasures: [] })?.note).toBe('Tüy Dede de anlatacak: Canlı yarış ve Serbest yazı.');
+    expect(q).toEqual(['yazi', 'race']);
+    expect(mapIntroView(q, { zones: [], grows: [{ zone: 'kanal', to: 2 }], treasures: [] })?.note).toBe('Tüy Dede de anlatacak: Serbest yazı ve Canlı yarış.');
     await director('result');
     dokun();
     map('bitti');
@@ -261,10 +263,10 @@ describe('(d) sonuç ekranının sözü haritada birebir', () => {
     expect(await tourId()).toBeNull(); // "Hedefe ulaştın!" okunuyor
     await act(async () => { goal.removeAttribute('data-ulasildi'); });
     await tick(1100);
-    expect(await tourId()).toBe('race');
+    expect(await tourId()).toBe('yazi');
     await act(async () => { useCoach.getState().end(false); });
     await tick(1100);
-    expect(await tourId()).toBe('yazi');
+    expect(await tourId()).toBe('race');
     await act(async () => { useCoach.getState().end(false); });
     await tick(3200);
     expect(await tourId()).toBeNull();
@@ -274,17 +276,17 @@ describe('(d) sonuç ekranının sözü haritada birebir', () => {
   it('sınır yok (1.1.0): bekleyen eski tanıtım ve bu geçişin hepsi sözde, haritada sırayla gelir', async () => {
     const { veteranTours } = await import('./features'); const { useStore } = await import('../store'); const { useCoach } = await import('./Coach');
     const { mapIntroQueue } = await import('./map-intro');
-    // Takım Akışı Bölüm 6'dan beri bekliyor: önce o, sonra Canlı yarış ve Serbest yazı
+    // Takım Akışı Bölüm 6'dan beri bekliyor: önce o, sonra Canlı yarış (Serbest yazı 2.1.0'dan beri 6'da, görülmüş)
     await player(8, veteranTours(7).filter((id) => id !== 'akis'));
     const q = mapIntroQueue(8, useStore.getState().ftue);
-    expect(q).toEqual(['akis', 'race', 'yazi']);
+    expect(q).toEqual(['akis', 'race']);
     await director('result');
     dokun();
     map('bitti');
     await director('map');
     await tick(1100);
     expect(await tourId()).toBe('akis');
-    for (const id of ['race', 'yazi']) {
+    for (const id of ['race']) {
       await act(async () => { useCoach.getState().end(false); });
       await tick(1100);
       expect(await tourId()).toBe(id);

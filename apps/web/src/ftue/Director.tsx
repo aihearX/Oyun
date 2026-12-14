@@ -389,7 +389,7 @@ export function tourFor(id: string, route: string, goster = false): Tour | null 
   return { id, steps };
 }
 
-const TAB_ROUTES = ['map', 'today', 'camp', 'team', 'profile'];
+const TAB_ROUTES = ['map', 'today', 'camp', 'world', 'team', 'profile'];
 /** Mağaza turunda Ödül kutusu simgesi ve Mağaza girişi (kayıtlı ses yok; yazı) */
 export const ODUL_KUTUSU_YERI = 'Ödül kutun burada: etkinlik ve sıralama ödüllerin, arkadaş hediyelerin buraya gelir.';
 export const MAGAZA_YERI = 'Mağaza burada. Bölüm geçirten bir şey satılmaz; buradaki her şey oynayarak da kazanılır.';

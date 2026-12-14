@@ -4,7 +4,7 @@
  * Her cümle kodun bugün yaptığına göre yazıldı; dayanakları docs/yonetim/gizlilik.md "Kod karşılığı" tablosunda.
  * Kod değişirse (yeni veri, yeni süre, yeni hizmet sağlayıcı) bu dosya ve o tablo birlikte güncellenir.
  * Sayılar kodla eşleşir: `yasal.test.ts` sohbet (30 gün), şikâyet (90 gün), kod denemesi (90 gün), özel mesaj (500), yedek
- * (28 kopya = 7 gün), serbest yazı eşiği (8. bölüm), satın alma (10 yıl), çökme raporu (30 gün), geri bildirim (90 gün; saatte 5, günde 20; 500 karakter) değerlerini sunucu sabitleriyle karşılaştırır.
+ * (28 kopya = 7 gün), serbest yazı eşiği (6. bölüm), satın alma (10 yıl), çökme raporu (30 gün), geri bildirim (90 gün; saatte 5, günde 20; 500 karakter) değerlerini sunucu sabitleriyle karşılaştırır.
  */
 import type { Belge } from './yasal';
 
@@ -75,7 +75,7 @@ export const GIZLILIK_TR: Belge = {
     { t: 'h2', x: '5. Çocuklar ve sohbet güvenliği', id: 'cocuklar' },
     { t: 'ul', x: [
       'Oyun **13 yaş ve üzeri** içindir. 13 yaşından küçük bir kullanıcıya ait olduğunu öğrendiğimiz hesabı sileriz.',
-      'Serbest yazılı sohbet ve özel mesaj, oyunda **8 bölüm geçilene kadar kapalıdır**; o zamana kadar yalnızca hazır sözler ve tepkiler kullanılır. Bu kısıt kaldırılamaz.',
+      'Serbest yazılı sohbet ve özel mesaj, oyunda **6 bölüm geçilene kadar kapalıdır**; o zamana kadar yalnızca hazır sözler ve tepkiler kullanılır. Bu kısıt kaldırılamaz.',
       'Sohbette ve özel mesajlarda küfür süzgeci vardır; takma adlar ve takım adları da süzülür.',
       'Her oyuncu bir iletiyi ya da oyuncuyu **şikâyet edebilir** ve **engelleyebilir**. Üç farklı oyuncunun şikâyet ettiği ileti gizlenir ve gönderen 10 dakika sohbete yazamaz; bir gün içinde üç farklı oyuncunun şikâyet ettiği oyuncu bir süre mesaj gönderemez. Şikâyetleri inceler, gerekirse hesabın mesaj göndermesini uzun süre kapatırız.',
       'Özel mesajlar ve sohbet iletileri sunucumuzda saklanır ve uçtan uca şifreli değildir; kötüye kullanımı incelemek ve oyuncuları korumak için görebiliriz.',
@@ -185,7 +185,7 @@ export const GIZLILIK_EN: Belge = {
     { t: 'h2', x: '5. Children and chat safety', id: 'children' },
     { t: 'ul', x: [
       'The game is intended for players **aged 13 and over**. If we learn that an account belongs to a child under 13, we delete it.',
-      'Free-text chat and private messages stay **locked until 8 levels are cleared**; before that only preset phrases and reactions are available. This cannot be switched off.',
+      'Free-text chat and private messages stay **locked until 6 levels are cleared**; before that only preset phrases and reactions are available. This cannot be switched off.',
       'Chat and private messages pass a profanity filter; nicknames and team names are filtered too.',
       'Every player can **report** a message or a player and **block** players. A message reported by three different players is hidden and its sender cannot write in chat for 10 minutes; a player reported by three different players within a day cannot send messages for a while. We review reports and can disable an account\'s messaging for a long period.',
       'Private messages and chat messages are stored on our server and are not end-to-end encrypted; we can see them to review abuse and protect players.',

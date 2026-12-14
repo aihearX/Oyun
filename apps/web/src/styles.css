@@ -190,7 +190,7 @@ h2 { font-size:1.25rem; margin:0; line-height:1.2; font-weight:900; }
 
 /* alt sekme çubuğu: koyu cam, aktif sekme altın parıltılı */
 .with-tabs { padding-bottom:calc(var(--tabbar-h) + var(--sab) + 24px); }
-.tabbar { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width:480px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:linear-gradient(180deg, rgba(36,22,92,.96), rgba(16,9,44,.985)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:2px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:6px 4px calc(var(--sab) + 6px); z-index:45; box-shadow:0 -8px 24px rgba(5,2,20,.45); }
+.tabbar { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width:480px; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); background:linear-gradient(180deg, rgba(36,22,92,.96), rgba(16,9,44,.985)); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-top:2px solid rgba(255,255,255,.12); border-radius:22px 22px 0 0; padding:6px 4px calc(var(--sab) + 6px); z-index:45; box-shadow:0 -8px 24px rgba(5,2,20,.45); }
 .tab { position:relative; appearance:none; background:none; border:0; font:inherit; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0; border-radius:16px; color:var(--text-2); cursor:pointer; min-height:52px; transition:transform .12s; }
 .tab:active { transform:scale(.92); }
 .tab .ti { position:relative; display:flex; align-items:center; justify-content:center; height:28px; font-size:1.375rem; line-height:1; transition:transform .2s cubic-bezier(.2,1.6,.4,1); filter:saturate(.75); }
@@ -1233,6 +1233,7 @@ html.az-hareket .lazy-body { animation:none; opacity:1; }
 html.az-hareket .fade-in { animation:none; }
 @media (prefers-reduced-motion: reduce) { .fade-in { animation:none; } }
 .msg-name.linkish { font-size:inherit; padding:0; font-weight:800; }
+.msg-name .msg-team { color:var(--text-2); font-weight:700; }
 /* aynı anda gelen bildirimler üst üste binmesin: arkadaş/mesaj şeridi üstte, etkinlik şeridi onun altında */
 body:has(.fr-banner) .ev-notice { top:calc(var(--sat) + 88px); }
 

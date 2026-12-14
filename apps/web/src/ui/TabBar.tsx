@@ -1,11 +1,11 @@
 import { Icon, type IconName } from './icons';
 import { Art } from './art';
 
-export type Tab = 'map' | 'today' | 'camp' | 'team' | 'profile';
+export type Tab = 'map' | 'today' | 'camp' | 'world' | 'team' | 'profile';
 const TABS: { id: Tab; icon: IconName; label: string }[] = [
-  { id: 'map', icon: 'map', label: 'Harita' }, { id: 'today', icon: 'sun', label: 'Bugün' }, { id: 'camp', icon: 'tent', label: 'Kamp' }, { id: 'team', icon: 'team', label: 'Takım' }, { id: 'profile', icon: 'user', label: 'Profil' },
+  { id: 'map', icon: 'map', label: 'Harita' }, { id: 'today', icon: 'sun', label: 'Bugün' }, { id: 'camp', icon: 'tent', label: 'Kamp' }, { id: 'world', icon: 'globe', label: 'Dünya' }, { id: 'team', icon: 'team', label: 'Takım' }, { id: 'profile', icon: 'user', label: 'Profil' },
 ];
-/** Alt sekme çubuğu: Harita · Bugün · Kamp · Takım · Profil. Rozet: bekleyen ödül / okunmamış sayısı.
+/** Alt sekme çubuğu: Harita · Bugün · Kamp · Dünya · Takım · Profil (2.1.0: Dünya, herkesin sohbeti; hiç kilitlenmez, rozeti yok). Rozet: bekleyen ödül / okunmamış sayısı.
  *  Kilitli sekme (ilk deneyim): soluk + kilit; dokununca "Bölüm N'de açılır" (App gösterir). */
 export function TabBar({ active, onTab, badges = {}, locked = {} }: { active: Tab; onTab: (t: Tab) => void; badges?: Partial<Record<Tab, number>>; locked?: Partial<Record<Tab, string | undefined>> }) {
   return (

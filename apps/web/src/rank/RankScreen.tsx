@@ -10,6 +10,7 @@ import { OdiAvatar } from '../ui/OdiAvatar';
 import { hatKey } from '../screens/team/TeamMembers';
 import { openProfile } from '../friends/state';
 import { openTeamProfile } from '../screens/team/apply';
+import { useCodes } from '../codes/Codes';
 import './rank.css';
 
 /**
@@ -31,6 +32,8 @@ export function RankScreen({ onBack }: { onBack: () => void }) {
 
 /** tablo görünümü (Profil › Sıralama ekranı ve Takım › Sıralama sekmesi) */
 export function RankView({ team: teamStart }: { team?: boolean }) {
+  // 2.1.0: yönetici hesapları kişisel sıralamaya girmez (sunucu ADMIN_IDS_SQL); "bir bölüm geç" yerine nedenini söyle
+  const isAdmin = useCodes((x) => !!x.server?.isAdmin);
   const [team, setTeam] = useState(teamStart ?? last.team);
   const [board, setBoard] = useState<Record<'p' | 't', RankBoardId>>(last.board);
   const [scope, setScope] = useState<RankScope>(last.scope);
@@ -96,7 +99,7 @@ export function RankView({ team: teamStart }: { team?: boolean }) {
       )}
       {shown && !meInList && (
         <div className="rank-me" data-testid="benim-siram">
-          {shown.me ? <Row r={shown.me} team={team} unit={def.unit} pinned /> : <div className="rank-row pinned none"><span className="rr-rank">–</span><span className="grow">{team ? 'Takımın henüz bu tabloda değil' : 'Henüz bu tabloda değilsin'}</span><small className="muted">{def.weekly ? 'bu hafta oyna, katıl' : 'bir bölüm geç'}</small></div>}
+          {shown.me ? <Row r={shown.me} team={team} unit={def.unit} pinned /> : <div className="rank-row pinned none"><span className="rr-rank">–</span><span className="grow">{team ? 'Takımın henüz bu tabloda değil' : isAdmin ? 'Yönetici hesapları sıralamada gösterilmez' : 'Henüz bu tabloda değilsin'}</span><small className="muted">{!team && isAdmin ? '' : def.weekly ? 'bu hafta oyna, katıl' : 'bir bölüm geç'}</small></div>}
         </div>
       )}
       {info && <InfoSheet onClose={() => setInfo(false)} team={team} />}
