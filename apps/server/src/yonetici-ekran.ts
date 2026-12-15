@@ -70,7 +70,7 @@ const REPORTS_SQL = `SELECT target, reporter, msg_id, reason, at FROM player_rep
 
 function roomName(app: App, room: string): string {
   if (room.startsWith('takim:')) return `Takım: ${app.db.get<{ name: string }>('SELECT name FROM teams WHERE id = ?', room.slice(6))?.name ?? 'silinmiş takım'}`;
-  return room === 'genel' ? 'Genel sohbet' : room;
+  return room === 'genel' ? 'Dünya' : room; // 2.1.0: genel oda alt menüdeki Dünya sekmesi
 }
 
 interface DmRow { id: string; from_id: string; to_id: string; text: string; kind: string; at: number; deleted: number }

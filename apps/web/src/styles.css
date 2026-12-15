@@ -1259,6 +1259,11 @@ body:has(.fr-banner) .ev-notice { top:calc(var(--sat) + 88px); }
 .team-screen:has(.team-body > .chat) .subtabs-wrap { flex:none; } .team-screen:has(.team-body > .chat) .subtabs { padding-bottom:4px; }
 .team-screen:has(.team-body > .chat) .st-ok { bottom:4px; }
 .chat > * { flex-shrink:0; } .chat > .chat-box { flex-shrink:1; }
+/* 2.1.1 Dünya sekmesi: Takım sohbeti gibi ekrana sabit; mesaj listesi kalan yeri doldurur, yazı kutusu hep sekme çubuğunun hemen üstünde
+   (2.1.0'da sabit yükseklikli kutu iOS'ta yazı kutusunu sekme çubuğunun altına itiyordu, görmek için kaydırmak gerekiyordu) */
+.screen.world-screen { height:100%; min-height:0; gap:10px; padding-bottom:calc(var(--tabbar-h) + var(--sab) + 10px); }
+.screen.world-screen > .chat { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+.screen.world-screen .chat-box { flex:1 1 auto; height:auto; min-height:120px; }
 /* sohbetin üst satırı: çevrimiçiler + tam ekran düğmesi */
 .chat-top { display:flex; align-items:center; gap:6px; min-width:0; }
 .chat-top > .online-row { flex:1 1 auto; } .chat-top > .online-row small { min-width:0; overflow:hidden; text-overflow:ellipsis; }
@@ -1274,7 +1279,7 @@ html:has(.team-screen .chat.full) .tabbar { display:none; }
 html.kb-open .chat .chat-top { display:none; }
 /* klavye açık: sekme çubuğu gizlenir, alt pay klavye kadar; takım başlığı ve hızlı tepkiler yer açar */
 html.kb-open .tabbar { display:none; }
-html.kb-open .team-screen:has(.team-body > .chat), html.kb-open .screen.chat-screen { padding-bottom:calc(var(--kb) + 8px); }
+html.kb-open .team-screen:has(.team-body > .chat), html.kb-open .screen.chat-screen, html.kb-open .screen.world-screen { padding-bottom:calc(var(--kb) + 8px); }
 html.kb-open .team-screen:has(.team-body > .chat) .team-head, html.kb-open .team-screen:has(.team-body > .chat) .war-warn, html.kb-open .chat .quick-row { display:none; }
 html.kb-open .with-tabs { padding-bottom:calc(var(--kb) + 16px); }
 .sheet-wrap { padding-bottom:var(--kb); }

@@ -177,7 +177,6 @@ function FriendList({ raceReady, onFind }: { raceReady: boolean; onFind: () => v
       {/* YN-140 (OT-takim-kaptani-25): silinen hesap listeden sessizce çıkıyordu; gizlilik gereği ondan ad ya da sayı tutulmaz, satır sabit */}
       <p className="muted small-note fr-sub" data-testid="silinen-hesap-notu">Hesabını silen oyuncular arkadaş listenden kendiliğinden çıkar.</p>
       <div className="fr-foot">
-        <button className="linkish" onClick={() => nav.open({ name: 'chat', room: 'genel', title: 'Genel sohbet' })}><Art e="🌍" size="1.15em" className="art-inline" /> Genel sohbet</button>
         <button className="linkish" onClick={() => setBlocked(true)}><Art e="🚫" size="1.15em" className="art-inline" /> Engellenenler</button>
       </div>
       {blocked && <BlockedSheet onClose={() => setBlocked(false)} />}

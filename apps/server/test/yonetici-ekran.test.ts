@@ -96,7 +96,7 @@ describe('yönetici ekranı: oyuncular, mesajlar, şikâyetler, hediye', () => {
     const p1 = await adm.call('admin.messages', { id: a.me!.id });
     expect(p1.messages.length).toBe(ADMIN_PAGE);
     expect(p1.hasMore).toBe(true);
-    expect(p1.messages[0]).toMatchObject({ kind: 'sohbet', text: 'herkese merhaba', fromName: 'Ayşe', room: 'Genel sohbet' });
+    expect(p1.messages[0]).toMatchObject({ kind: 'sohbet', text: 'herkese merhaba', fromName: 'Ayşe', room: 'Dünya' });
     expect(p1.messages[1]).toMatchObject({ kind: 'dm', text: 'selam Ayşe', fromName: 'Bora', toName: 'Ayşe' });
     const p2 = await adm.call('admin.messages', { id: a.me!.id, before: p1.messages.at(-1)!.at });
     expect(p2.messages.length).toBe(ADMIN_PAGE + 2 + 2 - ADMIN_PAGE);
