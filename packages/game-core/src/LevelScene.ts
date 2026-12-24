@@ -9,6 +9,7 @@ import { TouchInput } from './input';
 import { flash, floatText, tapToStart, COLORS, banner, endCard } from './ui';
 import { prefersReducedMotion, setFlashPolicy } from './render/flash';
 import { setHighVisibility } from './render/quality';
+import { AKICI_DEGIL, gfxOlay, yeniOlcum } from './gfx-ayar';
 import { zeminKonturu, type KonturCizgi } from './render/kontur';
 import { remedyName } from './play/remedy';
 import { sfx, unlock, setSoundsEnabled, music, beatClock } from './audio';
@@ -80,8 +81,10 @@ export class LevelScene extends Phaser.Scene {
   private revirStart = false;
   private pendingEdges: { pressed: boolean; released: boolean; swipeDown: boolean; swipeX: number } = { pressed: false, released: false, swipeDown: false, swipeX: 0 };
   private resultSent = false; private lastWall = 0; private chargeFrom = -1; private summaryDone = 0; private cues = new Map<number, number>(); private cueAt = -9;
-  /** görsel kalite: gerçek cihazda kare hızı 2 sn boyunca ~45'in altında kalırsa 'low'a iner (bot/harness'te ölçülmez) */
+  /** görsel kalite: gerçek cihazda kare hızı 2 sn boyunca 50'nin altında kalırsa 'low'a iner (bot/harness'te ölçülmez) */
   quality: 'high' | 'low' = 'high'; private perfMs = 0; private perfN = 0; private perfLast = 0;
+  /** 2.1.2 keskinlik öğrenmesi (gfx-ayar.ts): bu bölümün ölçüm penceresi durumu; bölüm bitince/kapanınca bir kez kapanır */
+  private gfx = yeniOlcum(); private gfxKapandi = false; private perfBasla = 0;
 
   constructor() { super('level'); }
 
@@ -183,6 +186,8 @@ export class LevelScene extends Phaser.Scene {
     // oyun yok edilince 'shutdown' gelmez, yalnız 'destroy': kanca yok edilen sahneyi (ve oyununu) bir sonraki bölüme kadar tutmasın
     const unhook = () => { const g = globalThis as unknown as { __odiScene?: LevelScene }; if (g.__odiScene === this) g.__odiScene = undefined; };
     this.events.once('shutdown', unhook); this.events.once('destroy', unhook);
+    // keskinlik öğrenmesi: bölüm bitmeden kapatılsa da (Çık, yeniden dene, uygulama arka plana) ölçülen kısım sayılır
+    const gfxKapat = () => this.gfxBitti(); this.events.once('shutdown', gfxKapat); this.events.once('destroy', gfxKapat);
   }
 
   override update(_t: number, dtMs: number) {
@@ -553,17 +558,32 @@ export class LevelScene extends Phaser.Scene {
     this.opts = { ...this.opts, timeScale: ts }; this.time.timeScale = ts; this.tweens.timeScale = ts;
     for (const o of this.children.list) if (o instanceof Phaser.GameObjects.Particles.ParticleEmitter) o.timeScale = ts;
   }
-  /** kare hızı bekçisi: oyuncu oyununda, başladıktan 1,5 sn sonra 2 sn'lik pencerelerle ölçer; ortalama < 45 fps ise kaliteyi düşürür */
+  /**
+   * kare hızı bekçisi: oyuncu oyununda, başladıktan 1,5 sn sonra 2 sn'lik pencerelerle ölçer. Bölüm saniyede en çok ~60 kare çizer
+   * (kare-hizi.ts); ortalama 50'nin altındaysa telefon yetişemiyor demektir: efektler hemen azalır, pencere sonuçları keskinlik
+   * öğrenmesine gider (gfx-ayar.ts: art arda takılırsa sonraki bölümler daha düşük keskinlikte açılır).
+   */
   private watchPerf() {
-    if (this.opts.bot || this.sim.t < 1.5 || this.quality === 'low') return;
-    // Phaser düşük kare hızında deltayı kırpar: gerçek süre duvar saatinden
-    const now = performance.now(); const gap = now - this.perfLast; this.perfLast = now;
-    // ilk kare ya da duraklatma/sekme değişimi sonrası (tek karede 250 ms+): pencereyi yeniden başlat
-    if (!this.perfMs || gap > 250) { this.perfMs = now; this.perfN = 0; return; }
+    if (this.opts.bot || this.opts.renderScale || this.gfxKapandi) return;
+    // Phaser düşük kare hızında deltayı kırpar (oyun saati yavaşlar): bekleme de ölçüm de duvar saatinden. 2.1.2: eskiden oyun saatinin
+    // 1,5 sn'sini bekliyordu; saniyede 4-5 kare çizen telefonda bu 10 sn'yi aşıyordu
+    const now = performance.now(); if (!this.perfBasla) this.perfBasla = now;
+    if (now - this.perfBasla < 1500) return;
+    const gap = now - this.perfLast; this.perfLast = now;
+    // ilk kare ya da duraklatma/sekme değişimi sonrası (tek karede 1 sn+): pencereyi yeniden başlat. 2.1.2: eşik 250 ms'ydi; çok zayıf
+    // telefonda (saniyede 4-5 kare) her kare 250 ms'yi aştığından pencere hiç dolmuyor, kalite hiç düşmüyordu
+    if (!this.perfMs || gap > 1000) { this.perfMs = now; this.perfN = 0; return; }
     this.perfN++; const span = now - this.perfMs;
     if (span < 2000) return;
     const fps = (this.perfN * 1000) / span; this.perfMs = now; this.perfN = 0;
-    if (fps < 45) this.setQuality('low');
+    if (fps < AKICI_DEGIL) this.setQuality('low');
+    gfxOlay(this.gfx, { tur: 'pencere', fps });
+  }
+  /** keskinlik öğrenmesi: bölüm bitti ya da kapandı (bir kez) */
+  private gfxBitti() {
+    if (this.gfxKapandi) return; this.gfxKapandi = true;
+    if (this.opts?.bot || this.opts?.renderScale) return;
+    gfxOlay(this.gfx, { tur: 'bitti' });
   }
   /** görsel kaliteyi değiştir (oynanışa etkisi yok): arka plan ışık/sis/parçacıkları ve efekt yoğunluğu */
   setQuality(q: 'high' | 'low') {
@@ -671,6 +691,7 @@ export class LevelScene extends Phaser.Scene {
   }
   finish() {
     if (this.state.finished || !this.state.started) return; this.state.finished = true; this.sim.finished = true;
+    this.gfxBitti();
     this.endTutorial(false); this.hud.setCombo(0, 1); this.hud.toast('', 0); this.race?.finished(true);
     const r = this.withJuice(this.result(true));
     sfx.win(); music('zafer', 0.4); flash(this, 0x8ef0b0, 0.35, 400); this.syncHero(); this.emit({ type: 'haptic', kind: 'success' });
@@ -678,7 +699,7 @@ export class LevelScene extends Phaser.Scene {
     this.sendResult('levelComplete', r);
   }
   fail(reason: string) {
-    if (this.state.finished) return; this.state.finished = true; this.endTutorial(false); this.hud.setCombo(0, 1); this.hud.toast('', 0); this.race?.finished(false);
+    if (this.state.finished) return; this.state.finished = true; this.gfxBitti(); this.endTutorial(false); this.hud.setCombo(0, 1); this.hud.toast('', 0); this.race?.finished(false);
     this.syncHud(); const r = this.withJuice(this.result(false)); sfx.gameOver(); music(null, 1.2); this.emit({ type: 'haptic', kind: 'error' });
     const pct = this.pct();
     // boss bölümünde kapı yok: pct canavarın yitirdiği güç; sonuç ekranıyla aynı cümle (meta progress.ts nextGoal)

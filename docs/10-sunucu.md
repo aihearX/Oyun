@@ -378,6 +378,7 @@ sudo systemctl start odi
 - Kodları kurucuya **tek tek, kişiye özel** verin (ör. özel mesajla). Kurucu, oyunda Profil › Kod gir'e yazar.
 - Kurucu sayısı parametredir: `--adet N` (1–500). Gerekirse sonradan yeniden üretilir; kullanılmayan kod `kapat KOD` ile kapatılır.
 - `npm run kod -- kurucular`: kaç kurucu var, kaçı listede görünmeyi seçti (ad yazılmaz).
+- `npm run kod -- siralama ARKADAŞ-KODU [--kaldir]` (2.1.2): yönetici hesabını sıralamada gösterir ya da yeniden gizler. Görünen yönetici haftalık sıralama ödülü almaz, takım toplamına girmez; açılırken gerçek ilerlemesi bölüm tablosuna bir kez yazılır.
 
 **Hata Avcısı unvanı:**
 

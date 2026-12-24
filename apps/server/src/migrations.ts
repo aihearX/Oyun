@@ -188,6 +188,10 @@ export const MIGRATIONS: Migration[] = [
     addColumn(db, 'players', 'gelisim_days', 'INTEGER NOT NULL DEFAULT 0');
     addColumn(db, 'players', 'gelisim_paid', 'INTEGER NOT NULL DEFAULT 0');
   } },
+  // 2.1.2: yönetici hesabı isterse sıralamada görünür (codes.ts RANK_GIZLI_IDS_SQL, `npm run kod -- siralama`); varsayılan gizli
+  { name: 'yonetici-siralama', up: (db) => {
+    if (db.prepare("SELECT 1 AS x FROM sqlite_master WHERE type = 'table' AND name = 'player_flags'").get()) addColumn(db, 'player_flags', 'sirala', 'INTEGER NOT NULL DEFAULT 0');
+  } },
 ];
 
 /** eski satın alma hediyesi metni: "‹ad› takıma hediye gönderdi (‹ürün›)" */

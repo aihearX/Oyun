@@ -153,7 +153,7 @@ export function createHeroView(s: Phaser.Scene, cosmetic: { color?: number; hat?
   const breathText = s.add.text(0, 0, '', { fontFamily: FONT, fontSize: `${Math.round(15 * k0)}px`, fontStyle: '900', color: '#e9fffd', stroke: '#140c35', strokeThickness: Math.round(5 * k0), resolution: Math.max(1, Math.min(3, s.cameras.main.zoom || 1)), padding: { x: 3, y: 3 } })
     .setOrigin(0.5, 1).setDepth(30).setVisible(false);
   let introLeft = o.breathIntro ? 4 : 0; let lastT = -1;
-  let shield = -1; let pose: RD.HeroPose | '' = '';
+  let shield = -1; let pose: RD.HeroPose | '' = ''; let roped = false;
   const handle: HeroHandle = { get x() { return hv.root.x; }, get y() { return hv.root.y; }, get sprite() { return hv.root; } };
   return {
     hero: handle,
@@ -166,7 +166,8 @@ export function createHeroView(s: Phaser.Scene, cosmetic: { color?: number; hat?
       if ((h.shield > 0 ? 1 : 0) !== shield) { shield = h.shield > 0 ? 1 : 0; hv.setShield(shield === 1); }
       hv.setCharge(h.charge ?? 0);
       const cy = h.y - 24 * h.g;
-      rope.clear(); if (h.hook) { rope.lineStyle(2.5, 0xfff6e5, 0.9); rope.beginPath(); rope.moveTo(h.hook.x, h.hook.y + 8); rope.lineTo(h.x, cy); rope.strokePath(); }
+      // ip yalnız kancadayken çizilir; boştayken her karede boş Graphics temizlenmez (2.1.2)
+      if (h.hook) { rope.clear(); rope.lineStyle(2.5, 0xfff6e5, 0.9); rope.beginPath(); rope.moveTo(h.hook.x, h.hook.y + 8); rope.lineTo(h.x, cy); rope.strokePath(); roped = true; } else if (roped) { rope.clear(); roped = false; }
       const breath = h.water && h.breath < h.breathMax - 0.05; breathBar.setVisible(breath);
       if (breath) drawBreath(h.x, cy - 54, Math.max(0, h.breath / h.breathMax), h.breath < 2);
       const dt = lastT < 0 ? 0 : Math.max(0, Math.min(0.1, h.t - lastT)); lastT = h.t;

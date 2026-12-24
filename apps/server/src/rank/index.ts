@@ -14,7 +14,7 @@ import { postCard, systemMessage, teamRoom } from '../chat';
 import { dayKey, weekInfo, DAY_MS, WEEK_MS } from '../time';
 import { feedShareOn, metric } from '../comm/settings';
 import { seasonTable } from '../teamrace/league';
-import { ADMIN_FLAG_IDS_SQL, ADMIN_IDS_SQL, isAdmin } from '../codes';
+import { ADMIN_FLAG_IDS_SQL, ADMIN_IDS_SQL, RANK_GIZLI_IDS_SQL, isAdmin, siralamada } from '../codes';
 
 export const RANK_SCHEMA = `
 CREATE TABLE IF NOT EXISTS rank_level(player_id TEXT NOT NULL, level INTEGER NOT NULL, stars INTEGER NOT NULL, PRIMARY KEY(player_id, level));
@@ -40,7 +40,7 @@ function rankList(list: Entry[]): Ranked[] {
 const P = RANK_RULES.power;
 interface PRow { id: string; name: string; color: number; hat: string; team_id: string | null; tname: string | null; v: number }
 const playerRows = (app: App, sql: string, ...args: (string | number)[]) =>
-  app.db.all<PRow>(`SELECT p.id, p.name, p.color, p.hat, p.team_id, t.name AS tname, x.v FROM (${sql}) x JOIN players p ON p.id = x.id LEFT JOIN teams t ON t.id = p.team_id WHERE x.v > 0 AND p.id NOT IN (${ADMIN_IDS_SQL})`, ...args)
+  app.db.all<PRow>(`SELECT p.id, p.name, p.color, p.hat, p.team_id, t.name AS tname, x.v FROM (${sql}) x JOIN players p ON p.id = x.id LEFT JOIN teams t ON t.id = p.team_id WHERE x.v > 0 AND p.id NOT IN (${RANK_GIZLI_IDS_SQL})`, ...args)
     .map((r): Entry => ({ id: r.id, value: r.v, name: r.name, color: r.color, hat: r.hat, teamId: r.team_id, teamName: r.tname }));
 
 /**
@@ -51,7 +51,7 @@ const POWER_SQL = `SELECT p.id, (COALESCE(l.st, 0) * ${P.star} + COALESCE(l.n, 0
   FROM players p
   JOIN (SELECT player_id, SUM(stars) AS st, COUNT(*) AS n FROM rank_level GROUP BY player_id) l ON l.player_id = p.id
   LEFT JOIN (SELECT a.player_id, SUM(a.correct) AS dq FROM dq_answers a JOIN dq d ON d.team_id = a.team_id AND d.day = a.day AND d.revealed = 1 GROUP BY a.player_id) q ON q.player_id = p.id`;
-const DQ_WEEK_SQL = `SELECT a.player_id AS id, SUM(a.correct) AS v FROM dq_answers a JOIN dq d ON d.team_id = a.team_id AND d.day = a.day AND d.revealed = 1 WHERE d.week = ? AND a.player_id NOT IN (${ADMIN_IDS_SQL}) GROUP BY a.player_id`;
+const DQ_WEEK_SQL = `SELECT a.player_id AS id, SUM(a.correct) AS v FROM dq_answers a JOIN dq d ON d.team_id = a.team_id AND d.day = a.day AND d.revealed = 1 WHERE d.week = ? AND a.player_id NOT IN (${RANK_GIZLI_IDS_SQL}) GROUP BY a.player_id`;
 
 function compute(app: App, board: RankBoardId, week: string): Entry[] {
   switch (board) {
@@ -98,8 +98,10 @@ export const boardValue = (app: App, board: RankBoardId, id: string): number => 
 
 // ------------------------------------------------------------------ olaylar (yalnızca doğrulanmış)
 /** progress.submit (aynı runId ikinci kez gelmez): doğrulanmış bölüm/yıldız, haftalık yeni yıldız, nota (günlük sınır), yarış birinciliği */
-export function rankOnRun(app: App, pid: string, d: { level: number; completed: boolean; stars: number; coins: number }, raceWin: boolean): void {
-  if (isAdmin(app, pid)) return; // yönetici hesabı rekabet tablolarına girmez
+export function rankOnRun(app: App, pid: string, d: { level: number; completed: boolean; stars: number; coins: number }, raceWin: boolean, prevHighest?: number): void {
+  // yönetici hesabı rekabet tablolarına girmez; sıralamada görünmesi açılan yönetici (2.1.2) girer, ama "her şey açık" modunda gerçek
+  // ilerlemesinin ötesinde oynadığı bölüm sayılmaz (normal oyuncu o bölümü oynayamazdı)
+  if (isAdmin(app, pid) && (!siralamada(app, pid) || (prevHighest !== undefined && d.level > prevHighest))) return;
   const week = app.week().key; const day = dayKey(app.now());
   let starGain = 0;
   if (d.completed && d.stars > 0) {

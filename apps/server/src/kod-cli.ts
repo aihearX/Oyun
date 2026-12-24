@@ -16,13 +16,14 @@
  *   avci --adet N                          → N tek kullanımlık Hata Avcısı unvan kodu (AVCI-XXXX-XXXX)
  *   unvan ARKADAŞ-KODU hata-avcisi [--kaldir] → unvanı doğrudan ver / geri al (yönetim kaydına yazılır)
  *   kurucular                              → kurucu sayısı (kaçı Kurucular ekranında görünmeyi seçti); ad yazılmaz
+ *   siralama ARKADAŞ-KODU [--kaldir]       → yönetici hesabını sıralamada göster / yeniden gizle (2.1.2; ödül almaz, takım toplamına girmez)
  * Veritabanı: ODI_DB (yoksa apps/server/data/odi.sqlite). Tarihler İstanbul saatiyle; bitiş günü dahildir.
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CODE_PATTERN, COMM_RULES, FEEDBACK_TOPIC_LABEL, normalizeCode, ROZETLER, SOCIAL_LIMITS } from '@odi/shared';
 import { App, OdiError, type ServerConfig } from './app';
-import { createCode, createRozetCodes, hashAdminCode, listCodes, rewardText, rozetVer, setCodeActive } from './codes';
+import { createCode, createRozetCodes, hashAdminCode, listCodes, rewardText, rozetVer, setCodeActive, siralamaGoster } from './codes';
 import { isRozetId, kurucuSayisi } from './rozet';
 import { crashDetails } from './hata';
 import { feedbackList } from './geribildirim';
@@ -135,11 +136,16 @@ async function main(): Promise<void> {
       const kaldir = argv.includes('--kaldir');
       const c = app.run(() => rozetVer(app, h.id, r, kaldir));
       console.log(c ? `✓ ${h.ad}: ${ROZETLER[r].ad} ${kaldir ? 'geri alındı' : 'verildi'} (yönetim kaydında)` : `${h.ad}: değişiklik yok (${kaldir ? 'unvan zaten yok' : 'unvan zaten var'})`);
+    } else if (cmd === 'siralama') {
+      const h = hesapBul(app, argv[1] ?? ''); if (!h || h.silindi) throw new Error('bu arkadaş koduyla (silinmemiş) hesap yok');
+      const kaldir = argv.includes('--kaldir');
+      const c = app.run(() => siralamaGoster(app, h.id, !kaldir));
+      console.log(c ? `✓ ${h.ad}: sıralamada ${kaldir ? 'artık gizli' : 'görünüyor (geçtiği bölümler bölüm tablosuna yazıldı)'}` : `${h.ad}: değişiklik yok (zaten ${kaldir ? 'gizli' : 'görünüyor'})`);
     } else if (cmd === 'kurucular') {
       const k = kurucuSayisi(app);
       console.log(`${k.toplam} Kurucu Yolcu · ${k.listede} kişi Kurucular ekranında görünmeyi seçti`);
     } else {
-      console.log('Kullanım: npm run kod -- ekle KOD [--jeton N] [--kristal N] [--kalkan N] [--kozmetik a,b] [--m5 N] [--m60 N] [--s8 N] [--max N] [--baslangic YYYY-AA-GG] [--bitis YYYY-AA-GG] [--not "metin"] | liste | kapat KOD | ac KOD | ozet | hesap ARKADAŞ-KODU | hesap-sil ARKADAŞ-KODU --onay | sikayetler [--gun 7] | sustur ARKADAŞ-KODU --gun N | cokme [--gun 7] | geribildirim [--gun 7] | kurucu --adet N | avci --adet N | unvan ARKADAŞ-KODU hata-avcisi [--kaldir] | kurucular');
+      console.log('Kullanım: npm run kod -- ekle KOD [--jeton N] [--kristal N] [--kalkan N] [--kozmetik a,b] [--m5 N] [--m60 N] [--s8 N] [--max N] [--baslangic YYYY-AA-GG] [--bitis YYYY-AA-GG] [--not "metin"] | liste | kapat KOD | ac KOD | ozet | hesap ARKADAŞ-KODU | hesap-sil ARKADAŞ-KODU --onay | sikayetler [--gun 7] | sustur ARKADAŞ-KODU --gun N | cokme [--gun 7] | geribildirim [--gun 7] | kurucu --adet N | avci --adet N | unvan ARKADAŞ-KODU hata-avcisi [--kaldir] | kurucular | siralama ARKADAŞ-KODU [--kaldir]');
     }
   } finally { app.close(); }
 }

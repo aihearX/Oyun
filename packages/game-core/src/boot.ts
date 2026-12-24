@@ -4,6 +4,8 @@ import { LevelScene } from './LevelScene';
 import { createGame } from './teardown';
 import { setSoundsEnabled } from './audio';
 import { levelView, levelZoom, ZOOM_MAX, ZOOM_MAX_SHOT, type ViewSize } from './view';
+import { kareSiniriTak } from './kare-hizi';
+import { gfxBolumAcildi, gfxTavan } from './gfx-ayar';
 
 /** Bir bölümü verilen DOM ebeveyninde başlatır. Tek sahne, tek Phaser.Game; kapatınca tamamen yok edilir. */
 export function startLevel(parent: HTMLElement | string, opts: LevelOptions): LevelHandle {
@@ -19,7 +21,10 @@ export function startLevel(parent: HTMLElement | string, opts: LevelOptions): Le
   // çözünürlükte üretilir — view.ts ZOOM_MAX); bot/harness 1 (yazılım GL'de hız); renderScale (harness/pazarlama çekimi) oranı zorlar (1–3).
   // Yakınlaştırma açılışta sabitlenir; sonraki boyut değişimlerinde yalnız görünüm değişir.
   const ratio = opts.renderScale ? Math.max(1, Math.min(3, opts.renderScale)) : opts.bot ? 1 : Math.max(1, Math.min(4, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-  const zoom = levelZoom(c0.w, c0.h, view, ratio, opts.renderScale ? ZOOM_MAX_SHOT : ZOOM_MAX);
+  // 2.1.2: bu cihazın öğrenilmiş keskinlik tavanı (gfx-ayar.ts; telefon akıcı çizemediyse 2'nin altı). Bot/harness ve çekim ölçeği öğrenmez.
+  const ogren = !opts.bot && !opts.renderScale;
+  const tavan = ogren ? Math.min(ZOOM_MAX, gfxTavan(gfxBolumAcildi())) : ZOOM_MAX;
+  const zoom = levelZoom(c0.w, c0.h, view, ratio, opts.renderScale ? ZOOM_MAX_SHOT : tavan);
   const px = (v: ViewSize) => ({ w: Math.round(v.w * zoom), h: Math.round(v.h * zoom) });
   const g0 = px(view);
   const { game, destroy: kill } = createGame({
@@ -30,7 +35,8 @@ export function startLevel(parent: HTMLElement | string, opts: LevelOptions): Le
     fps: { target: 60, min: opts.bot ? 10 : 30 },
     disablePreFX: true, disablePostFX: true, // kullanılmayan FX boru hatlarının gizli çizim hedefleri (bellek)
     scene: [LevelScene],
-    callbacks: { preBoot: (g) => { g.registry.set('opts', opts); g.registry.set('dpr', zoom); } },
+    // 2.1.2: saniyede en çok ~60 kare (90/120 Hz ekranlı telefonlarda takılma; kare-hizi.ts). Bot/harness zamanlaması değişmesin diye yalnız oyuncu oyununda.
+    callbacks: { preBoot: (g) => { g.registry.set('opts', opts); g.registry.set('dpr', zoom); }, postBoot: (g) => { if (!opts.bot) kareSiniriTak(g); } },
   });
   // ebeveyn boyutu değişince (döndürme, tarayıcı penceresi, çekim aracının görünüm değişimi) görünüm yeniden hesaplanır;
   // güvenli alan payı da değişmiş olabilir (geç gelen yerel inset): sahne kendisi bakar, değişen yoksa bir şey yapmaz

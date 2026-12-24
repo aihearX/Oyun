@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS promo_codes(code TEXT PRIMARY KEY, rewards TEXT NOT N
 CREATE TABLE IF NOT EXISTS promo_uses(code TEXT NOT NULL, player_id TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(code, player_id));
 CREATE TABLE IF NOT EXISTS promo_log(at INTEGER NOT NULL, player_id TEXT NOT NULL, ip TEXT NOT NULL DEFAULT '', code TEXT NOT NULL DEFAULT '', result TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS promo_log_at ON promo_log(at);
-CREATE TABLE IF NOT EXISTS player_flags(player_id TEXT PRIMARY KEY, admin INTEGER NOT NULL DEFAULT 0, admin_on INTEGER NOT NULL DEFAULT 0, admin_at INTEGER);
+CREATE TABLE IF NOT EXISTS player_flags(player_id TEXT PRIMARY KEY, admin INTEGER NOT NULL DEFAULT 0, admin_on INTEGER NOT NULL DEFAULT 0, admin_at INTEGER, sirala INTEGER NOT NULL DEFAULT 0);
 `;
 
 /** varsayılan yönetici kodu özeti (scrypt, N=16384 r=8 p=1, 32 bayt). Düz metin depoda yoktur; değiştirmek için ODI_ADMIN_CODE_HASH. */
@@ -49,6 +49,32 @@ export function checkAdminCode(app: App, code: string): boolean {
 export const ADMIN_FLAG_IDS_SQL = 'SELECT player_id FROM player_flags WHERE admin = 1';
 /** bireysel rekabet tablolarından ve ödüllerden çıkarılanlar: yönetici hesapları + silinmiş hesaplar (account.ts) */
 export const ADMIN_IDS_SQL = `${ADMIN_FLAG_IDS_SQL} UNION SELECT player_id FROM deleted_players`;
+/**
+ * bireysel SIRALAMA tablolarında gösterilmeyenler (2.1.2): yönetici hesapları (sıralamada görünmesi açılanlar hariç: `player_flags.sirala`,
+ * `npm run kod -- siralama ARKADAŞ-KODU`) + silinmiş hesaplar. Görünen yönetici yine haftalık sıralama ödülü almaz, kurucu sayılmaz,
+ * takım toplamlarından çıkarılır (ADMIN_IDS_SQL / ADMIN_FLAG_IDS_SQL aynen).
+ */
+export const RANK_GIZLI_IDS_SQL = 'SELECT player_id FROM player_flags WHERE admin = 1 AND sirala = 0 UNION SELECT player_id FROM deleted_players';
+export const siralamada = (app: App, pid: string) => !!app.db.get('SELECT 1 AS x FROM player_flags WHERE player_id = ? AND admin = 1 AND sirala = 1', pid);
+/**
+ * yönetici hesabını sıralamada göster / gizle (CLI). Açılırken gerçek ilerlemesi (art arda geçtiği bölümler: level < highest) bölüm
+ * tablosuna bir kez yazılır: yönetici olduğu sürede sıralama kaydı tutulmuyordu. "Her şey açık" modunda oynanan ileri bölümler girmez.
+ */
+export function siralamaGoster(app: App, pid: string, goster: boolean): boolean {
+  return app.db.tx(() => {
+    const f = app.db.get<{ admin: number; sirala: number }>('SELECT admin, sirala FROM player_flags WHERE player_id = ?', pid);
+    if (!f?.admin) fail('GECERSIZ', 'bu hesap yönetici değil (yönetici olmayan hesap zaten sıralamada)');
+    if (!!f.sirala === goster) return false;
+    app.db.run('UPDATE player_flags SET sirala = ? WHERE player_id = ?', goster ? 1 : 0, pid);
+    if (goster) {
+      app.db.run(`INSERT INTO rank_level(player_id, level, stars) SELECT b.player_id, b.level, b.stars FROM level_best b JOIN players p ON p.id = b.player_id
+        WHERE b.player_id = ? AND b.level < p.highest ON CONFLICT(player_id, level) DO UPDATE SET stars = MAX(stars, excluded.stars)`, pid);
+    }
+    app.db.run('INSERT INTO promo_log(at, player_id, ip, code, result) VALUES(?, ?, ?, ?, ?)', app.now(), pid, 'cli', '', goster ? 'siralama-goster' : 'siralama-gizle');
+    rankInvalidate(app);
+    return true;
+  });
+}
 export const isAdmin = (app: App, pid: string) => !!app.db.get('SELECT 1 AS x FROM player_flags WHERE player_id = ? AND admin = 1', pid);
 export const isAdminOn = (app: App, pid: string) => !!app.db.get('SELECT 1 AS x FROM player_flags WHERE player_id = ? AND admin = 1 AND admin_on = 1', pid);
 export function adminState(app: App, pid: string): AdminState {

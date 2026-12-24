@@ -64,7 +64,7 @@ export function withCommHooks(h: Handlers): Handlers {
     const raceWin = !dup && !!d.raceId && raceWinFor(app, s.pid, d.raceId);
     const ack = submit(app, s, d) as OpMap['progress.submit']['res'];
     // sıralama tablolarına Rahat deneme girmez (karar 42): sonraki normal koşu yıldızı rank_level'a ilk kez yazar
-    if (!dup) { onRun(app, s.pid, d, prev, prevHighest); if (d.rahat !== true) rankOnRun(app, s.pid, d, raceWin); }
+    if (!dup) { onRun(app, s.pid, d, prev, prevHighest); if (d.rahat !== true) rankOnRun(app, s.pid, d, raceWin, prevHighest); }
     return ack;
   };
   const wrappedGive: Handler<'team.help.give'> = (app, s, d) => {

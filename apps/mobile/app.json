@@ -2,7 +2,7 @@
   "expo": {
     "name": "ODI Sesin Yolu",
     "slug": "odi",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "runtimeVersion": {
       "policy": "appVersion"
     },
